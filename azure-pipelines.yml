@@ -1,0 +1,131 @@
+# Definir parametros
+parameters:
+
+    # Testing
+  - name: runUnityTests
+    displayName: 'Run UnityTests'
+    type: boolean
+    default: false
+
+  - name: nodeEnv
+    displayName: 'Node Env (para ejecutar pruebas unitarias, por defecto: dev)'
+    type: string
+    default: 'dev'
+
+  - name: port
+    displayName: 'Puerto'
+    type: number
+    default: 3000
+
+    # Deploy
+  - name: variablesGenericas
+    displayName: 'Variables Genericas'
+    type: object
+    default: 
+      appName: 'appweb-sancionatoriov2'
+      healthEndpoint: '/'
+
+    # Deploy - Desarrollo
+  - name: runDeployDev
+    displayName: 'Run Deploy Dev'
+    type: boolean
+    default: false
+    
+  - name: aclTokenDesa
+    displayName: 'Token deploy - desarrollo'
+    type: string
+    default: 'Ingrese token válido si desea hacer deploy en Desarrollo'
+
+  - name: variablesDesarrollo
+    displayName: 'Variables Openshift - Desarrollo'
+    type: object
+    default: 
+      projectName: 'desa-sancionatoriov2'
+      urlBase: 'desa-appweb-sancionatoriov2'
+      urlSag: 'sancionatoriov2-desa.sag.gob.cl'
+    
+    # Deploy - Test
+  - name: runDeployTest
+    displayName: 'Run Deploy Test'
+    type: boolean
+    default: false
+    
+  - name: aclTokenTest
+    displayName: 'Token deploy - test'
+    type: string
+    default: 'Ingrese token válido si desea hacer deploy en Test'
+
+  - name: variablesTest
+    displayName: 'Variables Openshift - Test'
+    type: object
+    default: 
+      projectName: 'test-sancionatoriov2'
+      urlBase: 'test-appweb-sancionatoriov2'
+      urlSag: 'sancionatoriov2-test.sag.gob.cl'
+
+    # Deploy - QA
+  - name: runDeployQA
+    displayName: 'Run Deploy QA'
+    type: boolean
+    default: false
+
+  - name: aclTokenQa
+    displayName: 'Token deploy - QA'
+    type: string
+    default: 'Ingrese token válido si desea hacer deploy en QA'
+
+  - name: variablesQA
+    displayName: 'Variables Openshift - QA'
+    type: object
+    default: 
+      projectName: 'qa-sancionatoriov2'
+      urlBase: 'qa-appweb-sancionatoriov2'
+      urlSag: 'sancionatoriov2-qa.sag.gob.cl'
+
+    # Deploy - Prod
+  - name: runDeployProd
+    displayName: 'Run Deploy Prod'
+    type: boolean
+    default: false
+
+  - name: aclTokenProd
+    displayName: 'Token deploy - Prod'
+    type: string
+    default: 'Ingrese token válido si desea hacer deploy en Prod'
+
+  - name: variablesProd
+    displayName: 'Variables Openshift - Prod'
+    type: object
+    default: 
+      projectName: 'sancionatoriov2'
+      urlBase: 'appweb-sancionatoriov2'
+      urlSag: 'sancionatoriov2.sag.gob.cl'
+
+trigger: none
+
+resources:
+  repositories:
+    - repository: templatesRepo
+      type: git
+      name: 'Soluciones Transversales/sag.transversal.templates.pipelines'
+      ref: refs/heads/master
+
+extends:
+  template: release/v6/azure-pipelines-nodejs.yaml@templatesRepo
+  parameters:
+    runUnityTests: ${{ parameters.runUnityTests }}
+    runDeployDev: ${{ parameters.runDeployDev }}
+    runDeployTest: ${{ parameters.runDeployTest }}
+    runDeployQA: ${{ parameters.runDeployQA }}
+    runDeployProd: ${{ parameters.runDeployProd }}
+    nodeEnv: ${{ parameters.nodeEnv }}
+    port: ${{ parameters.port }}
+    variablesGenericas: ${{ parameters.variablesGenericas }}
+    variablesDesarrollo: ${{ parameters.variablesDesarrollo }}
+    variablesTest: ${{ parameters.variablesTest }}
+    variablesQA: ${{ parameters.variablesQA }}
+    variablesProd: ${{ parameters.variablesProd }}
+    aclTokenDesa: ${{ parameters.aclTokenDesa }}
+    aclTokenTest: ${{ parameters.aclTokenTest }}
+    aclTokenQa: ${{ parameters.aclTokenQa }}
+    aclTokenProd: ${{ parameters.aclTokenProd }}

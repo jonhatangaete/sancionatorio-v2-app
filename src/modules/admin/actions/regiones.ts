@@ -1,8 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 
 // URL base para la API de regiones - petición directa a la API externa
-const API_BASE_URL =
-  "https://desa-transversal-apiregionalizacion-v2.apps.nofxqh48.eastus.aroapp.io";
+const API_BASE_REGIONES_URL = process.env.NEXT_PUBLIC_API_BASE_REGIONES_URL;
 
 // Definición de tipos para Comuna
 export interface Comuna {
@@ -59,7 +58,7 @@ export interface RegionesResponse {
 
 // Función para construir URL con parámetros
 function buildApiUrl(endpoint: string, params?: Record<string, any>): string {
-  const url = new URL(`${API_BASE_URL}${endpoint}`);
+  const url = new URL(`${API_BASE_REGIONES_URL}${endpoint}`);
 
   if (params) {
     Object.entries(params).forEach(([key, value]) => {

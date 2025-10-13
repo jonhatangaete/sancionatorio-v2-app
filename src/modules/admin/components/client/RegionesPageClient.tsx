@@ -87,7 +87,6 @@ export function RegionesPageClient() {
       const errorMessage =
         err?.message || "Error desconocido al cargar las regiones";
       setError(`Error al cargar las regiones: ${errorMessage}`);
-      console.error("Error loading regiones:", err);
     } finally {
       setLoading(false);
     }
@@ -113,16 +112,13 @@ export function RegionesPageClient() {
   };
 
   const handleVerProvincias = (region: Region) => {
-    console.log("Mostrando provincias de región:", region.nombreRegion, region.provincias);
     setSelectedRegion(region);
     setShowProvincias(true);
     setShowComunas(false);
-    // Limpiar filtros al cambiar de vista
     setProvinciaFilter({ codigo: "", nombre: "" });
   };
 
   const handleVerComunas = (region: Region) => {
-    // Extraer todas las comunas de todas las provincias
     const todasLasComunas: Comuna[] = [];
     if (region.provincias) {
       region.provincias.forEach(provincia => {
@@ -132,21 +128,17 @@ export function RegionesPageClient() {
       });
     }
 
-    // Crear una copia de la región con todas las comunas extraídas
     const regionConComunas = {
       ...region,
       comunas: todasLasComunas
     };
 
-    console.log("Mostrando comunas de región:", region.nombreRegion, todasLasComunas);
     setSelectedRegion(regionConComunas);
     setShowComunas(true);
     setShowProvincias(false);
-    // Limpiar filtros al cambiar de vista
     setComunaFilter({ codigo: "", nombre: "" });
   };
 
-  // Función para filtrar provincias localmente
   const getFilteredProvincias = () => {
     if (!selectedRegion?.provincias) return [];
     
@@ -162,7 +154,6 @@ export function RegionesPageClient() {
     });
   };
 
-  // Función para filtrar comunas localmente
   const getFilteredComunas = () => {
     if (!selectedRegion?.comunas) return [];
     
@@ -187,7 +178,6 @@ export function RegionesPageClient() {
     );
   }
 
-  // Render de vista de provincias
   if (showProvincias && selectedRegion) {
     return (
       <div className="space-y-6">
@@ -293,7 +283,6 @@ export function RegionesPageClient() {
     );
   }
 
-  // Render de vista de comunas
   if (showComunas && selectedRegion) {
     return (
       <div className="space-y-6">
@@ -399,7 +388,6 @@ export function RegionesPageClient() {
     );
   }
 
-  // Render de vista principal de regiones
   return (
     <div className="space-y-6">
       {/* Header */}

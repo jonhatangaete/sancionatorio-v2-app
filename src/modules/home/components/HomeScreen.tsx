@@ -1,30 +1,31 @@
-
+// components/HomeScreenDisplay.tsx
 "use client";
 
 import { useState, useEffect } from "react";
 import { Card, CardContent } from "@/global/components/ui/Card";
 import { Button } from "@/global/components/ui/Button";
 import { ExternalLink, Calendar } from "lucide-react";
-import { getActiveHomeScreen, HomeScreen } from "@/modules/admin/actions/home-screens";
+import { HomeScreen } from "@/modules/admin/actions/home-screens";
 
-export function HomeScreenDisplay() {
+interface HomeScreenDisplayProps {
+  screenData: HomeScreen | null;
+}
+
+export function HomeScreenDisplay({ screenData }: HomeScreenDisplayProps) {
   const [homeScreen, setHomeScreen] = useState<HomeScreen | null>(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const loadActiveScreen = async () => {
-      try {
-        const response = await getActiveHomeScreen();
-        setHomeScreen(response.data);
-      } catch (error) {
-        console.error("Error loading active home screen:", error);
-      } finally {
-        setLoading(false);
-      }
-    };
+    // Simula una carga asíncrona (puedes quitarlo si no es necesario)
+    const timer = setTimeout(() => {
+      setHomeScreen(screenData);
+      setLoading(false);
+    }, 100);
 
-    loadActiveScreen();
-  }, []);
+    return () => clearTimeout(timer);
+  }, [screenData]); // ✅ Agrega screenData como dependencia
+
+  console.log('📱 Datos en cliente:', { screenData, homeScreen, loading });
 
   if (loading) {
     return (

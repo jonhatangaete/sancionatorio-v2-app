@@ -32,9 +32,7 @@ export interface RolesFilters {
 }
 
 // Constante para la URL base de la API
-const API_URL = process.env.NODE_ENV === 'production'
-  ? "https://desa-sag-sancionatoriov2-api.apps.nofxqh48.eastus.aroapp.io"
-  : "https://desa-sag-sancionatoriov2-api.apps.nofxqh48.eastus.aroapp.io";
+const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL || 'https://b9eefe9c-e29f-4dc3-8c1b-29815358c6e7-00-3lm9nzt8ptui3.kirk.replit.dev';
 
 // Obtener lista de roles con paginación y filtros
 export async function getRoles(filters: RolesFilters = {}): Promise<RolesResponse> {
@@ -47,7 +45,7 @@ export async function getRoles(filters: RolesFilters = {}): Promise<RolesRespons
     if (filters.activo !== undefined) params.append('activo', filters.activo.toString());
     if (filters.sort && typeof filters.sort === 'string') params.append('sort', filters.sort);
 
-    const url = `${API_URL}/api/v1/roles${params.toString() ? `?${params.toString()}` : ''}`;
+    const url = `${API_BASE_URL}/api/v1/roles${params.toString() ? `?${params.toString()}` : ''}`;
 
     console.log('URL construida:', url);
 
@@ -85,7 +83,7 @@ export async function createRol(rolData: { nombre: string; descripcion?: string;
       throw new Error('El nombre del rol no puede exceder los 150 caracteres.');
     }
 
-    const response = await fetch(`${API_URL}/api/v1/roles`, {
+    const response = await fetch(`${API_BASE_URL}/api/v1/roles`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -114,7 +112,7 @@ export async function updateRol(id: number, rolData: { nombre?: string; descripc
       throw new Error('El nombre del rol no puede exceder los 150 caracteres.');
     }
 
-    const response = await fetch(`${API_URL}/api/v1/roles/${id}`, {
+    const response = await fetch(`${API_BASE_URL}/api/v1/roles/${id}`, {
       method: 'PUT',
       headers: {
         'Content-Type': 'application/json',
@@ -138,7 +136,7 @@ export async function updateRol(id: number, rolData: { nombre?: string; descripc
 // Eliminar un rol
 export async function deleteRol(id: number): Promise<{ data: Rol; message: string; success: boolean }> {
   try {
-    const response = await fetch(`${API_URL}/api/v1/roles/${id}`, {
+    const response = await fetch(`${API_BASE_URL}/api/v1/roles/${id}`, {
       method: 'DELETE',
       headers: {
         'Content-Type': 'application/json',
@@ -161,7 +159,7 @@ export async function deleteRol(id: number): Promise<{ data: Rol; message: strin
 // Obtener un rol específico
 export async function getRol(id: number): Promise<{ data: Rol; message: string; success: boolean }> {
   try {
-    const response = await fetch(`${API_URL}/api/v1/roles/${id}`, {
+    const response = await fetch(`${API_BASE_URL}/api/v1/roles/${id}`, {
       method: 'GET',
       headers: {
         'Content-Type': 'application/json',

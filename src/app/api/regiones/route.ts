@@ -1,7 +1,7 @@
 
 import { NextRequest, NextResponse } from 'next/server';
 
-const REGIONES_API_BASE = "https://desa-transversal-apiregionalizacion-v2.apps.nofxqh48.eastus.aroapp.io";
+const API_BASE_REGIONES_URL = process.env.API_BASE_REGIONES_URL;
 
 export async function GET(request: NextRequest) {
   try {

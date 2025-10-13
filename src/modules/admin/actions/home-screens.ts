@@ -1,12 +1,4 @@
-const API_BASE_URL = process.env.NODE_ENV === 'production'
-  ? "https://desa-sag-sancionatoriov2-api.apps.nofxqh48.eastus.aroapp.io"
-  : "https://desa-sag-sancionatoriov2-api.apps.nofxqh48.eastus.aroapp.io";
-
-// Log para debugging
-console.log('=== API CONFIGURATION ===');
-console.log('NODE_ENV:', process.env.NODE_ENV);
-console.log('API_BASE_URL final:', API_BASE_URL);
-console.log('=========================');
+const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL || 'https://b9eefe9c-e29f-4dc3-8c1b-29815358c6e7-00-3lm9nzt8ptui3.kirk.replit.dev';
 
 
 export interface HomeScreen {
@@ -16,7 +8,12 @@ export interface HomeScreen {
   imagen_principal?: string;
   descripcion_principal?: string;
   enlaces: Array<{ titulo: string; enlace: string }>;
-  noticias: Array<{ titulo: string; descripcion: string; imagen?: string; fecha: string }>;
+  noticias: Array<{
+    titulo: string;
+    descripcion: string;
+    imagen?: string;
+    fecha: string;
+  }>;
   activo: boolean;
   created_at: string;
   updated_at: string;
@@ -41,7 +38,12 @@ export interface CreateHomeScreenData {
   imagenPrincipal?: string;
   descripcionPrincipal?: string;
   enlaces?: Array<{ titulo: string; enlace: string }>;
-  noticias?: Array<{ titulo: string; descripcion: string; imagen?: string; fecha: string }>;
+  noticias?: Array<{
+    titulo: string;
+    descripcion: string;
+    imagen?: string;
+    fecha: string;
+  }>;
   activo?: boolean;
 }
 
@@ -50,7 +52,12 @@ export interface UpdateHomeScreenData {
   imagenPrincipal?: string;
   descripcionPrincipal?: string;
   enlaces?: Array<{ titulo: string; enlace: string }>;
-  noticias?: Array<{ titulo: string; descripcion: string; imagen?: string; fecha: string }>;
+  noticias?: Array<{
+    titulo: string;
+    descripcion: string;
+    imagen?: string;
+    fecha: string;
+  }>;
   activo?: boolean;
 }
 
@@ -63,227 +70,251 @@ export interface HomeScreensFilters {
 }
 
 // Obtener todas las pantallas
-export async function getHomeScreens(filters?: HomeScreensFilters): Promise<HomeScreensResponse> {
+export async function getHomeScreens(
+  filters?: HomeScreensFilters,
+): Promise<HomeScreensResponse> {
   try {
-    console.log('=== FRONTEND: getHomeScreens ===');
-    console.log('Filtros recibidos:', filters);
+    console.log("=== FRONTEND: getHomeScreens ===");
+    console.log("Filtros recibidos:", filters);
 
     const params = new URLSearchParams();
 
     if (filters?.nombrePantalla) {
-      params.append('nombrePantalla', filters.nombrePantalla);
+      params.append("nombrePantalla", filters.nombrePantalla);
     }
     if (filters?.activo !== undefined) {
-      params.append('activo', filters.activo.toString());
+      params.append("activo", filters.activo.toString());
     }
     if (filters?.page) {
-      params.append('page', filters.page.toString());
+      params.append("page", filters.page.toString());
     }
     if (filters?.limit) {
-      params.append('limit', filters.limit.toString());
+      params.append("limit", filters.limit.toString());
     }
     if (filters?.sort) {
-      params.append('sort', filters.sort);
+      params.append("sort", filters.sort);
     }
 
-    const url = `${API_BASE_URL}/api/v1/home-screens${params.toString() ? `?${params.toString()}` : ''}`;
-    console.log('URL de la petición:', url);
-    console.log('API_BASE_URL:', API_BASE_URL);
+    const url = `${API_BASE_URL}/api/v1/home-screens${params.toString() ? `?${params.toString()}` : ""}`;
+    console.log("URL de la petición:", url);
+    console.log("API_BASE_URL:", API_BASE_URL);
 
-    console.log('Realizando petición fetch...');
+    console.log("Realizando petición fetch...");
     const response = await fetch(url, {
-      method: 'GET',
+      method: "GET",
       headers: {
-        'Content-Type': 'application/json',
+        "Content-Type": "application/json",
       },
     });
 
-    console.log('Respuesta recibida:', {
+    console.log("Respuesta recibida:", {
       status: response.status,
       statusText: response.statusText,
       ok: response.ok,
-      headers: Object.fromEntries(response.headers.entries())
+      headers: Object.fromEntries(response.headers.entries()),
     });
 
     if (!response.ok) {
       const errorData = await response.json();
-      console.error('Error en respuesta HTTP:', {
+      console.error("Error en respuesta HTTP:", {
         status: response.status,
         statusText: response.statusText,
-        errorData
+        errorData,
       });
-      throw new Error(errorData.message || `HTTP error! status: ${response.status}`);
+      throw new Error(
+        errorData.message || `HTTP error! status: ${response.status}`,
+      );
     }
 
-    console.log('Parseando respuesta JSON...');
+    console.log("Parseando respuesta JSON...");
     const data = await response.json();
-    console.log('Datos recibidos:', {
+    console.log("Datos recibidos:", {
       success: data.success,
       message: data.message,
       dataCount: data.data?.length || 0,
-      meta: data.meta
+      meta: data.meta,
     });
 
     return data;
   } catch (error) {
-    console.error('=== ERROR EN getHomeScreens FRONTEND ===');
-    console.error('Error message:', error.message);
-    console.error('Error stack:', error.stack);
-    console.error('Error completo:', error);
+    console.error("=== ERROR EN getHomeScreens FRONTEND ===");
+    console.error("Error message:", error.message);
+    console.error("Error stack:", error.stack);
+    console.error("Error completo:", error);
     throw error;
   }
 }
 
 // Obtener pantalla activa
-export async function getActiveHomeScreen(): Promise<{ data: HomeScreen; message: string; success: boolean }> {
+export async function getActiveHomeScreen(): Promise<{
+  data: HomeScreen;
+  message: string;
+  success: boolean;
+}> {
   try {
     console.log('=== FRONTEND: getActiveHomeScreen ===');
+    console.log(API_BASE_URL)
     const response = await fetch(`${API_BASE_URL}/api/v1/home-screens/active`, {
-      method: 'GET',
+      method: "GET",
       headers: {
-        'Content-Type': 'application/json',
+        "Content-Type": "application/json",
       },
     });
 
-    console.log('Respuesta recibida:', {
+    console.log("Respuesta recibida:", {
       status: response.status,
       statusText: response.statusText,
       ok: response.ok,
-      headers: Object.fromEntries(response.headers.entries())
+      headers: Object.fromEntries(response.headers.entries()),
     });
 
     if (!response.ok) {
       const errorData = await response.json();
-      console.error('Error en respuesta HTTP:', {
+      console.error("Error en respuesta HTTP:", {
         status: response.status,
         statusText: response.statusText,
-        errorData
+        errorData,
       });
-      throw new Error(errorData.message || `HTTP error! status: ${response.status}`);
+      throw new Error(
+        errorData.message || `HTTP error! status: ${response.status}`,
+      );
     }
 
     const data = await response.json();
-    console.log('Datos recibidos:', {
+    console.log("Datos recibidos:", {
       success: data.success,
       message: data.message,
-      data: data.data ? '...' : null
+      data: data.data ? "..." : null,
     });
     return data;
   } catch (error) {
-    console.error('=== ERROR EN getActiveHomeScreen FRONTEND ===');
-    console.error('Error message:', error.message);
-    console.error('Error stack:', error.stack);
-    console.error('Error completo:', error);
+    console.error("=== ERROR EN getActiveHomeScreen FRONTEND ===");
+    console.error("Error message:", error.message);
+    console.error("Error stack:", error.stack);
+    console.error("Error completo:", error);
     throw error;
   }
 }
 
 // Crear pantalla
-export async function createHomeScreen(data: CreateHomeScreenData): Promise<{ data: HomeScreen; message: string; success: boolean }> {
+export async function createHomeScreen(
+  data: CreateHomeScreenData,
+): Promise<{ data: HomeScreen; message: string; success: boolean }> {
   try {
-    console.log('=== FRONTEND: createHomeScreen ===');
-    console.log('Datos a enviar:', data);
+    console.log("=== FRONTEND: createHomeScreen ===");
+    console.log("Datos a enviar:", data);
     const response = await fetch(`${API_BASE_URL}/api/v1/home-screens`, {
-      method: 'POST',
+      method: "POST",
       headers: {
-        'Content-Type': 'application/json',
+        "Content-Type": "application/json",
       },
       body: JSON.stringify(data),
     });
 
-    console.log('Respuesta recibida:', {
+    console.log("Respuesta recibida:", {
       status: response.status,
       statusText: response.statusText,
       ok: response.ok,
-      headers: Object.fromEntries(response.headers.entries())
+      headers: Object.fromEntries(response.headers.entries()),
     });
 
     if (!response.ok) {
       const errorData = await response.json();
-      console.error('Error en respuesta HTTP:', {
+      console.error("Error en respuesta HTTP:", {
         status: response.status,
         statusText: response.statusText,
-        errorData
+        errorData,
       });
 
       // Si es un error 422 (validación), crear un mensaje más detallado
       if (response.status === 422 && errorData.errors) {
-        let detailedMessage = 'Errores de validación:\n';
-        Object.entries(errorData.errors).forEach(([field, messages]: [string, any]) => {
-          if (Array.isArray(messages)) {
-            messages.forEach(message => {
-              detailedMessage += `- ${field}: ${message}\n`;
-            });
-          } else {
-            detailedMessage += `- ${field}: ${messages}\n`;
-          }
-        });
+        let detailedMessage = "Errores de validación:\n";
+        Object.entries(errorData.errors).forEach(
+          ([field, messages]: [string, any]) => {
+            if (Array.isArray(messages)) {
+              messages.forEach((message) => {
+                detailedMessage += `- ${field}: ${message}\n`;
+              });
+            } else {
+              detailedMessage += `- ${field}: ${messages}\n`;
+            }
+          },
+        );
         throw new Error(detailedMessage);
       }
 
-      throw new Error(errorData.message || `HTTP error! status: ${response.status}`);
+      throw new Error(
+        errorData.message || `HTTP error! status: ${response.status}`,
+      );
     }
 
     const result = await response.json();
-    console.log('Datos recibidos:', {
+    console.log("Datos recibidos:", {
       success: result.success,
       message: result.message,
-      data: result.data ? '...' : null
+      data: result.data ? "..." : null,
     });
     return result;
   } catch (error) {
-    console.error('=== ERROR EN createHomeScreen FRONTEND ===');
-    console.error('Error message:', error.message);
-    console.error('Error stack:', error.stack);
-    console.error('Error completo:', error);
+    console.error("=== ERROR EN createHomeScreen FRONTEND ===");
+    console.error("Error message:", error.message);
+    console.error("Error stack:", error.stack);
+    console.error("Error completo:", error);
     throw error;
   }
 }
 
 // Actualizar pantalla
-export async function updateHomeScreen(id: number, data: UpdateHomeScreenData): Promise<{ data: HomeScreen; message: string; success: boolean }> {
+export async function updateHomeScreen(
+  id: number,
+  data: UpdateHomeScreenData,
+): Promise<{ data: HomeScreen; message: string; success: boolean }> {
   try {
     console.log(`=== FRONTEND: updateHomeScreen (ID: ${id}) ===`);
-    console.log('Datos a enviar:', data);
+    console.log("Datos a enviar:", data);
     const response = await fetch(`${API_BASE_URL}/api/v1/home-screens/${id}`, {
-      method: 'PUT',
+      method: "PUT",
       headers: {
-        'Content-Type': 'application/json',
+        "Content-Type": "application/json",
       },
       body: JSON.stringify(data),
     });
 
-    console.log('Respuesta recibida:', {
+    console.log("Respuesta recibida:", {
       status: response.status,
       statusText: response.statusText,
       ok: response.ok,
-      headers: Object.fromEntries(response.headers.entries())
+      headers: Object.fromEntries(response.headers.entries()),
     });
 
     if (!response.ok) {
       const errorData = await response.json();
-      console.error('Error en respuesta HTTP:', {
+      console.error("Error en respuesta HTTP:", {
         status: response.status,
         statusText: response.statusText,
-        errorData
+        errorData,
       });
 
       // Si es un error 422 (validación), crear un mensaje más detallado
       if (response.status === 422 && errorData.errors) {
-        let detailedMessage = 'Errores de validación:\n';
-        Object.entries(errorData.errors).forEach(([field, messages]: [string, any]) => {
-          if (Array.isArray(messages)) {
-            messages.forEach(message => {
-              detailedMessage += `- ${field}: ${message}\n`;
-            });
-          } else {
-            detailedMessage += `- ${field}: ${messages}\n`;
-          }
-        });
+        let detailedMessage = "Errores de validación:\n";
+        Object.entries(errorData.errors).forEach(
+          ([field, messages]: [string, any]) => {
+            if (Array.isArray(messages)) {
+              messages.forEach((message) => {
+                detailedMessage += `- ${field}: ${message}\n`;
+              });
+            } else {
+              detailedMessage += `- ${field}: ${messages}\n`;
+            }
+          },
+        );
         throw new Error(detailedMessage);
       }
 
-      throw new Error(errorData.message || `HTTP error! status: ${response.status}`);
+      throw new Error(
+        errorData.message || `HTTP error! status: ${response.status}`,
+      );
     }
 
     const result = await response.json();
@@ -298,7 +329,7 @@ export async function updateHomeScreen(id: number, data: UpdateHomeScreenData): 
       const validationError = {
         status: error.status,
         errores: error.errors || {},
-        msg: error.message || 'Error de validación en los datos enviados'
+        msg: error.message || "Error de validación en los datos enviados",
       };
       throw validationError;
     }
@@ -308,133 +339,148 @@ export async function updateHomeScreen(id: number, data: UpdateHomeScreenData): 
 }
 
 // Eliminar pantalla
-export async function deleteHomeScreen(id: number): Promise<{ data: HomeScreen; message: string; success: boolean }> {
+export async function deleteHomeScreen(
+  id: number,
+): Promise<{ data: HomeScreen; message: string; success: boolean }> {
   try {
     console.log(`=== FRONTEND: deleteHomeScreen (ID: ${id}) ===`);
     const response = await fetch(`${API_BASE_URL}/api/v1/home-screens/${id}`, {
-      method: 'DELETE',
+      method: "DELETE",
       headers: {
-        'Content-Type': 'application/json',
+        "Content-Type": "application/json",
       },
     });
 
-    console.log('Respuesta recibida:', {
+    console.log("Respuesta recibida:", {
       status: response.status,
       statusText: response.statusText,
       ok: response.ok,
-      headers: Object.fromEntries(response.headers.entries())
+      headers: Object.fromEntries(response.headers.entries()),
     });
 
     if (!response.ok) {
       const errorData = await response.json();
-      console.error('Error en respuesta HTTP:', {
+      console.error("Error en respuesta HTTP:", {
         status: response.status,
         statusText: response.statusText,
-        errorData
+        errorData,
       });
-      throw new Error(errorData.message || `HTTP error! status: ${response.status}`);
+      throw new Error(
+        errorData.message || `HTTP error! status: ${response.status}`,
+      );
     }
 
     const data = await response.json();
-    console.log('Datos recibidos:', {
+    console.log("Datos recibidos:", {
       success: data.success,
       message: data.message,
-      data: data.data ? '...' : null
+      data: data.data ? "..." : null,
     });
     return data;
   } catch (error) {
     console.error(`=== ERROR EN deleteHomeScreen FRONTEND (ID: ${id}) ===`);
-    console.error('Error message:', error.message);
-    console.error('Error stack:', error.stack);
-    console.error('Error completo:', error);
+    console.error("Error message:", error.message);
+    console.error("Error stack:", error.stack);
+    console.error("Error completo:", error);
     throw error;
   }
 }
 
 // Activar pantalla
-export async function activateHomeScreen(id: number): Promise<{ data: HomeScreen; message: string; success: boolean }> {
+export async function activateHomeScreen(
+  id: number,
+): Promise<{ data: HomeScreen; message: string; success: boolean }> {
   try {
     console.log(`=== FRONTEND: activateHomeScreen (ID: ${id}) ===`);
-    const response = await fetch(`${API_BASE_URL}/api/v1/home-screens/${id}/activate`, {
-      method: 'PATCH',
-      headers: {
-        'Content-Type': 'application/json',
+    const response = await fetch(
+      `${API_BASE_URL}/api/v1/home-screens/${id}/activate`,
+      {
+        method: "PATCH",
+        headers: {
+          "Content-Type": "application/json",
+        },
       },
-    });
+    );
 
-    console.log('Respuesta recibida:', {
+    console.log("Respuesta recibida:", {
       status: response.status,
       statusText: response.statusText,
       ok: response.ok,
-      headers: Object.fromEntries(response.headers.entries())
+      headers: Object.fromEntries(response.headers.entries()),
     });
 
     if (!response.ok) {
       const errorData = await response.json();
-      console.error('Error en respuesta HTTP:', {
+      console.error("Error en respuesta HTTP:", {
         status: response.status,
         statusText: response.statusText,
-        errorData
+        errorData,
       });
-      throw new Error(errorData.message || `HTTP error! status: ${response.status}`);
+      throw new Error(
+        errorData.message || `HTTP error! status: ${response.status}`,
+      );
     }
 
     const data = await response.json();
-    console.log('Datos recibidos:', {
+    console.log("Datos recibidos:", {
       success: data.success,
       message: data.message,
-      data: data.data ? '...' : null
+      data: data.data ? "..." : null,
     });
     return data;
   } catch (error) {
     console.error(`=== ERROR EN activateHomeScreen FRONTEND (ID: ${id}) ===`);
-    console.error('Error message:', error.message);
-    console.error('Error stack:', error.stack);
-    console.error('Error completo:', error);
+    console.error("Error message:", error.message);
+    console.error("Error stack:", error.stack);
+    console.error("Error completo:", error);
     throw error;
   }
 }
 
 // Obtener una pantalla específica
-export async function getHomeScreen(id: number): Promise<{ data: HomeScreen; message: string; success: boolean }> {
+export async function getHomeScreen(
+  id: number,
+): Promise<{ data: HomeScreen; message: string; success: boolean }> {
   try {
     console.log(`=== FRONTEND: getHomeScreen (ID: ${id}) ===`);
     const response = await fetch(`${API_BASE_URL}/api/v1/home-screens/${id}`, {
-      method: 'GET',
+      method: "GET",
       headers: {
-        'Content-Type': 'application/json',
+        "Content-Type": "application/json",
       },
     });
 
-    console.log('Respuesta recibida:', {
+    console.log("Respuesta recibida:", {
       status: response.status,
       statusText: response.statusText,
       ok: response.ok,
-      headers: Object.fromEntries(response.headers.entries())
+      headers: Object.fromEntries(response.headers.entries()),
     });
 
     if (!response.ok) {
       const errorData = await response.json();
-      console.error('Error en respuesta HTTP:', {
+      console.error("Error en respuesta HTTP:", {
         status: response.status,
         statusText: response.statusText,
-        errorData
+        errorData,
       });
-      throw new Error(errorData.message || `HTTP error! status: ${response.status}`);
+      throw new Error(
+        errorData.message || `HTTP error! status: ${response.status}`,
+      );
     }
 
     const data = await response.json();
-    console.log('Datos recibidos:', {
+    console.log("Datos recibidos:", {
       success: data.success,
       message: data.message,
-      data: data.data ? '...' : null
+      data: data.data ? "..." : null,
     });
     return data;
   } catch (error) {
     console.error(`=== ERROR EN getHomeScreen FRONTEND (ID: ${id}) ===`);
-    console.error('Error message:', error.message);
-    console.error('Error stack:', error.stack);
-    console.error('Error completo:', error);
+    console.error("Error message:", error.message);
+    console.error("Error stack:", error.stack);
+    console.error("Error completo:", error);
     throw error;
   }
 }
@@ -465,13 +511,15 @@ async function handleApiResponse<T>(response: Response): Promise<T> {
         data.errores.forEach((error: any) => {
           if (error.field && error.message) {
             // Convertir campos anidados como "noticias.0.descripcion" a formato amigable
-            const fieldName = error.field.replace(/\.\d+\./, '.');
-            const friendlyFieldName = fieldName.replace('noticias.descripcion', 'descripción de la noticia')
-                                                .replace('enlaces.titulo', 'título del enlace')
-                                                .replace('enlaces.enlace', 'enlace')
-                                                .replace('nombre_pantalla', 'nombre de la pantalla');
+            const fieldName = error.field.replace(/\.\d+\./, ".");
+            const friendlyFieldName = fieldName
+              .replace("noticias.descripcion", "descripción de la noticia")
+              .replace("enlaces.titulo", "título del enlace")
+              .replace("enlaces.enlace", "enlace")
+              .replace("nombre_pantalla", "nombre de la pantalla");
 
-            validationErrors[error.field] = `${friendlyFieldName}: ${error.message}`;
+            validationErrors[error.field] =
+              `${friendlyFieldName}: ${error.message}`;
           }
         });
       }
@@ -480,7 +528,7 @@ async function handleApiResponse<T>(response: Response): Promise<T> {
         status: response.status,
         errores: validationErrors,
         errors: data.errores, // Mantener estructura original también
-        msg: data.msg || 'Error de validación en los datos enviados'
+        msg: data.msg || "Error de validación en los datos enviados",
       };
       throw validationError;
     }

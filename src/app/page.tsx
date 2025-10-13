@@ -1,5 +1,3 @@
-"use client";
-
 import Link from "next/link";
 import {
   FileText,
@@ -12,6 +10,7 @@ import {
 } from "lucide-react";
 
 import { HomeScreenDisplay } from "@/modules/home/components/HomeScreen";
+import { getActiveHomeScreen, getHomeScreens } from "@/modules/admin/actions/home-screens";
 
 const stats = [
   {
@@ -67,8 +66,8 @@ const quickActions = [
     color: "bg-purple-600",
   },
 ];
-
-export default function Home() {
+export default async function Home() {
+const screenResponse = await getActiveHomeScreen();
   return (
     <div className="space-y-6">
       <div className="text-center">
@@ -78,7 +77,7 @@ export default function Home() {
         </p>
       </div>
 
-      <HomeScreenDisplay />
+       <HomeScreenDisplay screenData={screenResponse.data} />
     </div>
   );
 }
