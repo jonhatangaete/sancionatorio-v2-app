@@ -118,49 +118,32 @@ async function getKVValue(key: string) {
 
 // Función para determinar el entorno basado en la URL
 export async function determineEnvironmentFromUrl(): Promise<string> {
-    // Si CONSUL_ENV está definido explícitamente, usarlo (para desarrollo local en Replit)
-    if (process.env.CONSUL_ENV === 'local') {
-        return 'local';
+    // Si CONSUL_ENV está definido, usarlo (para desarrollo local)
+    if (process.env.CONSUL_ENV) {
+        return process.env.CONSUL_ENV;
     }
 
-    // Intentar obtener la URL del servidor actual
-    let url = process.env.APP_URL;
-    
-    // Si no hay APP_URL pero estamos en el servidor, intentar obtener el hostname
-    if (!url && typeof process !== 'undefined') {
-        // En producción, usar variables de entorno del sistema
-        url = process.env.HOSTNAME || process.env.HOST || '';
-    }
+    // Si APP_URL está definido, validar por la URL
+    if (process.env.APP_URL) {
+        const url = process.env.APP_URL.toLowerCase();
 
-    if (url) {
-        const urlLower = url.toLowerCase();
-        console.log(`🔍 Obteniendo entorno de la URL: ${urlLower}`);
-
-        // Si la URL contiene indicadores de desarrollo
+        // Si la URL contiene indicadores de desarrollo o testing
         if (
-            urlLower.includes("desa") ||
-            urlLower.includes("dev") ||
-            urlLower.includes("localhost") ||
-            urlLower.includes("replit")
+            url.includes("desa") ||
+            url.includes("dev") ||
+            url.includes("local")
         ) {
             return "dev";
         } else if (
-            urlLower.includes("test") ||
-            urlLower.includes("qa") ||
-            urlLower.includes("staging")
+            url.includes("test") ||
+            url.includes("qa") ||
+            url.includes("staging")
         ) {
             return "test";
-        } else if (
-            urlLower.includes("prod") ||
-            urlLower.includes("apps.") // Azure ARO apps
-        ) {
-            return "prod";
         }
-    }
 
-    // Si NODE_ENV es development Y no hay variables de Consul, es local
-    if (process.env.NODE_ENV === 'development' && !validateConsulEnvironmentVariables()) {
-        return 'local';
+        // Si no contiene indicadores de desarrollo o testing, asumimos que es producción
+        return "prod";
     }
 
     // Por defecto es dev
@@ -287,8 +270,6 @@ export async function getConfig() {
 
 export async function getConfigValue(key: string) {
     try {
-        console.log(`🔄 Obtaining config value from Consul for key: ${key}`);
-
         const valueStr = await getKVValue(key);
 
         if (!valueStr) {
@@ -311,54 +292,45 @@ export async function getConfigValue(key: string) {
 export async function setEnvironmentVariables() {
     try {
         const env = await determineEnvironmentFromUrl();
-        console.log(`🌍 Entorno detectado: ${env}`);
-        
-        if (env === "local") {
-            console.log("✅ Entorno local detectado - usando variables de .env.local");
-            return {
-                API_BASE_URL: process.env.NEXT_PUBLIC_API_BASE_URL,
-                API_REGIONES: process.env.NEXT_PUBLIC_API_BASE_REGIONES_URL
-            };
-        }
-        
-        const config = await getConsulConfig(env);
 
-        // Verificar si tenemos la configuración
-        if (!config) {
-            console.warn("⚠️ No se pudo obtener configuración de Consul");
-            throw new Error(
-                "No configuration available to set environment variables",
-            );
-        }
-        
-        // Establecer las variables de entorno utilizando el mapeo definido
-        console.log("📋 Setting environment variables using mapping");
+        if (env !== "local") {
+            const config = await getConsulConfig(env);
 
-        // Establecer las variables mapeadas
-        config.forEach(({ key, value }: { key: string; value: string }) => {
-            if (key === "REDIS_CONFIG_VALUE") {
-                // Skip Redis config value
-            } else {
-                console.log(value);
-                // console.log(`🔧 Setting environment variable: ${key} = ${value.includes('password') ? '********' : value}`);
-                process.env[key] = value;
+            // Verificar si tenemos la configuración
+            if (!config) {
+                console.error(
+                    "❌ No configuration available to set environment variables",
+                );
+                throw new Error(
+                    "No configuration available to set environment variables",
+                );
             }
-        });
-        console.log(process.env.API_URL);
+            // Establecer las variables de entorno utilizando el mapeo definido
 
-        // Cargar la configuración de Redis directamente
-        try {
-            // Verificar si existe la clave redisConfigValue
-        } catch (redisError) {
-            console.error(
-                "❌ Error cargando configuración de Redis:",
-                redisError,
-            );
-            // Continuar a pesar del error
+            // Establecer las variables mapeadas
+            config.forEach(({ key, value }: { key: string; value: string }) => {
+                if (key === "REDIS_CONFIG_VALUE") {
+                } else {
+                    //
+                    process.env[key] = value;
+                }
+            });
+            console.log(process.env.API_URL);
+
+            // Cargar la configuración de Redis directamente
+            try {
+                // Verificar si existe la clave redisConfigValue
+            } catch (redisError) {
+                console.error(
+                    "❌ Error cargando configuración de Redis:",
+                    redisError,
+                );
+                // Continuar a pesar del error
+            }
+            return config;
         }
-        
-        console.log("✅ Environment variables initialized successfully");
-        return config;
+
+        return true;
     } catch (error) {
         console.error("❌ Error setting environment variables:", error);
         throw error;
@@ -385,8 +357,6 @@ export async function registerService(serviceDetails: {
             },
             body: JSON.stringify(serviceDetails),
         });
-
-        console.log(` 📣 Service registered with ID: ${serviceDetails.id}`);
     } catch (error) {
         console.error("❌ Error registering service:", error);
         throw error;
@@ -398,8 +368,6 @@ export async function deregisterService(serviceId: string) {
         await consulRequest(`/agent/service/deregister/${serviceId}`, {
             method: "PUT",
         });
-
-        console.log(` 🚫 Service deregistered with ID: ${serviceId}`);
     } catch (error) {
         console.error("❌ Error deregistering service:", error);
         throw error;
