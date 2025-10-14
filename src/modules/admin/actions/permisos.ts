@@ -1,5 +1,5 @@
 // Constante para la URL base de la API
-const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL || 'https://b9eefe9c-e29f-4dc3-8c1b-29815358c6e7-00-3lm9nzt8ptui3.kirk.replit.dev';
+const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL;
 
 // Definición de tipos para Permiso
 export interface Permiso {
@@ -131,7 +131,8 @@ export async function getPermisos(
     if (filtros.page) searchParams.set("page", filtros.page.toString());
     if (filtros.limit) searchParams.set("limit", filtros.limit.toString());
     if (filtros.nombre) searchParams.set("nombre", filtros.nombre);
-    if (filtros.moduloId) searchParams.set("moduloId", filtros.moduloId.toString());
+    if (filtros.moduloId)
+      searchParams.set("moduloId", filtros.moduloId.toString());
     if (filtros.accion) searchParams.set("accion", filtros.accion);
     if (filtros.activo !== undefined)
       searchParams.set("activo", filtros.activo.toString());
@@ -145,7 +146,7 @@ export async function getPermisos(
       method: "GET",
       headers: {
         "Content-Type": "application/json",
-        "Accept": "application/json",
+        Accept: "application/json",
       },
     });
 
@@ -153,7 +154,11 @@ export async function getPermisos(
 
     if (!response.ok) {
       const errorText = await response.text();
-      console.error("❌ Error en API permisos:", response.status, response.statusText);
+      console.error(
+        "❌ Error en API permisos:",
+        response.status,
+        response.statusText,
+      );
       console.error("❌ Texto del error:", errorText);
       throw new Error(`API Error: ${response.status} - ${errorText}`);
     }
@@ -168,11 +173,17 @@ export async function getPermisos(
 }
 
 // Crear un nuevo permiso
-export async function createPermiso(
-  permisoData: PermisoCreateData,
-): Promise<{ success: boolean; data?: Permiso; message?: string; errors?: any }> {
+export async function createPermiso(permisoData: PermisoCreateData): Promise<{
+  success: boolean;
+  data?: Permiso;
+  message?: string;
+  errors?: any;
+}> {
   try {
-    console.log("🔗 URL para crear permiso:", `${API_BASE_URL}/api/v1/permisos`);
+    console.log(
+      "🔗 URL para crear permiso:",
+      `${API_BASE_URL}/api/v1/permisos`,
+    );
     console.log("📤 Datos enviados:", permisoData);
 
     const response = await fetch(`${API_BASE_URL}/api/v1/permisos`, {
@@ -184,7 +195,10 @@ export async function createPermiso(
     });
 
     console.log("📡 Status de respuesta crear:", response.status);
-    console.log("📡 Headers de respuesta:", Object.fromEntries(response.headers.entries()));
+    console.log(
+      "📡 Headers de respuesta:",
+      Object.fromEntries(response.headers.entries()),
+    );
 
     const data = await response.json();
     console.log("📦 Respuesta completa crear:", data);
@@ -195,7 +209,7 @@ export async function createPermiso(
       const validationError = {
         status: response.status,
         errores: data.errores || {},
-        msg: data.msg || 'Error de validación'
+        msg: data.msg || "Error de validación",
       };
       throw validationError;
     }
@@ -211,9 +225,17 @@ export async function createPermiso(
 export async function updatePermiso(
   id: number,
   permisoData: PermisoUpdateData,
-): Promise<{ success: boolean; data?: Permiso; message?: string; errors?: any }> {
+): Promise<{
+  success: boolean;
+  data?: Permiso;
+  message?: string;
+  errors?: any;
+}> {
   try {
-    console.log("🔗 URL para actualizar permiso:", `${API_BASE_URL}/api/v1/permisos/${id}`);
+    console.log(
+      "🔗 URL para actualizar permiso:",
+      `${API_BASE_URL}/api/v1/permisos/${id}`,
+    );
     console.log("📤 Datos enviados:", permisoData);
 
     const response = await fetch(`${API_BASE_URL}/api/v1/permisos/${id}`, {
@@ -234,7 +256,7 @@ export async function updatePermiso(
       const validationError = {
         status: response.status,
         errores: data.errores || {},
-        msg: data.msg || 'Error de validación'
+        msg: data.msg || "Error de validación",
       };
       throw validationError;
     }
@@ -247,12 +269,14 @@ export async function updatePermiso(
 }
 
 // Eliminar permanentemente un permiso
-export async function deactivatePermiso(id: number): Promise<{ data: Permiso; message: string; success: boolean }> {
+export async function deactivatePermiso(
+  id: number,
+): Promise<{ data: Permiso; message: string; success: boolean }> {
   try {
     const response = await fetch(`${API_BASE_URL}/api/v1/permisos/${id}`, {
-      method: 'DELETE',
+      method: "DELETE",
       headers: {
-        'Content-Type': 'application/json',
+        "Content-Type": "application/json",
       },
     });
 
@@ -263,18 +287,20 @@ export async function deactivatePermiso(id: number): Promise<{ data: Permiso; me
     const data = await response.json();
     return data;
   } catch (error) {
-    console.error('Error deactivating permiso:', error);
+    console.error("Error deactivating permiso:", error);
     throw error;
   }
 }
 
 // Obtener un permiso específico
-export async function getPermiso(id: number): Promise<{ data: Permiso; message: string; success: boolean }> {
+export async function getPermiso(
+  id: number,
+): Promise<{ data: Permiso; message: string; success: boolean }> {
   try {
     const response = await fetch(`${API_BASE_URL}/api/v1/permisos/${id}`, {
-      method: 'GET',
+      method: "GET",
       headers: {
-        'Content-Type': 'application/json',
+        "Content-Type": "application/json",
       },
     });
 
@@ -285,29 +311,32 @@ export async function getPermiso(id: number): Promise<{ data: Permiso; message: 
     const data = await response.json();
     return data;
   } catch (error) {
-    console.error('Error fetching permiso:', error);
+    console.error("Error fetching permiso:", error);
     throw error;
   }
 }
 
 // Obtener lista de módulos con paginación y filtros
-export async function getModulos(filters: ModulosFilters = {}): Promise<ModulosResponse> {
+export async function getModulos(
+  filters: ModulosFilters = {},
+): Promise<ModulosResponse> {
   try {
     const params = new URLSearchParams();
 
-    if (filters.page) params.append('page', filters.page.toString());
-    if (filters.limit) params.append('limit', filters.limit.toString());
-    if (filters.nombre) params.append('nombre', filters.nombre);
-    if (filters.codigo) params.append('codigo', filters.codigo);
-    if (filters.activo !== undefined) params.append('activo', filters.activo.toString());
-    if (filters.sort) params.append('sort', filters.sort);
+    if (filters.page) params.append("page", filters.page.toString());
+    if (filters.limit) params.append("limit", filters.limit.toString());
+    if (filters.nombre) params.append("nombre", filters.nombre);
+    if (filters.codigo) params.append("codigo", filters.codigo);
+    if (filters.activo !== undefined)
+      params.append("activo", filters.activo.toString());
+    if (filters.sort) params.append("sort", filters.sort);
 
-    const url = `${API_BASE_URL}/api/v1/modulos${params.toString() ? `?${params.toString()}` : ''}`;
+    const url = `${API_BASE_URL}/api/v1/modulos${params.toString() ? `?${params.toString()}` : ""}`;
 
     const response = await fetch(url, {
-      method: 'GET',
+      method: "GET",
       headers: {
-        'Content-Type': 'application/json',
+        "Content-Type": "application/json",
       },
     });
 
@@ -318,18 +347,20 @@ export async function getModulos(filters: ModulosFilters = {}): Promise<ModulosR
     const data = await response.json();
     return data;
   } catch (error) {
-    console.error('Error fetching modulos:', error);
+    console.error("Error fetching modulos:", error);
     throw error;
   }
 }
 
 // Crear un nuevo módulo
-export async function createModulo(moduloData: ModuloCreateData): Promise<{ data: Modulo; message: string; success: boolean }> {
+export async function createModulo(
+  moduloData: ModuloCreateData,
+): Promise<{ data: Modulo; message: string; success: boolean }> {
   try {
     const response = await fetch(`${API_BASE_URL}/api/v1/modulos`, {
-      method: 'POST',
+      method: "POST",
       headers: {
-        'Content-Type': 'application/json',
+        "Content-Type": "application/json",
       },
       body: JSON.stringify(moduloData),
     });
@@ -341,18 +372,21 @@ export async function createModulo(moduloData: ModuloCreateData): Promise<{ data
     const data = await response.json();
     return data;
   } catch (error) {
-    console.error('Error creating modulo:', error);
+    console.error("Error creating modulo:", error);
     throw error;
   }
 }
 
 // Actualizar un módulo existente
-export async function updateModulo(id: number, moduloData: ModuloUpdateData): Promise<{ data: Modulo; message: string; success: boolean }> {
+export async function updateModulo(
+  id: number,
+  moduloData: ModuloUpdateData,
+): Promise<{ data: Modulo; message: string; success: boolean }> {
   try {
     const response = await fetch(`${API_BASE_URL}/api/v1/modulos/${id}`, {
-      method: 'PUT',
+      method: "PUT",
       headers: {
-        'Content-Type': 'application/json',
+        "Content-Type": "application/json",
       },
       body: JSON.stringify(moduloData),
     });
@@ -364,18 +398,20 @@ export async function updateModulo(id: number, moduloData: ModuloUpdateData): Pr
     const data = await response.json();
     return data;
   } catch (error) {
-    console.error('Error updating modulo:', error);
+    console.error("Error updating modulo:", error);
     throw error;
   }
 }
 
 // Desactivar un módulo (soft delete)
-export async function deactivateModulo(id: number): Promise<{ data: Modulo; message: string; success: boolean }> {
+export async function deactivateModulo(
+  id: number,
+): Promise<{ data: Modulo; message: string; success: boolean }> {
   try {
     const response = await fetch(`${API_BASE_URL}/api/v1/modulos/${id}`, {
-      method: 'DELETE',
+      method: "DELETE",
       headers: {
-        'Content-Type': 'application/json',
+        "Content-Type": "application/json",
       },
     });
 
@@ -386,18 +422,20 @@ export async function deactivateModulo(id: number): Promise<{ data: Modulo; mess
     const data = await response.json();
     return data;
   } catch (error) {
-    console.error('Error deactivating modulo:', error);
+    console.error("Error deactivating modulo:", error);
     throw error;
   }
 }
 
 // Obtener un módulo específico
-export async function getModulo(id: number): Promise<{ data: Modulo; message: string; success: boolean }> {
+export async function getModulo(
+  id: number,
+): Promise<{ data: Modulo; message: string; success: boolean }> {
   try {
     const response = await fetch(`${API_BASE_URL}/api/v1/modulos/${id}`, {
-      method: 'GET',
+      method: "GET",
       headers: {
-        'Content-Type': 'application/json',
+        "Content-Type": "application/json",
       },
     });
 
@@ -408,20 +446,27 @@ export async function getModulo(id: number): Promise<{ data: Modulo; message: st
     const data = await response.json();
     return data;
   } catch (error) {
-    console.error('Error fetching modulo:', error);
+    console.error("Error fetching modulo:", error);
     throw error;
   }
 }
 
 // Obtener módulos activos para formularios
-export async function getModulosActivos(): Promise<{ data: Modulo[]; message: string; success: boolean }> {
+export async function getModulosActivos(): Promise<{
+  data: Modulo[];
+  message: string;
+  success: boolean;
+}> {
   try {
-    const response = await fetch(`${API_BASE_URL}/api/v1/modulos?activo=true&limit=100`, {
-      method: 'GET',
-      headers: {
-        'Content-Type': 'application/json',
+    const response = await fetch(
+      `${API_BASE_URL}/api/v1/modulos?activo=true&limit=100`,
+      {
+        method: "GET",
+        headers: {
+          "Content-Type": "application/json",
+        },
       },
-    });
+    );
 
     if (!response.ok) {
       throw new Error(`HTTP error! status: ${response.status}`);
@@ -431,10 +476,10 @@ export async function getModulosActivos(): Promise<{ data: Modulo[]; message: st
     return {
       data: result.data.data, // Extraer el array de módulos de la respuesta paginada
       message: result.message,
-      success: result.success
+      success: result.success,
     };
   } catch (error) {
-    console.error('Error fetching modulos activos:', error);
+    console.error("Error fetching modulos activos:", error);
     throw error;
   }
 }

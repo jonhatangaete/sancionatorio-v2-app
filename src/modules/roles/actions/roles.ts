@@ -32,27 +32,32 @@ export interface RolesFilters {
 }
 
 // Constante para la URL base de la API
-const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL || 'https://b9eefe9c-e29f-4dc3-8c1b-29815358c6e7-00-3lm9nzt8ptui3.kirk.replit.dev';
+const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL;
 
 // Obtener lista de roles con paginación y filtros
-export async function getRoles(filters: RolesFilters = {}): Promise<RolesResponse> {
+export async function getRoles(
+  filters: RolesFilters = {},
+): Promise<RolesResponse> {
   try {
     const params = new URLSearchParams();
 
-    if (filters.page) params.append('page', filters.page.toString());
-    if (filters.limit) params.append('limit', filters.limit.toString());
-    if (filters.nombre && filters.nombre.trim() !== '') params.append('nombre', filters.nombre.trim());
-    if (filters.activo !== undefined) params.append('activo', filters.activo.toString());
-    if (filters.sort && typeof filters.sort === 'string') params.append('sort', filters.sort);
+    if (filters.page) params.append("page", filters.page.toString());
+    if (filters.limit) params.append("limit", filters.limit.toString());
+    if (filters.nombre && filters.nombre.trim() !== "")
+      params.append("nombre", filters.nombre.trim());
+    if (filters.activo !== undefined)
+      params.append("activo", filters.activo.toString());
+    if (filters.sort && typeof filters.sort === "string")
+      params.append("sort", filters.sort);
 
-    const url = `${API_BASE_URL}/api/v1/roles${params.toString() ? `?${params.toString()}` : ''}`;
+    const url = `${API_BASE_URL}/api/v1/roles${params.toString() ? `?${params.toString()}` : ""}`;
 
-    console.log('URL construida:', url);
+    console.log("URL construida:", url);
 
     const response = await fetch(url, {
-      method: 'GET',
+      method: "GET",
       headers: {
-        'Content-Type': 'application/json',
+        "Content-Type": "application/json",
       },
     });
 
@@ -66,115 +71,132 @@ export async function getRoles(filters: RolesFilters = {}): Promise<RolesRespons
     return {
       data: data.data || [],
       meta: data.meta,
-      message: 'Roles obtenidos correctamente',
-      success: true
+      message: "Roles obtenidos correctamente",
+      success: true,
     };
   } catch (error) {
-    console.error('Error fetching roles:', error);
+    console.error("Error fetching roles:", error);
     throw error;
   }
 }
 
 // Crear un nuevo rol
-export async function createRol(rolData: { nombre: string; descripcion?: string; activo?: boolean }): Promise<{ data: Rol; message: string; success: boolean }> {
+export async function createRol(rolData: {
+  nombre: string;
+  descripcion?: string;
+  activo?: boolean;
+}): Promise<{ data: Rol; message: string; success: boolean }> {
   try {
     // Validación de límite de caracteres para el nombre del rol
     if (rolData.nombre.length > 150) {
-      throw new Error('El nombre del rol no puede exceder los 150 caracteres.');
+      throw new Error("El nombre del rol no puede exceder los 150 caracteres.");
     }
 
     const response = await fetch(`${API_BASE_URL}/api/v1/roles`, {
-      method: 'POST',
+      method: "POST",
       headers: {
-        'Content-Type': 'application/json',
+        "Content-Type": "application/json",
       },
       body: JSON.stringify(rolData),
     });
 
     if (!response.ok) {
       const errorData = await response.json();
-      throw new Error(errorData.message || `HTTP error! status: ${response.status}`);
+      throw new Error(
+        errorData.message || `HTTP error! status: ${response.status}`,
+      );
     }
 
     const data = await response.json();
     return data;
   } catch (error) {
-    console.error('Error creating rol:', error);
+    console.error("Error creating rol:", error);
     throw error;
   }
 }
 
 // Actualizar un rol existente
-export async function updateRol(id: number, rolData: { nombre?: string; descripcion?: string; activo?: boolean }): Promise<{ data: Rol; message: string; success: boolean }> {
+export async function updateRol(
+  id: number,
+  rolData: { nombre?: string; descripcion?: string; activo?: boolean },
+): Promise<{ data: Rol; message: string; success: boolean }> {
   try {
     // Validación de límite de caracteres para el nombre del rol si se está actualizando
     if (rolData.nombre && rolData.nombre.length > 150) {
-      throw new Error('El nombre del rol no puede exceder los 150 caracteres.');
+      throw new Error("El nombre del rol no puede exceder los 150 caracteres.");
     }
 
     const response = await fetch(`${API_BASE_URL}/api/v1/roles/${id}`, {
-      method: 'PUT',
+      method: "PUT",
       headers: {
-        'Content-Type': 'application/json',
+        "Content-Type": "application/json",
       },
       body: JSON.stringify(rolData),
     });
 
     if (!response.ok) {
       const errorData = await response.json();
-      throw new Error(errorData.message || `HTTP error! status: ${response.status}`);
+      throw new Error(
+        errorData.message || `HTTP error! status: ${response.status}`,
+      );
     }
 
     const data = await response.json();
     return data;
   } catch (error) {
-    console.error('Error updating rol:', error);
+    console.error("Error updating rol:", error);
     throw error;
   }
 }
 
 // Eliminar un rol
-export async function deleteRol(id: number): Promise<{ data: Rol; message: string; success: boolean }> {
+export async function deleteRol(
+  id: number,
+): Promise<{ data: Rol; message: string; success: boolean }> {
   try {
     const response = await fetch(`${API_BASE_URL}/api/v1/roles/${id}`, {
-      method: 'DELETE',
+      method: "DELETE",
       headers: {
-        'Content-Type': 'application/json',
+        "Content-Type": "application/json",
       },
     });
 
     if (!response.ok) {
       const errorData = await response.json();
-      throw new Error(errorData.message || 'Error al eliminar rol');
+      throw new Error(errorData.message || "Error al eliminar rol");
     }
 
     const data = await response.json();
     return data;
   } catch (error) {
-    console.error('Error deleting rol:', error);
+    console.error("Error deleting rol:", error);
     throw error;
   }
 }
 
 // Obtener un rol específico
-export async function getRol(id: number): Promise<{ data: Rol; message: string; success: boolean }> {
+export async function getRol(
+  id: number,
+): Promise<{ data: Rol; message: string; success: boolean }> {
   try {
     const response = await fetch(`${API_BASE_URL}/api/v1/roles/${id}`, {
-      method: 'GET',
+      method: "GET",
       headers: {
-        'Content-Type': 'application/json',
+        "Content-Type": "application/json",
       },
     });
 
     if (!response.ok) {
       const errorData = await response.json();
-      throw new Error(errorData.message || `HTTP error! status: ${response.status}`);
+      throw new Error(
+        errorData.message || `HTTP error! status: ${response.status}`,
+      );
     }
 
     const data = await response.json();
     return data;
   } catch (error) {
-    console.error('Error fetching rol:', error);
+    console.error("Error fetching rol:", error);
     throw error;
   }
 }

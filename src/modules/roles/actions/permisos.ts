@@ -1,5 +1,5 @@
 // Constante para la URL base de la API
-const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL || 'https://b9eefe9c-e29f-4dc3-8c1b-29815358c6e7-00-3lm9nzt8ptui3.kirk.replit.dev';
+const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL;
 
 // Definición de tipos para Permiso
 export interface Permiso {
@@ -64,24 +64,27 @@ export interface PermisosFilters {
 }
 
 // Obtener lista de permisos con paginación y filtros
-export async function getPermisos(filters: PermisosFilters = {}): Promise<PermisosResponse> {
+export async function getPermisos(
+  filters: PermisosFilters = {},
+): Promise<PermisosResponse> {
   try {
     const params = new URLSearchParams();
 
-    if (filters.page) params.append('page', filters.page.toString());
-    if (filters.limit) params.append('limit', filters.limit.toString());
-    if (filters.nombre) params.append('nombre', filters.nombre);
-    if (filters.modulo) params.append('modulo', filters.modulo);
-    if (filters.accion) params.append('accion', filters.accion);
-    if (filters.activo !== undefined) params.append('activo', filters.activo.toString());
-    if (filters.sort) params.append('sort', filters.sort);
+    if (filters.page) params.append("page", filters.page.toString());
+    if (filters.limit) params.append("limit", filters.limit.toString());
+    if (filters.nombre) params.append("nombre", filters.nombre);
+    if (filters.modulo) params.append("modulo", filters.modulo);
+    if (filters.accion) params.append("accion", filters.accion);
+    if (filters.activo !== undefined)
+      params.append("activo", filters.activo.toString());
+    if (filters.sort) params.append("sort", filters.sort);
 
-    const url = `${API_BASE_URL}/api/v1/permisos${params.toString() ? `?${params.toString()}` : ''}`;
+    const url = `${API_BASE_URL}/api/v1/permisos${params.toString() ? `?${params.toString()}` : ""}`;
 
     const response = await fetch(url, {
-      method: 'GET',
+      method: "GET",
       headers: {
-        'Content-Type': 'application/json',
+        "Content-Type": "application/json",
       },
     });
 
@@ -92,7 +95,7 @@ export async function getPermisos(filters: PermisosFilters = {}): Promise<Permis
     const data = await response.json();
     return data;
   } catch (error) {
-    console.error('Error fetching permisos:', error);
+    console.error("Error fetching permisos:", error);
     throw error;
   }
 }
@@ -104,13 +107,13 @@ export async function createPermiso(permisoData: {
   codigo: string;
   modulo: string;
   accion: string;
-  activo?: boolean
+  activo?: boolean;
 }): Promise<{ data: Permiso; message: string; success: boolean }> {
   try {
     const response = await fetch(`${API_BASE_URL}/api/v1/permisos`, {
-      method: 'POST',
+      method: "POST",
       headers: {
-        'Content-Type': 'application/json',
+        "Content-Type": "application/json",
       },
       body: JSON.stringify(permisoData),
     });
@@ -122,25 +125,28 @@ export async function createPermiso(permisoData: {
     const data = await response.json();
     return data;
   } catch (error) {
-    console.error('Error creating permiso:', error);
+    console.error("Error creating permiso:", error);
     throw error;
   }
 }
 
 // Actualizar un permiso existente
-export async function updatePermiso(id: number, permisoData: {
-  nombre?: string;
-  descripcion?: string;
-  codigo?: string;
-  modulo?: string;
-  accion?: string;
-  activo?: boolean
-}): Promise<{ data: Permiso; message: string; success: boolean }> {
+export async function updatePermiso(
+  id: number,
+  permisoData: {
+    nombre?: string;
+    descripcion?: string;
+    codigo?: string;
+    modulo?: string;
+    accion?: string;
+    activo?: boolean;
+  },
+): Promise<{ data: Permiso; message: string; success: boolean }> {
   try {
     const response = await fetch(`${API_BASE_URL}/api/v1/permisos/${id}`, {
-      method: 'PUT',
+      method: "PUT",
       headers: {
-        'Content-Type': 'application/json',
+        "Content-Type": "application/json",
       },
       body: JSON.stringify(permisoData),
     });
@@ -152,18 +158,20 @@ export async function updatePermiso(id: number, permisoData: {
     const data = await response.json();
     return data;
   } catch (error) {
-    console.error('Error updating permiso:', error);
+    console.error("Error updating permiso:", error);
     throw error;
   }
 }
 
 // Desactivar un permiso (soft delete)
-export async function deactivatePermiso(id: number): Promise<{ data: Permiso; message: string; success: boolean }> {
+export async function deactivatePermiso(
+  id: number,
+): Promise<{ data: Permiso; message: string; success: boolean }> {
   try {
     const response = await fetch(`${API_BASE_URL}/api/v1/permisos/${id}`, {
-      method: 'DELETE',
+      method: "DELETE",
       headers: {
-        'Content-Type': 'application/json',
+        "Content-Type": "application/json",
       },
     });
 
@@ -174,18 +182,20 @@ export async function deactivatePermiso(id: number): Promise<{ data: Permiso; me
     const data = await response.json();
     return data;
   } catch (error) {
-    console.error('Error deactivating permiso:', error);
+    console.error("Error deactivating permiso:", error);
     throw error;
   }
 }
 
 // Obtener un permiso específico
-export async function getPermiso(id: number): Promise<{ data: Permiso; message: string; success: boolean }> {
+export async function getPermiso(
+  id: number,
+): Promise<{ data: Permiso; message: string; success: boolean }> {
   try {
     const response = await fetch(`${API_BASE_URL}/api/v1/permisos/${id}`, {
-      method: 'GET',
+      method: "GET",
       headers: {
-        'Content-Type': 'application/json',
+        "Content-Type": "application/json",
       },
     });
 
@@ -196,7 +206,7 @@ export async function getPermiso(id: number): Promise<{ data: Permiso; message: 
     const data = await response.json();
     return data;
   } catch (error) {
-    console.error('Error fetching permiso:', error);
+    console.error("Error fetching permiso:", error);
     throw error;
   }
 }
@@ -205,9 +215,9 @@ export async function getPermiso(id: number): Promise<{ data: Permiso; message: 
 export async function getPermisosPorModulo(): Promise<PermisosPorModuloResponse> {
   try {
     const response = await fetch(`${API_BASE_URL}/api/v1/permisos/modulos`, {
-      method: 'GET',
+      method: "GET",
       headers: {
-        'Content-Type': 'application/json',
+        "Content-Type": "application/json",
       },
     });
 
@@ -218,31 +228,36 @@ export async function getPermisosPorModulo(): Promise<PermisosPorModuloResponse>
     const data = await response.json();
     return data;
   } catch (error) {
-    console.error('Error fetching permisos por modulo:', error);
+    console.error("Error fetching permisos por modulo:", error);
     throw error;
   }
 }
 
 // Obtener permisos de un rol específico
-export async function getPermisosDeRol(rolId: number): Promise<PermisosRolResponse> {
+export async function getPermisosDeRol(
+  rolId: number,
+): Promise<PermisosRolResponse> {
   try {
-    console.log('Obteniendo permisos para rol:', rolId);
-    const response = await fetch(`${API_BASE_URL}/api/v1/roles/${rolId}/permisos`, {
-      method: 'GET',
-      headers: {
-        'Content-Type': 'application/json',
+    console.log("Obteniendo permisos para rol:", rolId);
+    const response = await fetch(
+      `${API_BASE_URL}/api/v1/roles/${rolId}/permisos`,
+      {
+        method: "GET",
+        headers: {
+          "Content-Type": "application/json",
+        },
       },
-    });
+    );
 
     if (!response.ok) {
       throw new Error(`HTTP error! status: ${response.status}`);
     }
 
     const data = await response.json();
-    console.log('Respuesta de permisos de rol:', data);
+    console.log("Respuesta de permisos de rol:", data);
     return data;
   } catch (error) {
-    console.error('Error fetching permisos de rol:', error);
+    console.error("Error fetching permisos de rol:", error);
     throw error;
   }
 }
@@ -250,18 +265,21 @@ export async function getPermisosDeRol(rolId: number): Promise<PermisosRolRespon
 // Asignar permisos a un rol
 export async function asignarPermisosARol(
   rolId: number,
-  permisosData: { permisos: { permisoId: number; concedido: boolean }[] }
+  permisosData: { permisos: { permisoId: number; concedido: boolean }[] },
 ): Promise<PermisosRolResponse> {
   try {
-    console.log('Enviando datos:', { rolId, permisosData });
+    console.log("Enviando datos:", { rolId, permisosData });
 
-    const response = await fetch(`${API_BASE_URL}/api/v1/roles/${rolId}/permisos`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
+    const response = await fetch(
+      `${API_BASE_URL}/api/v1/roles/${rolId}/permisos`,
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(permisosData),
       },
-      body: JSON.stringify(permisosData),
-    });
+    );
 
     if (!response.ok) {
       throw new Error(`HTTP error! status: ${response.status}`);
@@ -270,7 +288,7 @@ export async function asignarPermisosARol(
     const data = await response.json();
     return data;
   } catch (error) {
-    console.error('Error asignando permisos a rol:', error);
+    console.error("Error asignando permisos a rol:", error);
     throw error;
   }
 }

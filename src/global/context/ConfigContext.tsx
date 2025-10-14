@@ -16,6 +16,7 @@ export function ConfigProvider({
   children: React.ReactNode; 
   apiBaseUrl: string;
 }) {
+  
   const config: Config = {
     API_BASE_URL: apiBaseUrl
   };
