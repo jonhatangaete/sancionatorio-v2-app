@@ -118,33 +118,49 @@ async function getKVValue(key: string) {
 
 // Función para determinar el entorno basado en la URL
 export async function determineEnvironmentFromUrl(): Promise<string> {
-    // Si CONSUL_ENV está definido, usarlo (para desarrollo local)
-    if (process.env.CONSUL_ENV) {
-        return process.env.CONSUL_ENV;
+    // Si CONSUL_ENV está definido explícitamente, usarlo (para desarrollo local en Replit)
+    if (process.env.CONSUL_ENV === 'local') {
+        return 'local';
     }
 
-    // Si APP_URL está definido, validar por la URL
-    if (process.env.APP_URL) {
-        const url = process.env.APP_URL.toLowerCase();
-        console.log(`🔍 Obteniendo entorno de la URL: ${url}`);
+    // Intentar obtener la URL del servidor actual
+    let url = process.env.APP_URL;
+    
+    // Si no hay APP_URL pero estamos en el servidor, intentar obtener el hostname
+    if (!url && typeof process !== 'undefined') {
+        // En producción, usar variables de entorno del sistema
+        url = process.env.HOSTNAME || process.env.HOST || '';
+    }
 
-        // Si la URL contiene indicadores de desarrollo o testing
+    if (url) {
+        const urlLower = url.toLowerCase();
+        console.log(`🔍 Obteniendo entorno de la URL: ${urlLower}`);
+
+        // Si la URL contiene indicadores de desarrollo
         if (
-            url.includes("desa") ||
-            url.includes("dev") ||
-            url.includes("local")
+            urlLower.includes("desa") ||
+            urlLower.includes("dev") ||
+            urlLower.includes("localhost") ||
+            urlLower.includes("replit")
         ) {
             return "dev";
         } else if (
-            url.includes("test") ||
-            url.includes("qa") ||
-            url.includes("staging")
+            urlLower.includes("test") ||
+            urlLower.includes("qa") ||
+            urlLower.includes("staging")
         ) {
             return "test";
+        } else if (
+            urlLower.includes("prod") ||
+            urlLower.includes("apps.") // Azure ARO apps
+        ) {
+            return "prod";
         }
+    }
 
-        // Si no contiene indicadores de desarrollo o testing, asumimos que es producción
-        return "prod";
+    // Si NODE_ENV es development Y no hay variables de Consul, es local
+    if (process.env.NODE_ENV === 'development' && !validateConsulEnvironmentVariables()) {
+        return 'local';
     }
 
     // Por defecto es dev
@@ -295,21 +311,27 @@ export async function getConfigValue(key: string) {
 export async function setEnvironmentVariables() {
     try {
         const env = await determineEnvironmentFromUrl();
-        console.log(env);
-        if (env !== "local") {
-            const config = await getConsulConfig(env);
+        console.log(`🌍 Entorno detectado: ${env}`);
+        
+        if (env === "local") {
+            console.log("✅ Entorno local detectado - usando variables de .env.local");
+            return {
+                API_BASE_URL: process.env.NEXT_PUBLIC_API_BASE_URL,
+                API_REGIONES: process.env.NEXT_PUBLIC_API_BASE_REGIONES_URL
+            };
+        }
+        
+        const config = await getConsulConfig(env);
 
-            // Verificar si tenemos la configuración
-            if (!config) {
-                console.error(
-                    "❌ No configuration available to set environment variables",
-                );
-                throw new Error(
-                    "No configuration available to set environment variables",
-                );
-            }
-            // Establecer las variables de entorno utilizando el mapeo definido
-            console.log("📋 Setting environment variables using mapping");
+        // Verificar si tenemos la configuración
+        if (!config) {
+            console.warn("⚠️ No se pudo obtener configuración de Consul");
+            throw new Error(
+                "No configuration available to set environment variables",
+            );
+        }
+        // Establecer las variables de entorno utilizando el mapeo definido
+        console.log("📋 Setting environment variables using mapping");
 
             // Establecer las variables mapeadas
             config.forEach(({ key, value }: { key: string; value: string }) => {
