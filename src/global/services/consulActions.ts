@@ -330,34 +330,35 @@ export async function setEnvironmentVariables() {
                 "No configuration available to set environment variables",
             );
         }
+        
         // Establecer las variables de entorno utilizando el mapeo definido
         console.log("📋 Setting environment variables using mapping");
 
-            // Establecer las variables mapeadas
-            config.forEach(({ key, value }: { key: string; value: string }) => {
-                if (key === "REDIS_CONFIG_VALUE") {
-                } else {
-                    console.log(value);
-                    // console.log(`🔧 Setting environment variable: ${key} = ${value.includes('password') ? '********' : value}`);
-                    process.env[key] = value;
-                }
-            });
-            console.log(process.env.API_URL);
-
-            // Cargar la configuración de Redis directamente
-            try {
-                // Verificar si existe la clave redisConfigValue
-            } catch (redisError) {
-                console.error(
-                    "❌ Error cargando configuración de Redis:",
-                    redisError,
-                );
-                // Continuar a pesar del error
+        // Establecer las variables mapeadas
+        config.forEach(({ key, value }: { key: string; value: string }) => {
+            if (key === "REDIS_CONFIG_VALUE") {
+                // Skip Redis config value
+            } else {
+                console.log(value);
+                // console.log(`🔧 Setting environment variable: ${key} = ${value.includes('password') ? '********' : value}`);
+                process.env[key] = value;
             }
-            return config;
+        });
+        console.log(process.env.API_URL);
+
+        // Cargar la configuración de Redis directamente
+        try {
+            // Verificar si existe la clave redisConfigValue
+        } catch (redisError) {
+            console.error(
+                "❌ Error cargando configuración de Redis:",
+                redisError,
+            );
+            // Continuar a pesar del error
         }
+        
         console.log("✅ Environment variables initialized successfully");
-        return true;
+        return config;
     } catch (error) {
         console.error("❌ Error setting environment variables:", error);
         throw error;
