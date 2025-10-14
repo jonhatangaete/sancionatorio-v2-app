@@ -115,14 +115,24 @@ export async function determineEnvironmentFromUrl(): Promise<string> {
         return process.env.CONSUL_ENV;
     }
 
+    // Si NODE_ENV es development, es entorno local
+    if (process.env.NODE_ENV === 'development') {
+        return 'local';
+    }
+
+    // Si estamos en Replit (detectar por hostname replit.dev)
+    if (typeof window !== 'undefined' && window.location.hostname.includes('replit.dev')) {
+        return 'local';
+    }
+
     // Si APP_URL está definido, validar por la URL
     if (process.env.APP_URL) {
         const url = process.env.APP_URL.toLowerCase();
         console.log(`🔍 Obteniendo entorno de la URL: ${url}`);
         
-        // Si la URL contiene indicadores de desarrollo o testing
-        if (url.includes('desa') || url.includes('dev') || url.includes('local')) {
-            return 'dev';
+        // Si la URL contiene indicadores de desarrollo, testing o replit
+        if (url.includes('desa') || url.includes('dev') || url.includes('local') || url.includes('replit')) {
+            return 'local';
         } else if (url.includes('test') || url.includes('qa') || url.includes('staging')) {
             return 'test';
         }
@@ -131,8 +141,13 @@ export async function determineEnvironmentFromUrl(): Promise<string> {
         return 'prod';
     }
 
-    // Por defecto es dev
-    return 'dev';
+    // Si no hay variables de Consul, es local
+    if (!validateConsulEnvironmentVariables()) {
+        return 'local';
+    }
+
+    // Por defecto es local (más seguro para desarrollo)
+    return 'local';
 }
 
 export async function getEnvValue(key: string) {
@@ -272,14 +287,28 @@ export async function getConfigValue(key: string) {
 export async function setEnvironmentVariables() {
     try {
         const env = await determineEnvironmentFromUrl();
-        console.log(env);
-        if(env !== 'local'){
+        console.log(`🌍 Entorno detectado: ${env}`);
+        
+        // Si es entorno local, usar variables de .env.local
+        if(env === 'local'){
+            console.log('✅ Entorno local detectado - usando variables de .env.local');
+            // Retornar las variables de entorno locales
+            return {
+                API_BASE_URL: process.env.NEXT_PUBLIC_API_BASE_URL,
+                API_REGIONES: process.env.NEXT_PUBLIC_API_BASE_REGIONES_URL
+            };
+        }
+        
+        // Para otros entornos, intentar usar Consul
         const config = await getConsulConfig(env);
 
         // Verificar si tenemos la configuración
         if (!config) {
-            console.error('❌ No configuration available to set environment variables');
-            throw new Error('No configuration available to set environment variables');
+            console.warn('⚠️ No se pudo obtener configuración de Consul, usando variables locales');
+            return {
+                API_BASE_URL: process.env.NEXT_PUBLIC_API_BASE_URL,
+                API_REGIONES: process.env.NEXT_PUBLIC_API_BASE_REGIONES_URL
+            };
         }
         // Establecer las variables de entorno utilizando el mapeo definido
         console.log('📋 Setting environment variables using mapping');
@@ -307,14 +336,18 @@ export async function setEnvironmentVariables() {
             console.error('❌ Error cargando configuración de Redis:', redisError);
             // Continuar a pesar del error
         }
+        
+        console.log('✅ Environment variables initialized successfully from Consul');
         return config;
-        }
-        console.log('✅ Environment variables initialized successfully');
-        return true
         
     } catch (error) {
         console.error('❌ Error setting environment variables:', error);
-        throw error;
+        // En caso de error, intentar usar variables locales
+        console.warn('⚠️ Fallback a variables de entorno locales');
+        return {
+            API_BASE_URL: process.env.NEXT_PUBLIC_API_BASE_URL,
+            API_REGIONES: process.env.NEXT_PUBLIC_API_BASE_REGIONES_URL
+        };
     }
 }
 
