@@ -10,6 +10,7 @@ export interface Permiso {
   nombre: string;
   descripcion: string | null;
   moduloId: number;
+  accionId?: number;
   activo: boolean;
   createdAt: string;
   updatedAt: string;
@@ -20,6 +21,11 @@ export interface Permiso {
     codigo: string;
     nombre: string;
     descripcion: string | null;
+    activo: boolean;
+  };
+  accionRelacion?: {
+    id: number;
+    nombre: string;
     activo: boolean;
   };
 }
@@ -45,7 +51,7 @@ export interface PermisosFilters {
   limit?: number;
   nombre?: string;
   moduloId?: number;
-  accion?: string;
+  accionId?: number;
   activo?: boolean | string;
   sort?: string;
 }
@@ -93,7 +99,7 @@ export interface PermisoCreateData {
   nombre: string;
   descripcion?: string;
   moduloId: number;
-  accion: string;
+  accionId: number;
   activo?: boolean;
 }
 
@@ -103,7 +109,7 @@ export interface PermisoUpdateData {
   nombre?: string;
   descripcion?: string;
   moduloId?: number;
-  accion?: string;
+  accionId?: number;
   activo?: boolean;
 }
 
@@ -135,7 +141,8 @@ export async function getPermisos(
     if (filtros.nombre) searchParams.set("nombre", filtros.nombre);
     if (filtros.moduloId)
       searchParams.set("moduloId", filtros.moduloId.toString());
-    if (filtros.accion) searchParams.set("accion", filtros.accion);
+    if (filtros.accionId)
+      searchParams.set("accionId", filtros.accionId.toString());
     if (filtros.activo !== undefined)
       searchParams.set("activo", filtros.activo.toString());
     if (filtros.sort) searchParams.set("sort", filtros.sort);

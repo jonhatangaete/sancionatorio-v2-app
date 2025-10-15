@@ -9,6 +9,7 @@ import { Checkbox } from "@/global/components/ui/Checkbox";
 import { Alert, AlertDescription } from "@/global/components/ui/Alert";
 import { Permiso } from "../../actions/permisos";
 import { Modulo } from "../../actions/modulos";
+import { Accion, getAccionesActivas } from "../../actions/acciones";
 import { Shield } from "lucide-react";
 import ErrorMessage from "@/global/components/ui/ErrorMessage";
 
@@ -25,7 +26,7 @@ interface FormData {
   nombre: string;
   descripcion: string;
   moduloId: number;
-  accion: string;
+  accionId?: number;
   activo: boolean;
 }
 
@@ -50,18 +51,7 @@ export function PermisoFormDialog({
 
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
-
-  const accionesComunes = [
-    "listar",
-    "crear",
-    "editar",
-    "eliminar",
-    "ver",
-    "activar",
-    "desactivar",
-    "imprimir",
-    "exportar",
-  ];
+  const [acciones, setAcciones] = useState<Accion[]>([]);
 
   const validateForm = () => {
     console.log("Validating form...");
@@ -73,8 +63,8 @@ export function PermisoFormDialog({
       setErrors((prev) => ({ ...prev, moduloId: "El módulo es requerido" }));
       return false;
     }
-    if (!formData.accion) {
-      setErrors((prev) => ({ ...prev, accion: "La acción es requerida" }));
+    if (!formData.accionId) {
+      setErrors((prev) => ({ ...prev, accionId: "La acción es requerida" }));
       return false;
     }
     if (!formData.codigo) {
@@ -91,7 +81,7 @@ export function PermisoFormDialog({
       nombre: "",
       descripcion: "",
       moduloId: 0,
-      accion: "",
+      accionId: undefined,
       activo: true,
     });
     setErrors({});
@@ -106,7 +96,7 @@ export function PermisoFormDialog({
         nombre: permiso.nombre,
         descripcion: permiso.descripcion || "",
         moduloId: permiso.moduloId,
-        accion: permiso.accion,
+        accionId: permiso.accionId,
         activo: permiso.activo,
       });
     } else {
@@ -115,7 +105,7 @@ export function PermisoFormDialog({
         nombre: "",
         descripcion: "",
         moduloId: 0,
-        accion: "",
+        accionId: undefined,
         activo: true,
       });
     }
@@ -199,20 +189,23 @@ export function PermisoFormDialog({
       setError(null);
     }
 
-    if (field === "moduloId" || field === "accion") {
+    if (field === "moduloId" || field === "accionId") {
       const newModuloId = field === "moduloId" ? value : formData.moduloId;
-      const newAccion = field === "accion" ? value : formData.accion;
+      const newAccionId = field === "accionId" ? value : formData.accionId;
 
       const moduloSeleccionado = modulos.find((m) => m.id === newModuloId);
+      const accionSeleccionada = acciones.find((a) => a.id === newAccionId);
+      
       const moduloNombreParaCodigo = moduloSeleccionado ? moduloSeleccionado.codigo : "";
+      const accionNombreParaCodigo = accionSeleccionada ? accionSeleccionada.nombre.toLowerCase() : "";
 
-      if (moduloNombreParaCodigo && newAccion) {
-        const nuevoCodigo = `${moduloNombreParaCodigo}_${newAccion}`;
+      if (moduloNombreParaCodigo && accionNombreParaCodigo) {
+        const nuevoCodigo = `${moduloNombreParaCodigo}_${accionNombreParaCodigo}`;
         setFormData((prev) => ({
           ...prev,
           codigo: nuevoCodigo,
           ...(field === "moduloId" ? { moduloId: newModuloId } : {}),
-          ...(field === "accion" ? { accion: newAccion } : {}),
+          ...(field === "accionId" ? { accionId: newAccionId } : {}),
         }));
         if (fieldErrors["codigo"]) {
           setFieldErrors((prev) => ({ ...prev, codigo: "" }));
@@ -222,7 +215,7 @@ export function PermisoFormDialog({
           ...prev,
           codigo: "",
           ...(field === "moduloId" ? { moduloId: newModuloId } : {}),
-          ...(field === "accion" ? { accion: newAccion } : {}),
+          ...(field === "accionId" ? { accionId: newAccionId } : {}),
         }));
       }
     }
@@ -250,7 +243,7 @@ export function PermisoFormDialog({
         nombre: permiso.nombre || "",
         descripcion: permiso.descripcion || "",
         moduloId: permiso.moduloId,
-        accion: permiso.accion || "",
+        accionId: permiso.accionId,
         activo: permiso.activo ?? true,
       });
       setErrors({});
@@ -266,6 +259,22 @@ export function PermisoFormDialog({
   useEffect(() => {
     console.log("🔍 Estado del diálogo changed:", { open, isSubmitting });
   }, [open, isSubmitting]);
+
+  useEffect(() => {
+    const loadAcciones = async () => {
+      try {
+        const response = await getAccionesActivas();
+        setAcciones(response.data);
+      } catch (err) {
+        console.error("❌ Error cargando acciones:", err);
+        setError("Error al cargar las acciones");
+      }
+    };
+
+    if (open) {
+      loadAcciones();
+    }
+  }, [open]);
 
   return (
     <Dialog open={open} onClose={onClose} size="md">
@@ -343,26 +352,26 @@ export function PermisoFormDialog({
               Acción <span className="text-red-500">*</span>
             </label>
             <Select
-              value={formData.accion}
+              value={formData.accionId?.toString() || ""}
               onChange={(e) => {
                 const value = e.target ? e.target.value : e;
-                handleChange("accion", value);
+                handleChange("accionId", value ? Number(value) : undefined);
               }}
               className={
-                errors.accion
+                errors.accionId
                   ? "border-red-500 focus:border-red-500 focus:ring-red-500"
                   : ""
               }
               required
             >
               <option value="">Seleccionar acción</option>
-              {accionesComunes.map((accion) => (
-                <option key={accion} value={accion}>
-                  {accion}
+              {acciones.map((accion) => (
+                <option key={accion.id} value={accion.id}>
+                  {accion.nombre}
                 </option>
               ))}
             </Select>
-            <ErrorMessage mensaje={errors.accion} />
+            <ErrorMessage mensaje={errors.accionId} />
           </div>
 
           <div className="md:col-span-2">

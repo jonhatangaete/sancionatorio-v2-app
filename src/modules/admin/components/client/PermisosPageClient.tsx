@@ -38,12 +38,17 @@ import {
   getModulosActivos,
   Modulo,
 } from "../../actions/permisos";
+import {
+  getAccionesActivas,
+  Accion,
+} from "../../actions/acciones";
 import { PermisoFormDialog } from "./PermisoFormDialog";
 
 export function PermisosPageClient() {
   const { addToast } = useToast();
   const [permisos, setPermisos] = useState<Permiso[]>([]);
   const [modulos, setModulos] = useState<Modulo[]>([]);
+  const [acciones, setAcciones] = useState<Accion[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [isFormOpen, setIsFormOpen] = useState(false);
@@ -62,35 +67,25 @@ export function PermisosPageClient() {
   const [filters, setFilters] = useState<PermisosFilters>({
     nombre: "",
     moduloId: undefined,
-    accion: "",
+    accionId: undefined,
     activo: undefined,
     sort: "_codigo_asc_",
   });
 
-  const accionesComunes = [
-    "listar",
-    "crear",
-    "editar",
-    "eliminar",
-    "ver",
-    "activar",
-    "desactivar",
-    "imprimir",
-    "exportar",
-  ];
-
-  // Efecto para cargar módulos al montar el componente
+  // Efecto para cargar módulos y acciones al montar el componente
   useEffect(() => {
     loadModulos();
+    loadAcciones();
   }, []);
 
-  // Efecto para cargar permisos cuando cambian las dependencias (solo paginación y módulos)
+  // Efecto para cargar permisos cuando cambian las dependencias (solo paginación, módulos y acciones)
   useEffect(() => {
-    if (modulos.length > 0 || filters.moduloId === undefined) {
+    if ((modulos.length > 0 || filters.moduloId === undefined) && 
+        (acciones.length > 0 || filters.accionId === undefined)) {
       console.log("🔄 Cargando permisos por cambio en dependencias...");
       loadPermisos();
     }
-  }, [currentPage, modulos, pageSize]);
+  }, [currentPage, modulos, acciones, pageSize]);
 
   const loadModulos = async () => {
     try {
@@ -102,6 +97,19 @@ export function PermisosPageClient() {
     } catch (err) {
       console.error("❌ Error cargando módulos:", err);
       setError("Error al cargar los módulos");
+    }
+  };
+
+  const loadAcciones = async () => {
+    try {
+      console.log("🔄 Cargando acciones activas...");
+      const response = await getAccionesActivas();
+      console.log("📦 Respuesta de acciones:", response);
+      setAcciones(response.data);
+      console.log("✅ Acciones cargadas exitosamente:", response.data.length);
+    } catch (err) {
+      console.error("❌ Error cargando acciones:", err);
+      setError("Error al cargar las acciones");
     }
   };
 
@@ -199,7 +207,7 @@ export function PermisosPageClient() {
     const defaultFilters = {
       nombre: "",
       moduloId: undefined,
-      accion: "",
+      accionId: undefined,
       activo: undefined,
       sort: "_codigo_asc_",
     };
@@ -437,17 +445,18 @@ export function PermisosPageClient() {
               Filtrar por acción
             </label>
             <Select
-              value={filters.accion || ""}
+              value={filters.accionId?.toString() || ""}
               onChange={(e) => {
                 const value = e.target.value;
                 console.log("🔧 Cambio de filtro acción:", value);
-                handleFilterChange("accion", value);
+                handleFilterChange("accionId", value ? Number(value) : undefined);
               }}
+              disabled={acciones.length === 0}
             >
               <option value="">Todas las acciones</option>
-              {accionesComunes.map((accion) => (
-                <option key={accion} value={accion}>
-                  {accion.charAt(0).toUpperCase() + accion.slice(1)}
+              {acciones.map((accion) => (
+                <option key={accion.id} value={accion.id}>
+                  {accion.nombre}
                 </option>
               ))}
             </Select>
@@ -591,7 +600,9 @@ export function PermisosPageClient() {
                     <Badge variant="outline">{getModuloNombre(permiso)}</Badge>
                   </TableCell>
                   <TableCell>
-                    <Badge variant="secondary">{permiso.accion}</Badge>
+                    <Badge variant="secondary">
+                      {permiso.accionRelacion?.nombre || permiso.accion || 'N/A'}
+                    </Badge>
                   </TableCell>
                   <TableCell>
                     <Badge variant={permiso.activo ? "default" : "secondary"}>
