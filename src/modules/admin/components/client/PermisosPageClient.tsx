@@ -38,10 +38,7 @@ import {
   getModulosActivos,
   Modulo,
 } from "../../actions/permisos";
-import {
-  getAccionesActivas,
-  Accion,
-} from "../../actions/acciones";
+import { getAccionesActivas, Accion } from "../../actions/acciones";
 import { PermisoFormDialog } from "./PermisoFormDialog";
 
 export function PermisosPageClient() {
@@ -80,8 +77,10 @@ export function PermisosPageClient() {
 
   // Efecto para cargar permisos cuando cambian las dependencias (solo paginación, módulos y acciones)
   useEffect(() => {
-    if ((modulos.length > 0 || filters.moduloId === undefined) && 
-        (acciones.length > 0 || filters.accionId === undefined)) {
+    if (
+      (modulos.length > 0 || filters.moduloId === undefined) &&
+      (acciones.length > 0 || filters.accionId === undefined)
+    ) {
       loadPermisos();
     }
   }, [currentPage, modulos, acciones, pageSize]);
@@ -123,11 +122,6 @@ export function PermisosPageClient() {
 
       setTotalPages(response.data.meta.lastPage);
       setTotalPermisos(response.data.meta.total);
-        totalPages: response.data.meta.lastPage,
-        totalPermisos: response.data.meta.total,
-        currentPageRequested: currentPage,
-        currentPageFromAPI: response.data.meta.currentPage,
-      });
     } catch (err) {
       console.error("❌ Error loading permisos:", err);
       setError("Error al cargar los permisos");
@@ -166,9 +160,6 @@ export function PermisosPageClient() {
         ...filters,
       };
 
-        "📋 Cargando permisos con filtros de búsqueda:",
-        filtrosCompletos,
-      );
       const response = await getPermisos(filtrosCompletos);
 
       setPermisos(response.data.data);
@@ -209,9 +200,6 @@ export function PermisosPageClient() {
         ...defaultFilters,
       };
 
-        "📋 Cargando permisos con filtros limpiados:",
-        filtrosCompletos,
-      );
       const response = await getPermisos(filtrosCompletos);
 
       setPermisos(response.data.data);
@@ -376,9 +364,6 @@ export function PermisosPageClient() {
               placeholder="Nombre del permiso..."
               value={filters.nombre}
               onChange={(e) => {
-                  "🔍 Actualizando filtro de búsqueda:",
-                  e.target.value,
-                );
                 handleFilterChange("nombre", e.target.value);
               }}
               className="w-full"
@@ -424,7 +409,10 @@ export function PermisosPageClient() {
               value={filters.accionId?.toString() || ""}
               onChange={(e) => {
                 const value = e.target.value;
-                handleFilterChange("accionId", value ? Number(value) : undefined);
+                handleFilterChange(
+                  "accionId",
+                  value ? Number(value) : undefined,
+                );
               }}
               disabled={acciones.length === 0}
             >
@@ -573,7 +561,9 @@ export function PermisosPageClient() {
                   </TableCell>
                   <TableCell>
                     <Badge variant="secondary">
-                      {permiso.accionRelacion?.nombre || permiso.accion || 'N/A'}
+                      {permiso.accionRelacion?.nombre ||
+                        permiso.accion ||
+                        "N/A"}
                     </Badge>
                   </TableCell>
                   <TableCell>

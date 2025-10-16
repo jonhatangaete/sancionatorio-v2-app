@@ -75,7 +75,6 @@ export async function getHomeScreens(
   filters?: HomeScreensFilters,
 ): Promise<HomeScreensResponse> {
   try {
-
     const params = new URLSearchParams();
 
     if (filters?.nombrePantalla) {
@@ -103,12 +102,6 @@ export async function getHomeScreens(
       },
     });
 
-      status: response.status,
-      statusText: response.statusText,
-      ok: response.ok,
-      headers: Object.fromEntries(response.headers.entries()),
-    });
-
     if (!response.ok) {
       const errorData = await response.json();
       console.error("Error en respuesta HTTP:", {
@@ -122,11 +115,6 @@ export async function getHomeScreens(
     }
 
     const data = await response.json();
-      success: data.success,
-      message: data.message,
-      dataCount: data.data?.length || 0,
-      meta: data.meta,
-    });
 
     return data;
   } catch (error) {
@@ -152,12 +140,6 @@ export async function getActiveHomeScreen(): Promise<{
       },
     });
 
-      status: response.status,
-      statusText: response.statusText,
-      ok: response.ok,
-      headers: Object.fromEntries(response.headers.entries()),
-    });
-
     if (!response.ok) {
       const errorData = await response.json();
       console.error("Error en respuesta HTTP:", {
@@ -171,10 +153,7 @@ export async function getActiveHomeScreen(): Promise<{
     }
 
     const data = await response.json();
-      success: data.success,
-      message: data.message,
-      data: data.data ? "..." : null,
-    });
+
     return data;
   } catch (error) {
     console.error("=== ERROR EN getActiveHomeScreen FRONTEND ===");
@@ -196,12 +175,6 @@ export async function createHomeScreen(
         "Content-Type": "application/json",
       },
       body: JSON.stringify(data),
-    });
-
-      status: response.status,
-      statusText: response.statusText,
-      ok: response.ok,
-      headers: Object.fromEntries(response.headers.entries()),
     });
 
     if (!response.ok) {
@@ -235,10 +208,7 @@ export async function createHomeScreen(
     }
 
     const result = await response.json();
-      success: result.success,
-      message: result.message,
-      data: result.data ? "..." : null,
-    });
+
     return result;
   } catch (error) {
     console.error("=== ERROR EN createHomeScreen FRONTEND ===");
@@ -261,12 +231,6 @@ export async function updateHomeScreen(
         "Content-Type": "application/json",
       },
       body: JSON.stringify(data),
-    });
-
-      status: response.status,
-      statusText: response.statusText,
-      ok: response.ok,
-      headers: Object.fromEntries(response.headers.entries()),
     });
 
     if (!response.ok) {
@@ -331,12 +295,6 @@ export async function deleteHomeScreen(
       },
     });
 
-      status: response.status,
-      statusText: response.statusText,
-      ok: response.ok,
-      headers: Object.fromEntries(response.headers.entries()),
-    });
-
     if (!response.ok) {
       const errorData = await response.json();
       console.error("Error en respuesta HTTP:", {
@@ -350,10 +308,7 @@ export async function deleteHomeScreen(
     }
 
     const data = await response.json();
-      success: data.success,
-      message: data.message,
-      data: data.data ? "..." : null,
-    });
+
     return data;
   } catch (error) {
     console.error(`=== ERROR EN deleteHomeScreen FRONTEND (ID: ${id}) ===`);
@@ -379,12 +334,6 @@ export async function activateHomeScreen(
       },
     );
 
-      status: response.status,
-      statusText: response.statusText,
-      ok: response.ok,
-      headers: Object.fromEntries(response.headers.entries()),
-    });
-
     if (!response.ok) {
       const errorData = await response.json();
       console.error("Error en respuesta HTTP:", {
@@ -398,10 +347,7 @@ export async function activateHomeScreen(
     }
 
     const data = await response.json();
-      success: data.success,
-      message: data.message,
-      data: data.data ? "..." : null,
-    });
+
     return data;
   } catch (error) {
     console.error(`=== ERROR EN activateHomeScreen FRONTEND (ID: ${id}) ===`);
@@ -424,12 +370,6 @@ export async function getHomeScreen(
       },
     });
 
-      status: response.status,
-      statusText: response.statusText,
-      ok: response.ok,
-      headers: Object.fromEntries(response.headers.entries()),
-    });
-
     if (!response.ok) {
       const errorData = await response.json();
       console.error("Error en respuesta HTTP:", {
@@ -443,10 +383,7 @@ export async function getHomeScreen(
     }
 
     const data = await response.json();
-      success: data.success,
-      message: data.message,
-      data: data.data ? "..." : null,
-    });
+
     return data;
   } catch (error) {
     console.error(`=== ERROR EN getHomeScreen FRONTEND (ID: ${id}) ===`);

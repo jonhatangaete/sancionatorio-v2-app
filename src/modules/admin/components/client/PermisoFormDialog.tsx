@@ -114,12 +114,9 @@ export function PermisoFormDialog({
   ): Record<string, string> => {
     const errors: Record<string, string> = {};
 
-
     if (errorResponse?.errores) {
       for (const field in errorResponse.errores) {
         errors[field] = errorResponse.errores[field];
-          `📝 Error parseado - Campo: ${field}, Mensaje: ${errorResponse.errores[field]}`,
-        );
       }
     }
 
@@ -146,7 +143,6 @@ export function PermisoFormDialog({
       console.error("🚨 Propiedades del error:", Object.keys(error));
 
       if (error.status === 422 && error.errores) {
-
         const parsedErrors = parseValidationErrors(error);
         setErrors(parsedErrors);
 
@@ -184,9 +180,13 @@ export function PermisoFormDialog({
 
       const moduloSeleccionado = modulos.find((m) => m.id === newModuloId);
       const accionSeleccionada = acciones.find((a) => a.id === newAccionId);
-      
-      const moduloNombreParaCodigo = moduloSeleccionado ? moduloSeleccionado.codigo : "";
-      const accionNombreParaCodigo = accionSeleccionada ? accionSeleccionada.nombre.toLowerCase() : "";
+
+      const moduloNombreParaCodigo = moduloSeleccionado
+        ? moduloSeleccionado.codigo
+        : "";
+      const accionNombreParaCodigo = accionSeleccionada
+        ? accionSeleccionada.nombre.toLowerCase()
+        : "";
 
       if (moduloNombreParaCodigo && accionNombreParaCodigo) {
         const nuevoCodigo = `${moduloNombreParaCodigo}_${accionNombreParaCodigo}`;
@@ -242,8 +242,7 @@ export function PermisoFormDialog({
     }
   }, [open, permiso, modulos]);
 
-  useEffect(() => {
-  }, [open, isSubmitting]);
+  useEffect(() => {}, [open, isSubmitting]);
 
   useEffect(() => {
     const loadAcciones = async () => {
@@ -404,21 +403,34 @@ export function PermisoFormDialog({
             <Checkbox
               id="activo"
               checked={formData.activo}
-              onCheckedChange={(checked) => handleChange("activo", checked === true)}
+              onCheckedChange={(checked) =>
+                handleChange("activo", checked === true)
+              }
               disabled={loading || isSubmitting}
             />
-            <label htmlFor="activo" className="text-sm font-medium cursor-pointer">
+            <label
+              htmlFor="activo"
+              className="text-sm font-medium cursor-pointer"
+            >
               Permiso activo
             </label>
           </div>
         </div>
 
         <div className="flex justify-end gap-3 pt-4 border-t">
-          <Button variant="outline" onClick={onClose} disabled={loading || isSubmitting}>
+          <Button
+            variant="outline"
+            onClick={onClose}
+            disabled={loading || isSubmitting}
+          >
             Cancelar
           </Button>
           <Button type="submit" disabled={loading || isSubmitting}>
-            {loading || isSubmitting ? "Guardando..." : permiso ? "Actualizar" : "Crear"}
+            {loading || isSubmitting
+              ? "Guardando..."
+              : permiso
+                ? "Actualizar"
+                : "Crear"}
           </Button>
         </div>
       </form>

@@ -31,7 +31,7 @@ import {
   Search,
   Shield,
   ChevronLeft,
-  ChevronRight
+  ChevronRight,
 } from "lucide-react";
 import { RolFormDialog } from "./RolFormDialog";
 import { PermisosRolDialog } from "./PermisosRolDialog";
@@ -56,16 +56,16 @@ export function RolesPageClient() {
   const [totalRoles, setTotalRoles] = useState(0);
   const [pageSize, setPageSize] = useState(10);
   const [filters, setFilters] = useState<RolesFilters>({
-    nombre: '',
+    nombre: "",
     activo: undefined,
-    sort: '_nombre_asc_'
+    sort: "_nombre_asc_",
   });
 
   // Estados para filtros temporales (antes de aplicar la búsqueda)
   const [tempFilters, setTempFilters] = useState<RolesFilters>({
-    nombre: '',
+    nombre: "",
     activo: undefined,
-    sort: '_nombre_asc_'
+    sort: "_nombre_asc_",
   });
 
   // Efecto para cargar roles cuando cambian las dependencias (solo paginación)
@@ -80,17 +80,11 @@ export function RolesPageClient() {
       setLoading(true);
       setError(null);
 
-        page: currentPage,
-        limit: pageSize,
-        ...filtersToUse
-      });
-
       const response = await getRoles({
         page: currentPage,
         limit: pageSize,
-        ...filtersToUse
+        ...filtersToUse,
       });
-
 
       setRoles(response.data || []);
       if (response.meta) {
@@ -158,25 +152,25 @@ export function RolesPageClient() {
     try {
       setActionLoading(rolToDelete.id);
       await deleteRol(rolToDelete.id);
-      
+
       // Mostrar mensaje de éxito
       addToast({
         title: "Rol eliminado",
         description: `El rol "${rolToDelete.nombre}" ha sido eliminado exitosamente.`,
-        variant: "success"
+        variant: "success",
       });
-      
+
       await loadRoles();
       setIsConfirmOpen(false);
       setRolToDelete(null);
     } catch (err) {
       console.error("Error deleting rol:", err);
-      
+
       // Mostrar mensaje de error
       addToast({
         title: "Error al eliminar",
         description: "No se pudo eliminar el rol. Inténtalo de nuevo.",
-        variant: "destructive"
+        variant: "destructive",
       });
     } finally {
       setActionLoading(null);
@@ -184,7 +178,7 @@ export function RolesPageClient() {
   };
 
   const handleTempFilterChange = (key: keyof RolesFilters, value: any) => {
-    setTempFilters(prev => ({ ...prev, [key]: value }));
+    setTempFilters((prev) => ({ ...prev, [key]: value }));
   };
 
   const handleSearch = () => {
@@ -196,9 +190,9 @@ export function RolesPageClient() {
 
   const handleClearFilters = () => {
     const defaultFilters = {
-      nombre: '',
+      nombre: "",
       activo: undefined,
-      sort: '_nombre_asc_'
+      sort: "_nombre_asc_",
     };
 
     setTempFilters(defaultFilters);
@@ -233,7 +227,8 @@ export function RolesPageClient() {
         <div>
           <h1 className="text-2xl font-bold">Gestión de Roles</h1>
           <p className="text-sm text-muted-foreground">
-            {totalRoles > 0 && `${totalRoles} rol${totalRoles !== 1 ? 'es' : ''} encontrado${totalRoles !== 1 ? 's' : ''}`}
+            {totalRoles > 0 &&
+              `${totalRoles} rol${totalRoles !== 1 ? "es" : ""} encontrado${totalRoles !== 1 ? "s" : ""}`}
           </p>
         </div>
         <div className="flex gap-2">
@@ -248,13 +243,17 @@ export function RolesPageClient() {
       <div className="space-y-4 p-4 bg-gray-50 dark:bg-gray-800 rounded-lg">
         <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
           <div>
-            <label className="block text-sm font-medium mb-2">Buscar por nombre</label>
+            <label className="block text-sm font-medium mb-2">
+              Buscar por nombre
+            </label>
             <div className="relative">
               <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-400" />
               <Input
                 placeholder="Nombre del rol..."
-                value={tempFilters.nombre || ''}
-                onChange={(e) => handleTempFilterChange('nombre', e.target.value)}
+                value={tempFilters.nombre || ""}
+                onChange={(e) =>
+                  handleTempFilterChange("nombre", e.target.value)
+                }
                 className="pl-10"
               />
             </div>
@@ -263,10 +262,17 @@ export function RolesPageClient() {
           <div>
             <label className="block text-sm font-medium mb-2">Estado</label>
             <Select
-              value={tempFilters.activo === undefined ? 'all' : tempFilters.activo.toString()}
+              value={
+                tempFilters.activo === undefined
+                  ? "all"
+                  : tempFilters.activo.toString()
+              }
               onChange={(e) => {
                 const value = e.target ? e.target.value : e;
-                handleTempFilterChange('activo', value === 'all' ? undefined : value === 'true');
+                handleTempFilterChange(
+                  "activo",
+                  value === "all" ? undefined : value === "true",
+                );
               }}
             >
               <option value="all">Todos</option>
@@ -276,12 +282,14 @@ export function RolesPageClient() {
           </div>
 
           <div>
-            <label className="block text-sm font-medium mb-2">Ordenar por</label>
+            <label className="block text-sm font-medium mb-2">
+              Ordenar por
+            </label>
             <Select
-              value={tempFilters.sort || '_nombre_asc_'}
+              value={tempFilters.sort || "_nombre_asc_"}
               onChange={(e) => {
                 const value = e.target ? e.target.value : e;
-                handleTempFilterChange('sort', value);
+                handleTempFilterChange("sort", value);
               }}
             >
               <option value="_nombre_asc_">Nombre A-Z</option>
@@ -292,7 +300,9 @@ export function RolesPageClient() {
           </div>
 
           <div>
-            <label className="block text-sm font-medium mb-2">Elementos por página</label>
+            <label className="block text-sm font-medium mb-2">
+              Elementos por página
+            </label>
             <Select
               value={pageSize.toString()}
               onChange={(e) => {
@@ -319,11 +329,7 @@ export function RolesPageClient() {
           >
             Limpiar
           </Button>
-          <Button
-            onClick={handleSearch}
-            size="sm"
-            disabled={loading}
-          >
+          <Button onClick={handleSearch} size="sm" disabled={loading}>
             <Search className="h-4 w-4 mr-2" />
             Buscar
           </Button>
@@ -388,7 +394,11 @@ export function RolesPageClient() {
                         variant="outline"
                         size="sm"
                         disabled={actionLoading === rol.id}
-                        title={rol.activo ? "Gestionar Permisos" : "Ver Permisos (Solo consulta - Rol inactivo)"}
+                        title={
+                          rol.activo
+                            ? "Gestionar Permisos"
+                            : "Ver Permisos (Solo consulta - Rol inactivo)"
+                        }
                       >
                         <Shield className="h-4 w-4" />
                       </Button>
@@ -423,7 +433,9 @@ export function RolesPageClient() {
       {totalPages > 1 && (
         <div className="flex items-center justify-between">
           <div className="text-sm text-muted-foreground">
-            Mostrando {((currentPage - 1) * pageSize) + 1} a {Math.min(currentPage * pageSize, totalRoles)} de {totalRoles} resultados
+            Mostrando {(currentPage - 1) * pageSize + 1} a{" "}
+            {Math.min(currentPage * pageSize, totalRoles)} de {totalRoles}{" "}
+            resultados
           </div>
 
           <div className="flex items-center gap-2">

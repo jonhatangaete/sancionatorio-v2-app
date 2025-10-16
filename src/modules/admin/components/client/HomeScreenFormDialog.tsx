@@ -18,7 +18,9 @@ interface HomeScreenFormDialogProps {
   open: boolean;
   onClose: () => void;
   homeScreen: HomeScreen | null;
-  onSubmit: (data: CreateHomeScreenData | UpdateHomeScreenData) => Promise<void>;
+  onSubmit: (
+    data: CreateHomeScreenData | UpdateHomeScreenData,
+  ) => Promise<void>;
 }
 
 interface Enlace {
@@ -54,19 +56,14 @@ export function HomeScreenFormDialog({
   useEffect(() => {
     if (open) {
       if (homeScreen) {
-        const nombrePantalla = homeScreen.nombre_pantalla || homeScreen.nombrePantalla || "";
-        const imagenPrincipal = homeScreen.imagen_principal || homeScreen.imagenPrincipal || "";
-        const descripcionPrincipal = homeScreen.descripcion_principal || homeScreen.descripcionPrincipal || "";
-
-          id: homeScreen.id,
-          nombre_pantalla: homeScreen.nombre_pantalla,
-          nombrePantalla: homeScreen.nombrePantalla,
-          imagen_principal: homeScreen.imagen_principal,
-          imagenPrincipal: homeScreen.imagenPrincipal,
-          descripcion_principal: homeScreen.descripcion_principal,
-          descripcionPrincipal: homeScreen.descripcionPrincipal,
-          activo: homeScreen.activo
-        });
+        const nombrePantalla =
+          homeScreen.nombre_pantalla || homeScreen.nombrePantalla || "";
+        const imagenPrincipal =
+          homeScreen.imagen_principal || homeScreen.imagenPrincipal || "";
+        const descripcionPrincipal =
+          homeScreen.descripcion_principal ||
+          homeScreen.descripcionPrincipal ||
+          "";
 
         setFormData({
           nombrePantalla: nombrePantalla,
@@ -91,8 +88,20 @@ export function HomeScreenFormDialog({
     }
   }, [open, homeScreen]);
 
-  const handleChange = (field: keyof CreateHomeScreenData | "nombrePantalla" | "imagenPrincipal" | "descripcionPrincipal", value: any) => {
-    const cleanValue = typeof value === 'string' || typeof value === 'boolean' || Array.isArray(value) ? value : String(value);
+  const handleChange = (
+    field:
+      | keyof CreateHomeScreenData
+      | "nombrePantalla"
+      | "imagenPrincipal"
+      | "descripcionPrincipal",
+    value: any,
+  ) => {
+    const cleanValue =
+      typeof value === "string" ||
+      typeof value === "boolean" ||
+      Array.isArray(value)
+        ? value
+        : String(value);
     setFormData((prev) => ({ ...prev, [field]: cleanValue }));
     if (fieldErrors[field]) {
       setFieldErrors((prev) => ({ ...prev, [field]: "" }));
@@ -110,13 +119,13 @@ export function HomeScreenFormDialog({
     setFormData((prev) => ({
       ...prev,
       enlaces: prev.enlaces.map((enlace, i) =>
-        i === index ? { ...enlace, [field]: value } : enlace
+        i === index ? { ...enlace, [field]: value } : enlace,
       ),
     }));
 
     const errorKey = `enlace_${index}_${field}`;
     if (fieldErrors[errorKey]) {
-      setFieldErrors(prev => {
+      setFieldErrors((prev) => {
         const newErrors = { ...prev };
         delete newErrors[errorKey];
         return newErrors;
@@ -132,24 +141,31 @@ export function HomeScreenFormDialog({
   };
 
   const addNoticia = () => {
-    const today = new Date().toISOString().split('T')[0];
+    const today = new Date().toISOString().split("T")[0];
     setFormData((prev) => ({
       ...prev,
-      noticias: [...prev.noticias, { titulo: "", descripcion: "", imagen: "", fecha: today }],
+      noticias: [
+        ...prev.noticias,
+        { titulo: "", descripcion: "", imagen: "", fecha: today },
+      ],
     }));
   };
 
-  const updateNoticia = (index: number, field: keyof Noticia, value: string) => {
+  const updateNoticia = (
+    index: number,
+    field: keyof Noticia,
+    value: string,
+  ) => {
     setFormData((prev) => ({
       ...prev,
       noticias: prev.noticias.map((noticia, i) =>
-        i === index ? { ...noticia, [field]: value } : noticia
+        i === index ? { ...noticia, [field]: value } : noticia,
       ),
     }));
 
     const errorKey = `noticia_${index}_${field}`;
     if (fieldErrors[errorKey]) {
-      setFieldErrors(prev => {
+      setFieldErrors((prev) => {
         const newErrors = { ...prev };
         delete newErrors[errorKey];
         return newErrors;
@@ -167,7 +183,7 @@ export function HomeScreenFormDialog({
   // Verificar si se puede agregar un nuevo enlace
   const canAddEnlace = () => {
     if (!formData.enlaces || formData.enlaces.length === 0) return true;
-    
+
     const lastEnlace = formData.enlaces[formData.enlaces.length - 1];
     return lastEnlace.titulo?.trim() && lastEnlace.enlace?.trim();
   };
@@ -175,7 +191,7 @@ export function HomeScreenFormDialog({
   // Verificar si se puede agregar una nueva noticia
   const canAddNoticia = () => {
     if (!formData.noticias || formData.noticias.length === 0) return true;
-    
+
     const lastNoticia = formData.noticias[formData.noticias.length - 1];
     return lastNoticia.titulo?.trim() && lastNoticia.descripcion?.trim();
   };
@@ -200,11 +216,13 @@ export function HomeScreenFormDialog({
 
     formData.enlaces?.forEach((enlace, index) => {
       if (enlace.titulo?.trim() && !enlace.enlace?.trim()) {
-        enlacesErrors[`enlace_${index}_enlace`] = `El enlace es requerido cuando hay un título`;
+        enlacesErrors[`enlace_${index}_enlace`] =
+          `El enlace es requerido cuando hay un título`;
         hasEnlaceErrors = true;
       }
       if (!enlace.titulo?.trim() && enlace.enlace?.trim()) {
-        enlacesErrors[`enlace_${index}_titulo`] = `El título es requerido cuando hay un enlace`;
+        enlacesErrors[`enlace_${index}_titulo`] =
+          `El título es requerido cuando hay un enlace`;
         hasEnlaceErrors = true;
       }
     });
@@ -212,19 +230,22 @@ export function HomeScreenFormDialog({
     // Validar noticias
     const noticiasErrors: Record<string, string> = {};
     let hasNoticiaErrors = false;
-    const today = new Date().toISOString().split('T')[0];
+    const today = new Date().toISOString().split("T")[0];
 
     formData.noticias?.forEach((noticia, index) => {
       if (noticia.titulo && !noticia.descripcion?.trim()) {
-        noticiasErrors[`noticia_${index}_descripcion`] = `La descripción es requerida cuando hay un título`;
+        noticiasErrors[`noticia_${index}_descripcion`] =
+          `La descripción es requerida cuando hay un título`;
         hasNoticiaErrors = true;
       }
       if (!noticia.titulo?.trim() && noticia.descripcion?.trim()) {
-        noticiasErrors[`noticia_${index}_titulo`] = `El título es requerido cuando hay una descripción`;
+        noticiasErrors[`noticia_${index}_titulo`] =
+          `El título es requerido cuando hay una descripción`;
         hasNoticiaErrors = true;
       }
       if (noticia.fecha && noticia.fecha < today) {
-        noticiasErrors[`noticia_${index}_fecha`] = `La fecha no puede ser anterior a hoy`;
+        noticiasErrors[`noticia_${index}_fecha`] =
+          `La fecha no puede ser anterior a hoy`;
         hasNoticiaErrors = true;
       }
     });
@@ -246,20 +267,28 @@ export function HomeScreenFormDialog({
       setFieldErrors({});
 
       const cleanData = {
-        nombrePantalla: formData.nombrePantalla?.trim() || '',
-        imagenPrincipal: formData.imagenPrincipal?.trim() || '',
-        descripcionPrincipal: formData.descripcionPrincipal?.trim() || '',
-        enlaces: Array.isArray(formData.enlaces) ? formData.enlaces.map(enlace => ({
-          titulo: enlace.titulo?.trim() || '',
-          enlace: enlace.enlace?.trim() || ''
-        })).filter(enlace => enlace.titulo && enlace.enlace) : [], // Solo incluir enlaces que tengan ambos campos
-        noticias: Array.isArray(formData.noticias) ? formData.noticias.map(noticia => ({
-          titulo: noticia.titulo?.trim() || '',
-          descripcion: noticia.descripcion?.trim() || '',
-          imagen: noticia.imagen?.trim() || '',
-          fecha: noticia.fecha || ''
-        })).filter(noticia => noticia.titulo && noticia.descripcion) : [], // Solo incluir noticias que tengan ambos campos
-        activo: Boolean(formData.activo)
+        nombrePantalla: formData.nombrePantalla?.trim() || "",
+        imagenPrincipal: formData.imagenPrincipal?.trim() || "",
+        descripcionPrincipal: formData.descripcionPrincipal?.trim() || "",
+        enlaces: Array.isArray(formData.enlaces)
+          ? formData.enlaces
+              .map((enlace) => ({
+                titulo: enlace.titulo?.trim() || "",
+                enlace: enlace.enlace?.trim() || "",
+              }))
+              .filter((enlace) => enlace.titulo && enlace.enlace)
+          : [], // Solo incluir enlaces que tengan ambos campos
+        noticias: Array.isArray(formData.noticias)
+          ? formData.noticias
+              .map((noticia) => ({
+                titulo: noticia.titulo?.trim() || "",
+                descripcion: noticia.descripcion?.trim() || "",
+                imagen: noticia.imagen?.trim() || "",
+                fecha: noticia.fecha || "",
+              }))
+              .filter((noticia) => noticia.titulo && noticia.descripcion)
+          : [], // Solo incluir noticias que tengan ambos campos
+        activo: Boolean(formData.activo),
       };
 
       await onSubmit(cleanData);
@@ -343,17 +372,18 @@ export function HomeScreenFormDialog({
                   const file = e.target.files?.[0];
                   if (file) {
                     // Validar que sea realmente una imagen
-                    if (!file.type.startsWith('image/')) {
-                      setFieldErrors(prev => ({
+                    if (!file.type.startsWith("image/")) {
+                      setFieldErrors((prev) => ({
                         ...prev,
-                        imagenPrincipal: 'Por favor, selecciona solo archivos de imagen (JPG, PNG, GIF, WebP, SVG)'
+                        imagenPrincipal:
+                          "Por favor, selecciona solo archivos de imagen (JPG, PNG, GIF, WebP, SVG)",
                       }));
-                      e.target.value = ''; // Limpiar la selección
+                      e.target.value = ""; // Limpiar la selección
                       return;
                     }
                     // Limpiar error si había uno
                     if (fieldErrors.imagenPrincipal) {
-                      setFieldErrors(prev => {
+                      setFieldErrors((prev) => {
                         const newErrors = { ...prev };
                         delete newErrors.imagenPrincipal;
                         return newErrors;
@@ -381,7 +411,9 @@ export function HomeScreenFormDialog({
                     alt="Vista previa"
                     className="w-full h-32 object-cover rounded"
                   />
-                  <p className="text-xs text-gray-500 mt-1">Vista previa de la imagen principal</p>
+                  <p className="text-xs text-gray-500 mt-1">
+                    Vista previa de la imagen principal
+                  </p>
                 </div>
               )}
             </div>
@@ -402,7 +434,9 @@ export function HomeScreenFormDialog({
               }`}
               rows={3}
               value={formData.descripcionPrincipal || ""}
-              onChange={(e) => handleChange("descripcionPrincipal", e.target.value)}
+              onChange={(e) =>
+                handleChange("descripcionPrincipal", e.target.value)
+              }
               placeholder="Ingresa la descripción de la pantalla"
             />
             {fieldErrors.descripcionPrincipal && (
@@ -418,7 +452,10 @@ export function HomeScreenFormDialog({
           </h3>
 
           {formData.enlaces?.map((enlace, index) => (
-            <div key={index} className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4 p-4 border border-gray-200 dark:border-gray-600 rounded-lg">
+            <div
+              key={index}
+              className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4 p-4 border border-gray-200 dark:border-gray-600 rounded-lg"
+            >
               <div>
                 <label className="block text-sm font-medium mb-2">
                   Título
@@ -428,7 +465,9 @@ export function HomeScreenFormDialog({
                 </label>
                 <Input
                   value={enlace.titulo}
-                  onChange={(e) => updateEnlace(index, "titulo", e.target.value)}
+                  onChange={(e) =>
+                    updateEnlace(index, "titulo", e.target.value)
+                  }
                   placeholder="Ingrese un título"
                   className={
                     fieldErrors[`enlace_${index}_titulo`]
@@ -449,7 +488,9 @@ export function HomeScreenFormDialog({
                   <div className="flex-1">
                     <Input
                       value={enlace.enlace || ""}
-                      onChange={(e) => updateEnlace(index, "enlace", e.target.value)}
+                      onChange={(e) =>
+                        updateEnlace(index, "enlace", e.target.value)
+                      }
                       placeholder="Ingrese un enlace"
                       type="url"
                       className={
@@ -458,7 +499,9 @@ export function HomeScreenFormDialog({
                           : ""
                       }
                     />
-                    <ErrorMessage mensaje={fieldErrors[`enlace_${index}_enlace`]} />
+                    <ErrorMessage
+                      mensaje={fieldErrors[`enlace_${index}_enlace`]}
+                    />
                   </div>
                   <Button
                     type="button"
@@ -480,7 +523,11 @@ export function HomeScreenFormDialog({
             onClick={addEnlace}
             disabled={!canAddEnlace()}
             className="flex items-center gap-2"
-            title={!canAddEnlace() ? "Completa el título y enlace del último elemento antes de agregar uno nuevo" : ""}
+            title={
+              !canAddEnlace()
+                ? "Completa el título y enlace del último elemento antes de agregar uno nuevo"
+                : ""
+            }
           >
             <Plus className="h-4 w-4" />
             Agrega este enlace
@@ -494,7 +541,10 @@ export function HomeScreenFormDialog({
           </h3>
 
           {formData.noticias?.map((noticia, index) => (
-            <div key={index} className="space-y-4 mb-4 p-4 border border-gray-200 dark:border-gray-600 rounded-lg">
+            <div
+              key={index}
+              className="space-y-4 mb-4 p-4 border border-gray-200 dark:border-gray-600 rounded-lg"
+            >
               <div>
                 <label className="block text-sm font-medium mb-2">
                   Título
@@ -504,7 +554,9 @@ export function HomeScreenFormDialog({
                 </label>
                 <Input
                   value={noticia.titulo}
-                  onChange={(e) => updateNoticia(index, "titulo", e.target.value)}
+                  onChange={(e) =>
+                    updateNoticia(index, "titulo", e.target.value)
+                  }
                   placeholder="Ingrese un título"
                   className={
                     fieldErrors[`noticia_${index}_titulo`]
@@ -512,7 +564,9 @@ export function HomeScreenFormDialog({
                       : ""
                   }
                 />
-                <ErrorMessage mensaje={fieldErrors[`noticia_${index}_titulo`]} />
+                <ErrorMessage
+                  mensaje={fieldErrors[`noticia_${index}_titulo`]}
+                />
               </div>
 
               <div>
@@ -524,7 +578,9 @@ export function HomeScreenFormDialog({
                 </label>
                 <textarea
                   value={noticia.descripcion}
-                  onChange={(e) => updateNoticia(index, "descripcion", e.target.value)}
+                  onChange={(e) =>
+                    updateNoticia(index, "descripcion", e.target.value)
+                  }
                   placeholder="Ingrese una descripción"
                   rows={4}
                   maxLength={2000}
@@ -535,7 +591,9 @@ export function HomeScreenFormDialog({
                   }`}
                 />
                 <div className="flex justify-between items-center mt-1">
-                  <ErrorMessage mensaje={fieldErrors[`noticia_${index}_descripcion`]} />
+                  <ErrorMessage
+                    mensaje={fieldErrors[`noticia_${index}_descripcion`]}
+                  />
                   <span className="text-xs text-muted-foreground">
                     {noticia.descripcion?.length || 0} / 2000
                   </span>
@@ -552,25 +610,30 @@ export function HomeScreenFormDialog({
                       const file = e.target.files?.[0];
                       if (file) {
                         // Validar que sea realmente una imagen
-                        if (!file.type.startsWith('image/')) {
+                        if (!file.type.startsWith("image/")) {
                           const errorKey = `noticia_${index}_imagen`;
-                          setFieldErrors(prev => ({
+                          setFieldErrors((prev) => ({
                             ...prev,
-                            [errorKey]: 'Por favor, selecciona solo archivos de imagen (JPG, PNG, GIF, WebP, SVG)'
+                            [errorKey]:
+                              "Por favor, selecciona solo archivos de imagen (JPG, PNG, GIF, WebP, SVG)",
                           }));
-                          e.target.value = ''; // Limpiar la selección
+                          e.target.value = ""; // Limpiar la selección
                           return;
                         }
                         // Limpiar error si había uno
                         const errorKey = `noticia_${index}_imagen`;
                         if (fieldErrors[errorKey]) {
-                          setFieldErrors(prev => {
+                          setFieldErrors((prev) => {
                             const newErrors = { ...prev };
                             delete newErrors[errorKey];
                             return newErrors;
                           });
                         }
-                        updateNoticia(index, "imagen", URL.createObjectURL(file));
+                        updateNoticia(
+                          index,
+                          "imagen",
+                          URL.createObjectURL(file),
+                        );
                       }
                     }}
                     className={`w-full text-center ${
@@ -581,7 +644,9 @@ export function HomeScreenFormDialog({
                     title="Seleccionar imagen (JPG, PNG, GIF, WebP, SVG)"
                   />
                   {fieldErrors[`noticia_${index}_imagen`] && (
-                    <ErrorMessage mensaje={fieldErrors[`noticia_${index}_imagen`]} />
+                    <ErrorMessage
+                      mensaje={fieldErrors[`noticia_${index}_imagen`]}
+                    />
                   )}
                   {noticia.imagen && (
                     <div className="rounded-lg p-2">
@@ -590,7 +655,9 @@ export function HomeScreenFormDialog({
                         alt={`Vista previa de ${noticia.titulo}`}
                         className="w-full h-24 object-cover rounded"
                       />
-                      <p className="text-xs text-gray-500 mt-1">Vista previa de la imagen</p>
+                      <p className="text-xs text-gray-500 mt-1">
+                        Vista previa de la imagen
+                      </p>
                     </div>
                   )}
                 </div>
@@ -598,12 +665,16 @@ export function HomeScreenFormDialog({
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-sm font-medium mb-2">Fecha</label>
+                  <label className="block text-sm font-medium mb-2">
+                    Fecha
+                  </label>
                   <Input
                     type="date"
                     value={noticia.fecha}
-                    min={new Date().toISOString().split('T')[0]}
-                    onChange={(e) => updateNoticia(index, "fecha", e.target.value)}
+                    min={new Date().toISOString().split("T")[0]}
+                    onChange={(e) =>
+                      updateNoticia(index, "fecha", e.target.value)
+                    }
                     className={
                       fieldErrors[`noticia_${index}_fecha`]
                         ? "border-red-500 focus:border-red-500 focus:ring-red-500"
@@ -611,7 +682,9 @@ export function HomeScreenFormDialog({
                     }
                   />
                   {fieldErrors[`noticia_${index}_fecha`] && (
-                    <ErrorMessage mensaje={fieldErrors[`noticia_${index}_fecha`]} />
+                    <ErrorMessage
+                      mensaje={fieldErrors[`noticia_${index}_fecha`]}
+                    />
                   )}
                 </div>
 
@@ -636,7 +709,11 @@ export function HomeScreenFormDialog({
             onClick={addNoticia}
             disabled={!canAddNoticia()}
             className="flex items-center gap-2"
-            title={!canAddNoticia() ? "Completa el título y descripción de la última noticia antes de agregar una nueva" : ""}
+            title={
+              !canAddNoticia()
+                ? "Completa el título y descripción de la última noticia antes de agregar una nueva"
+                : ""
+            }
           >
             <Plus className="h-4 w-4" />
             Agregar noticia
@@ -654,11 +731,7 @@ export function HomeScreenFormDialog({
             Cancelar
           </Button>
           <Button type="submit" disabled={loading}>
-            {loading
-              ? "Guardando..."
-              : homeScreen
-              ? "Actualizar"
-              : "Guardar"}
+            {loading ? "Guardando..." : homeScreen ? "Actualizar" : "Guardar"}
           </Button>
         </div>
       </form>

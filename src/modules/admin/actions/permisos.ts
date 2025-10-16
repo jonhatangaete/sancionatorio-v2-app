@@ -157,7 +157,6 @@ export async function getPermisos(
       },
     });
 
-
     if (!response.ok) {
       const errorText = await response.text();
       console.error(
@@ -185,10 +184,6 @@ export async function createPermiso(permisoData: PermisoCreateData): Promise<{
   errors?: any;
 }> {
   try {
-      "🔗 URL para crear permiso:",
-      `${API_BASE_URL}/api/v1/permisos`,
-    );
-
     const response = await fetch(`${API_BASE_URL}/api/v1/permisos`, {
       method: "POST",
       headers: {
@@ -196,10 +191,6 @@ export async function createPermiso(permisoData: PermisoCreateData): Promise<{
       },
       body: JSON.stringify(permisoData),
     });
-
-      "📡 Headers de respuesta:",
-      Object.fromEntries(response.headers.entries()),
-    );
 
     const data = await response.json();
 
@@ -231,10 +222,6 @@ export async function updatePermiso(
   errors?: any;
 }> {
   try {
-      "🔗 URL para actualizar permiso:",
-      `${API_BASE_URL}/api/v1/permisos/${id}`,
-    );
-
     const response = await fetch(`${API_BASE_URL}/api/v1/permisos/${id}`, {
       method: "PUT",
       headers: {
