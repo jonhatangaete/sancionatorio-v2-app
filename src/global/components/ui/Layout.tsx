@@ -175,7 +175,6 @@ export function Layout({ children }: LayoutProps) {
               onError={(e) => {
                 console.error("Error loading logo from /sag-logo.png");
               }}
-              onLoad={() => console.log("Logo loaded successfully")}
             />
           </div>
         </div>

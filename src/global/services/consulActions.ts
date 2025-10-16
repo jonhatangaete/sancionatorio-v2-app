@@ -315,7 +315,6 @@ export async function setEnvironmentVariables() {
                     process.env[key] = value;
                 }
             });
-            console.log(process.env.API_URL);
 
             // Cargar la configuración de Redis directamente
             try {

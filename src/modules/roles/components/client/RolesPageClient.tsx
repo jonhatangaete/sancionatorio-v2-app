@@ -70,7 +70,6 @@ export function RolesPageClient() {
 
   // Efecto para cargar roles cuando cambian las dependencias (solo paginación)
   useEffect(() => {
-    console.log('Cargando roles por cambio en dependencias...');
     loadRoles();
   }, [currentPage, pageSize]);
 
@@ -81,7 +80,6 @@ export function RolesPageClient() {
       setLoading(true);
       setError(null);
 
-      console.log('Cargando roles con filtros:', {
         page: currentPage,
         limit: pageSize,
         ...filtersToUse
@@ -93,7 +91,6 @@ export function RolesPageClient() {
         ...filtersToUse
       });
 
-      console.log('Response from getRoles:', response);
 
       setRoles(response.data || []);
       if (response.meta) {
@@ -187,12 +184,10 @@ export function RolesPageClient() {
   };
 
   const handleTempFilterChange = (key: keyof RolesFilters, value: any) => {
-    console.log(`Cambiando filtro temporal ${key}:`, value);
     setTempFilters(prev => ({ ...prev, [key]: value }));
   };
 
   const handleSearch = () => {
-    console.log('Aplicando filtros:', tempFilters);
     setFilters(tempFilters);
     setCurrentPage(1);
     // Pasar directamente los tempFilters para evitar problemas de sincronización
@@ -206,7 +201,6 @@ export function RolesPageClient() {
       sort: '_nombre_asc_'
     };
 
-    console.log('Limpiando filtros');
     setTempFilters(defaultFilters);
     setFilters(defaultFilters);
     setCurrentPage(1);
@@ -221,7 +215,6 @@ export function RolesPageClient() {
 
   const handlePermisosSuccess = () => {
     // Refrescar datos si es necesario
-    console.log("Permisos actualizados exitosamente");
   };
 
   if (loading && currentPage === 1) {
@@ -273,7 +266,6 @@ export function RolesPageClient() {
               value={tempFilters.activo === undefined ? 'all' : tempFilters.activo.toString()}
               onChange={(e) => {
                 const value = e.target ? e.target.value : e;
-                console.log('Cambio de estado temporal:', value);
                 handleTempFilterChange('activo', value === 'all' ? undefined : value === 'true');
               }}
             >
@@ -289,7 +281,6 @@ export function RolesPageClient() {
               value={tempFilters.sort || '_nombre_asc_'}
               onChange={(e) => {
                 const value = e.target ? e.target.value : e;
-                console.log('Cambio de ordenamiento temporal:', value);
                 handleTempFilterChange('sort', value);
               }}
             >

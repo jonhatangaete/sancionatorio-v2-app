@@ -108,7 +108,6 @@ export async function getRegiones(
   filters: RegionesFilters = {},
 ): Promise<RegionesResponse> {
   try {
-    console.log("🔄 Cargando regiones con filtros:", filters);
 
     const params: Record<string, any> = {};
 
@@ -123,7 +122,6 @@ export async function getRegiones(
         filters.includeProvinciasWithComunas;
 
     const url = buildApiUrl("/api/v2/regiones", params);
-    console.log("🔗 URL construida:", url);
 
     const response = await fetch(url, {
       method: "GET",
@@ -137,7 +135,6 @@ export async function getRegiones(
     });
 
     const result = await handleApiResponse<RegionesResponse>(response);
-    console.log("✅ Regiones cargadas exitosamente:", result);
 
     return result;
   } catch (error) {

@@ -240,7 +240,6 @@ export async function getPermisosDeRol(
   rolId: number,
 ): Promise<PermisosRolResponse> {
   try {
-    console.log("Obteniendo permisos para rol:", rolId);
     const response = await fetch(
       `${API_BASE_URL}/api/v1/roles/${rolId}/permisos`,
       {
@@ -256,7 +255,6 @@ export async function getPermisosDeRol(
     }
 
     const data = await response.json();
-    console.log("Respuesta de permisos de rol:", data);
     return data;
   } catch (error) {
     console.error("Error fetching permisos de rol:", error);
@@ -270,7 +268,6 @@ export async function asignarPermisosARol(
   permisosData: { permisos: { permisoId: number; concedido: boolean }[] },
 ): Promise<PermisosRolResponse> {
   try {
-    console.log("Enviando datos:", { rolId, permisosData });
 
     const response = await fetch(
       `${API_BASE_URL}/api/v1/roles/${rolId}/permisos`,

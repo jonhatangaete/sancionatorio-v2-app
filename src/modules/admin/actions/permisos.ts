@@ -148,8 +148,6 @@ export async function getPermisos(
     if (filtros.sort) searchParams.set("sort", filtros.sort);
 
     const url = `${API_BASE_URL}/api/v1/permisos${searchParams.toString() ? `?${searchParams.toString()}` : ""}`;
-    console.log("🔗 URL construida para permisos:", url);
-    console.log("🔍 Filtros enviados:", filtros);
 
     const response = await fetch(url, {
       method: "GET",
@@ -159,7 +157,6 @@ export async function getPermisos(
       },
     });
 
-    console.log("📡 Status de respuesta permisos:", response.status);
 
     if (!response.ok) {
       const errorText = await response.text();
@@ -173,7 +170,6 @@ export async function getPermisos(
     }
 
     const data = await response.json();
-    console.log("✅ Respuesta de permisos:", data);
     return data;
   } catch (error) {
     console.error("❌ Error fetching permisos:", error);
@@ -189,11 +185,9 @@ export async function createPermiso(permisoData: PermisoCreateData): Promise<{
   errors?: any;
 }> {
   try {
-    console.log(
       "🔗 URL para crear permiso:",
       `${API_BASE_URL}/api/v1/permisos`,
     );
-    console.log("📤 Datos enviados:", permisoData);
 
     const response = await fetch(`${API_BASE_URL}/api/v1/permisos`, {
       method: "POST",
@@ -203,18 +197,14 @@ export async function createPermiso(permisoData: PermisoCreateData): Promise<{
       body: JSON.stringify(permisoData),
     });
 
-    console.log("📡 Status de respuesta crear:", response.status);
-    console.log(
       "📡 Headers de respuesta:",
       Object.fromEntries(response.headers.entries()),
     );
 
     const data = await response.json();
-    console.log("📦 Respuesta completa crear:", data);
 
     // Si hay error de validación (422), lanzar el error con la estructura correcta
     if (!response.ok) {
-      console.log("🚨 Error de validación detectado:", data);
       const validationError = {
         status: response.status,
         errores: data.errores || {},
@@ -241,11 +231,9 @@ export async function updatePermiso(
   errors?: any;
 }> {
   try {
-    console.log(
       "🔗 URL para actualizar permiso:",
       `${API_BASE_URL}/api/v1/permisos/${id}`,
     );
-    console.log("📤 Datos enviados:", permisoData);
 
     const response = await fetch(`${API_BASE_URL}/api/v1/permisos/${id}`, {
       method: "PUT",
@@ -255,13 +243,10 @@ export async function updatePermiso(
       body: JSON.stringify(permisoData),
     });
 
-    console.log("📡 Status de respuesta actualizar:", response.status);
     const data = await response.json();
-    console.log("📦 Respuesta completa actualizar:", data);
 
     // Si hay error de validación (422), lanzar el error con la estructura correcta
     if (!response.ok) {
-      console.log("🚨 Error de validación detectado:", data);
       const validationError = {
         status: response.status,
         errores: data.errores || {},

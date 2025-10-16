@@ -72,9 +72,7 @@ export function HomeScreensPageClient() {
         ...filters,
       };
 
-      console.log('📋 Cargando pantallas con filtros:', filtrosCompletos);
       const response = await getHomeScreens(filtrosCompletos);
-      console.log('📦 Respuesta completa de pantallas:', response);
 
       setHomeScreens(response.data);
       if (response.meta) {
@@ -100,9 +98,7 @@ export function HomeScreensPageClient() {
     key: keyof HomeScreensFilters,
     value: string | boolean | undefined,
   ) => {
-    console.log(`🔧 Cambio de filtro ${key}:`, value);
     const newFilters = { ...filters, [key]: value };
-    console.log("🔧 Nuevos filtros:", newFilters);
     setFilters(newFilters);
   };
 
@@ -112,7 +108,6 @@ export function HomeScreensPageClient() {
   };
 
   const handleSearch = async () => {
-    console.log("🔍 Ejecutando búsqueda con filtros:", { searchTerm, statusFilter });
     
     const newFilters: HomeScreensFilters = {
       sort: "created_at:desc",
@@ -137,7 +132,6 @@ export function HomeScreensPageClient() {
       sort: "created_at:desc",
     };
 
-    console.log("Limpiando filtros");
     setSearchTerm("");
     setStatusFilter("");
     setFilters(defaultFilters);
@@ -167,7 +161,6 @@ export function HomeScreensPageClient() {
   const handleSubmit = async (data: CreateHomeScreenData | UpdateHomeScreenData) => {
     try {
       if (selectedHomeScreen) {
-        console.log("Datos a enviar para actualizar:", data);
         await updateHomeScreen(selectedHomeScreen.id, data as UpdateHomeScreenData);
         addToast({
           variant: "success",
@@ -175,7 +168,6 @@ export function HomeScreensPageClient() {
           description: "La pantalla ha sido modificada exitosamente",
         });
       } else {
-        console.log("Datos a enviar para crear:", data);
         await createHomeScreen(data as CreateHomeScreenData);
         addToast({
           variant: "success",
@@ -361,7 +353,6 @@ export function HomeScreensPageClient() {
               placeholder="Nombre de la pantalla..."
               value={searchTerm}
               onChange={(e) => {
-                console.log("🔍 Actualizando filtro de búsqueda:", e.target.value);
                 setSearchTerm(e.target.value);
               }}
               onKeyPress={(e) => e.key === 'Enter' && handleSearch()}
@@ -381,7 +372,6 @@ export function HomeScreensPageClient() {
               value={statusFilter}
               onChange={(e) => {
                 const value = e.target.value;
-                console.log("🔧 Cambio de filtro estado:", value);
                 setStatusFilter(value);
               }}
             >
@@ -403,7 +393,6 @@ export function HomeScreensPageClient() {
               value={filters.sort || "created_at:desc"}
               onChange={(e) => {
                 const value = e.target.value;
-                console.log("🔧 Cambio de ordenamiento:", value);
                 handleFilterChange("sort", value);
               }}
             >
@@ -426,7 +415,6 @@ export function HomeScreensPageClient() {
               value={pageSize.toString()}
               onChange={(e) => {
                 const value = e.target.value;
-                console.log("🔧 Cambio de página size:", value);
                 handlePageSizeChange(Number(value));
               }}
             >

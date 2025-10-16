@@ -75,8 +75,6 @@ export async function getHomeScreens(
   filters?: HomeScreensFilters,
 ): Promise<HomeScreensResponse> {
   try {
-    console.log("=== FRONTEND: getHomeScreens ===");
-    console.log("Filtros recibidos:", filters);
 
     const params = new URLSearchParams();
 
@@ -97,10 +95,7 @@ export async function getHomeScreens(
     }
 
     const url = `${API_BASE_URL}/api/v1/home-screens${params.toString() ? `?${params.toString()}` : ""}`;
-    console.log("URL de la petición:", url);
-    console.log("API_BASE_URL:", API_BASE_URL);
 
-    console.log("Realizando petición fetch...");
     const response = await fetch(url, {
       method: "GET",
       headers: {
@@ -108,7 +103,6 @@ export async function getHomeScreens(
       },
     });
 
-    console.log("Respuesta recibida:", {
       status: response.status,
       statusText: response.statusText,
       ok: response.ok,
@@ -127,9 +121,7 @@ export async function getHomeScreens(
       );
     }
 
-    console.log("Parseando respuesta JSON...");
     const data = await response.json();
-    console.log("Datos recibidos:", {
       success: data.success,
       message: data.message,
       dataCount: data.data?.length || 0,
@@ -153,8 +145,6 @@ export async function getActiveHomeScreen(): Promise<{
   success: boolean;
 }> {
   try {
-    console.log("=== FRONTEND: getActiveHomeScreen ===");
-    console.log(API_BASE_URL);
     const response = await fetch(`${API_BASE_URL}/api/v1/home-screens/active`, {
       method: "GET",
       headers: {
@@ -162,7 +152,6 @@ export async function getActiveHomeScreen(): Promise<{
       },
     });
 
-    console.log("Respuesta recibida:", {
       status: response.status,
       statusText: response.statusText,
       ok: response.ok,
@@ -182,7 +171,6 @@ export async function getActiveHomeScreen(): Promise<{
     }
 
     const data = await response.json();
-    console.log("Datos recibidos:", {
       success: data.success,
       message: data.message,
       data: data.data ? "..." : null,
@@ -202,8 +190,6 @@ export async function createHomeScreen(
   data: CreateHomeScreenData,
 ): Promise<{ data: HomeScreen; message: string; success: boolean }> {
   try {
-    console.log("=== FRONTEND: createHomeScreen ===");
-    console.log("Datos a enviar:", data);
     const response = await fetch(`${API_BASE_URL}/api/v1/home-screens`, {
       method: "POST",
       headers: {
@@ -212,7 +198,6 @@ export async function createHomeScreen(
       body: JSON.stringify(data),
     });
 
-    console.log("Respuesta recibida:", {
       status: response.status,
       statusText: response.statusText,
       ok: response.ok,
@@ -250,7 +235,6 @@ export async function createHomeScreen(
     }
 
     const result = await response.json();
-    console.log("Datos recibidos:", {
       success: result.success,
       message: result.message,
       data: result.data ? "..." : null,
@@ -271,8 +255,6 @@ export async function updateHomeScreen(
   data: UpdateHomeScreenData,
 ): Promise<{ data: HomeScreen; message: string; success: boolean }> {
   try {
-    console.log(`=== FRONTEND: updateHomeScreen (ID: ${id}) ===`);
-    console.log("Datos a enviar:", data);
     const response = await fetch(`${API_BASE_URL}/api/v1/home-screens/${id}`, {
       method: "PUT",
       headers: {
@@ -281,7 +263,6 @@ export async function updateHomeScreen(
       body: JSON.stringify(data),
     });
 
-    console.log("Respuesta recibida:", {
       status: response.status,
       statusText: response.statusText,
       ok: response.ok,
@@ -319,7 +300,6 @@ export async function updateHomeScreen(
     }
 
     const result = await response.json();
-    console.log("✅ Home screen actualizado exitosamente:", result);
 
     return result;
   } catch (error) {
@@ -344,7 +324,6 @@ export async function deleteHomeScreen(
   id: number,
 ): Promise<{ data: HomeScreen; message: string; success: boolean }> {
   try {
-    console.log(`=== FRONTEND: deleteHomeScreen (ID: ${id}) ===`);
     const response = await fetch(`${API_BASE_URL}/api/v1/home-screens/${id}`, {
       method: "DELETE",
       headers: {
@@ -352,7 +331,6 @@ export async function deleteHomeScreen(
       },
     });
 
-    console.log("Respuesta recibida:", {
       status: response.status,
       statusText: response.statusText,
       ok: response.ok,
@@ -372,7 +350,6 @@ export async function deleteHomeScreen(
     }
 
     const data = await response.json();
-    console.log("Datos recibidos:", {
       success: data.success,
       message: data.message,
       data: data.data ? "..." : null,
@@ -392,7 +369,6 @@ export async function activateHomeScreen(
   id: number,
 ): Promise<{ data: HomeScreen; message: string; success: boolean }> {
   try {
-    console.log(`=== FRONTEND: activateHomeScreen (ID: ${id}) ===`);
     const response = await fetch(
       `${API_BASE_URL}/api/v1/home-screens/${id}/activate`,
       {
@@ -403,7 +379,6 @@ export async function activateHomeScreen(
       },
     );
 
-    console.log("Respuesta recibida:", {
       status: response.status,
       statusText: response.statusText,
       ok: response.ok,
@@ -423,7 +398,6 @@ export async function activateHomeScreen(
     }
 
     const data = await response.json();
-    console.log("Datos recibidos:", {
       success: data.success,
       message: data.message,
       data: data.data ? "..." : null,
@@ -443,7 +417,6 @@ export async function getHomeScreen(
   id: number,
 ): Promise<{ data: HomeScreen; message: string; success: boolean }> {
   try {
-    console.log(`=== FRONTEND: getHomeScreen (ID: ${id}) ===`);
     const response = await fetch(`${API_BASE_URL}/api/v1/home-screens/${id}`, {
       method: "GET",
       headers: {
@@ -451,7 +424,6 @@ export async function getHomeScreen(
       },
     });
 
-    console.log("Respuesta recibida:", {
       status: response.status,
       statusText: response.statusText,
       ok: response.ok,
@@ -471,7 +443,6 @@ export async function getHomeScreen(
     }
 
     const data = await response.json();
-    console.log("Datos recibidos:", {
       success: data.success,
       message: data.message,
       data: data.data ? "..." : null,

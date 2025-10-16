@@ -44,12 +44,10 @@ export const config = {
 // };
 
 export async function middleware(request: NextRequest) {
-  console.log('🔧 Middleware ejecutándose para:', request.nextUrl.pathname);
 
   // Inicializar Consul al inicio del middleware si no se ha hecho
   try {
     await initializeConsulOnce();
-    console.log('✅ Consul inicializado exitosamente');
   } catch (error) {
     console.error('Error inicializando Consul:', error);
   }

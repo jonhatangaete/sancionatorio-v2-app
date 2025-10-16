@@ -54,7 +54,6 @@ export function PermisoFormDialog({
   const [acciones, setAcciones] = useState<Accion[]>([]);
 
   const validateForm = () => {
-    console.log("Validating form...");
     if (!formData.nombre) {
       setErrors((prev) => ({ ...prev, nombre: "El nombre es requerido" }));
       return false;
@@ -75,7 +74,6 @@ export function PermisoFormDialog({
   };
 
   const resetForm = () => {
-    console.log("🔄 Reseteando formulario...");
     setFormData({
       codigo: "",
       nombre: "",
@@ -85,11 +83,9 @@ export function PermisoFormDialog({
       activo: true,
     });
     setErrors({});
-    console.log("✅ Formulario reseteado");
   };
 
   useEffect(() => {
-    console.log(permiso);
     if (permiso) {
       setFormData({
         codigo: permiso.codigo,
@@ -118,18 +114,15 @@ export function PermisoFormDialog({
   ): Record<string, string> => {
     const errors: Record<string, string> = {};
 
-    console.log("🔍 Parseando errores de validación:", errorResponse);
 
     if (errorResponse?.errores) {
       for (const field in errorResponse.errores) {
         errors[field] = errorResponse.errores[field];
-        console.log(
           `📝 Error parseado - Campo: ${field}, Mensaje: ${errorResponse.errores[field]}`,
         );
       }
     }
 
-    console.log("📋 Errores parseados:", errors);
     return errors;
   };
 
@@ -144,19 +137,15 @@ export function PermisoFormDialog({
     setErrors({});
 
     try {
-      console.log("📤 Enviando datos del formulario:", formData);
       const result = await onSubmit(formData);
-      console.log("✅ Respuesta del onSubmit:", result);
 
       resetForm();
-      console.log("✅ Formulario reseteado exitosamente");
     } catch (error: any) {
       console.error("🚨 Error en formulario:", error);
       console.error("🚨 Tipo de error:", typeof error);
       console.error("🚨 Propiedades del error:", Object.keys(error));
 
       if (error.status === 422 && error.errores) {
-        console.log("🔍 Parseando errores de validación:", error);
 
         const parsedErrors = parseValidationErrors(error);
         setErrors(parsedErrors);
@@ -236,7 +225,6 @@ export function PermisoFormDialog({
   };
 
   useEffect(() => {
-    console.log("🔄 Cargando permiso para edición:", permiso);
     if (open && permiso) {
       setFormData({
         codigo: permiso.codigo || "",
@@ -248,16 +236,13 @@ export function PermisoFormDialog({
       });
       setErrors({});
     } else if (open && !permiso) {
-      console.log("🆕 Abriendo formulario para nuevo permiso");
       resetForm();
     } else if (!open) {
-      console.log("🚪 Diálogo cerrado, limpiando estado");
       resetForm();
     }
   }, [open, permiso, modulos]);
 
   useEffect(() => {
-    console.log("🔍 Estado del diálogo changed:", { open, isSubmitting });
   }, [open, isSubmitting]);
 
   useEffect(() => {

@@ -25,7 +25,6 @@ export function HomeScreenDisplay({ screenData }: HomeScreenDisplayProps) {
     return () => clearTimeout(timer);
   }, [screenData]); // ✅ Agrega screenData como dependencia
 
-  console.log('📱 Datos en cliente:', { screenData, homeScreen, loading });
 
   if (loading) {
     return (

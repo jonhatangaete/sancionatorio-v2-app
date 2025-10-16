@@ -82,18 +82,14 @@ export function PermisosPageClient() {
   useEffect(() => {
     if ((modulos.length > 0 || filters.moduloId === undefined) && 
         (acciones.length > 0 || filters.accionId === undefined)) {
-      console.log("🔄 Cargando permisos por cambio en dependencias...");
       loadPermisos();
     }
   }, [currentPage, modulos, acciones, pageSize]);
 
   const loadModulos = async () => {
     try {
-      console.log("🔄 Cargando módulos activos...");
       const response = await getModulosActivos();
-      console.log("📦 Respuesta de módulos:", response);
       setModulos(response.data);
-      console.log("✅ Módulos cargados exitosamente:", response.data.length);
     } catch (err) {
       console.error("❌ Error cargando módulos:", err);
       setError("Error al cargar los módulos");
@@ -102,11 +98,8 @@ export function PermisosPageClient() {
 
   const loadAcciones = async () => {
     try {
-      console.log("🔄 Cargando acciones activas...");
       const response = await getAccionesActivas();
-      console.log("📦 Respuesta de acciones:", response);
       setAcciones(response.data);
-      console.log("✅ Acciones cargadas exitosamente:", response.data.length);
     } catch (err) {
       console.error("❌ Error cargando acciones:", err);
       setError("Error al cargar las acciones");
@@ -124,16 +117,12 @@ export function PermisosPageClient() {
         ...filters,
       };
 
-      console.log("📋 Cargando permisos con filtros:", filtrosCompletos);
       const response = await getPermisos(filtrosCompletos);
-      console.log("📦 Respuesta completa de permisos:", response);
 
       setPermisos(response.data.data);
-      console.log("📊 Metadata de paginación:", response.data.meta);
 
       setTotalPages(response.data.meta.lastPage);
       setTotalPermisos(response.data.meta.total);
-      console.log("✅ Paginación configurada:", {
         totalPages: response.data.meta.lastPage,
         totalPermisos: response.data.meta.total,
         currentPageRequested: currentPage,
@@ -154,9 +143,7 @@ export function PermisosPageClient() {
     key: keyof PermisosFilters,
     value: string | number | undefined,
   ) => {
-    console.log(`🔧 Cambio de filtro ${key}:`, value);
     const newFilters = { ...filters, [key]: value };
-    console.log("🔧 Nuevos filtros:", newFilters);
     setFilters(newFilters);
     // No cambiar página aquí, se hará en handleSearch
   };
@@ -167,7 +154,6 @@ export function PermisosPageClient() {
   };
 
   const handleSearch = async () => {
-    console.log("🔍 Ejecutando búsqueda con filtros:", filters);
     setCurrentPage(1);
 
     try {
@@ -180,15 +166,12 @@ export function PermisosPageClient() {
         ...filters,
       };
 
-      console.log(
         "📋 Cargando permisos con filtros de búsqueda:",
         filtrosCompletos,
       );
       const response = await getPermisos(filtrosCompletos);
-      console.log("📦 Respuesta completa de permisos:", response);
 
       setPermisos(response.data.data);
-      console.log("📊 Metadata de paginación:", response.data.meta);
 
       setTotalPages(response.data.meta.lastPage);
       setTotalPermisos(response.data.meta.total);
@@ -212,7 +195,6 @@ export function PermisosPageClient() {
       sort: "_codigo_asc_",
     };
 
-    console.log("Limpiando filtros");
     setFilters(defaultFilters);
     setCurrentPage(1);
 
@@ -227,15 +209,12 @@ export function PermisosPageClient() {
         ...defaultFilters,
       };
 
-      console.log(
         "📋 Cargando permisos con filtros limpiados:",
         filtrosCompletos,
       );
       const response = await getPermisos(filtrosCompletos);
-      console.log("📦 Respuesta completa de permisos:", response);
 
       setPermisos(response.data.data);
-      console.log("📊 Metadata de paginación:", response.data.meta);
 
       setTotalPages(response.data.meta.lastPage);
       setTotalPermisos(response.data.meta.total);
@@ -256,7 +235,6 @@ export function PermisosPageClient() {
   };
 
   const handleEdit = (permiso: Permiso) => {
-    console.log(permiso);
     setSelectedPermiso(permiso);
     setIsFormOpen(true);
   };
@@ -398,7 +376,6 @@ export function PermisosPageClient() {
               placeholder="Nombre del permiso..."
               value={filters.nombre}
               onChange={(e) => {
-                console.log(
                   "🔍 Actualizando filtro de búsqueda:",
                   e.target.value,
                 );
@@ -420,7 +397,6 @@ export function PermisosPageClient() {
               value={filters.moduloId?.toString() || ""}
               onChange={(e) => {
                 const value = e.target.value;
-                console.log("🔧 Cambio de filtro módulo:", value);
                 handleFilterChange(
                   "moduloId",
                   value ? Number(value) : undefined,
@@ -448,7 +424,6 @@ export function PermisosPageClient() {
               value={filters.accionId?.toString() || ""}
               onChange={(e) => {
                 const value = e.target.value;
-                console.log("🔧 Cambio de filtro acción:", value);
                 handleFilterChange("accionId", value ? Number(value) : undefined);
               }}
               disabled={acciones.length === 0}
@@ -474,7 +449,6 @@ export function PermisosPageClient() {
               value={filters.activo?.toString() || ""}
               onChange={(e) => {
                 const value = e.target.value;
-                console.log("🔧 Cambio de filtro estado:", value);
                 if (value === "") {
                   handleFilterChange("activo", undefined);
                 } else {
@@ -500,7 +474,6 @@ export function PermisosPageClient() {
               value={filters.sort || "_codigo_asc_"}
               onChange={(e) => {
                 const value = e.target.value;
-                console.log("🔧 Cambio de ordenamiento:", value);
                 handleFilterChange("sort", value);
               }}
             >
@@ -525,7 +498,6 @@ export function PermisosPageClient() {
               value={pageSize.toString()}
               onChange={(e) => {
                 const value = e.target.value;
-                console.log("🔧 Cambio de página size:", value);
                 handlePageSizeChange(Number(value));
               }}
             >

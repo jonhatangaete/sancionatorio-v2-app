@@ -15,7 +15,6 @@ export async function GET(request: NextRequest) {
       apiUrl.searchParams.append(key, value);
     });
 
-    console.log("🔗 Haciendo petición a:", apiUrl.toString());
 
     const response = await fetch(apiUrl.toString(), {
       method: 'GET',
@@ -36,7 +35,6 @@ export async function GET(request: NextRequest) {
     }
 
     const data = await response.json();
-    console.log("✅ Datos obtenidos exitosamente");
 
     return NextResponse.json(data, {
       headers: {

@@ -58,7 +58,6 @@ export function HomeScreenFormDialog({
         const imagenPrincipal = homeScreen.imagen_principal || homeScreen.imagenPrincipal || "";
         const descripcionPrincipal = homeScreen.descripcion_principal || homeScreen.descripcionPrincipal || "";
 
-        console.log('Cargando datos del homeScreen en formulario:', {
           id: homeScreen.id,
           nombre_pantalla: homeScreen.nombre_pantalla,
           nombrePantalla: homeScreen.nombrePantalla,

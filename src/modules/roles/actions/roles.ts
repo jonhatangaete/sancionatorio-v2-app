@@ -54,7 +54,6 @@ export async function getRoles(
 
     const url = `${API_BASE_URL}/api/v1/roles${params.toString() ? `?${params.toString()}` : ""}`;
 
-    console.log("URL construida:", url);
 
     const response = await fetch(url, {
       method: "GET",

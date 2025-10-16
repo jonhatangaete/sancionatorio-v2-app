@@ -115,7 +115,6 @@ export async function getModulos(
   filters: ModulosFilters = {},
 ): Promise<ModulosResponse> {
   try {
-    console.log("🔄 Cargando módulos con filtros:", filters);
 
     const params: Record<string, any> = {};
 
@@ -127,9 +126,7 @@ export async function getModulos(
     if (filters.limit) params.limit = filters.limit;
 
     const url = buildApiUrl("/modulos", params);
-    console.log("🔗 URL construida:", url);
 
-    console.log(url);
 
     const response = await fetch(url, {
       method: "GET",
@@ -141,7 +138,6 @@ export async function getModulos(
     });
 
     const result = await handleApiResponse<ModulosResponse>(response);
-    console.log("✅ Módulos cargados exitosamente:", result);
 
     return result;
   } catch (error) {
@@ -157,11 +153,8 @@ export async function getModulosActivos(): Promise<{
   message: string;
 }> {
   try {
-    console.log("🔄 Cargando módulos activos...");
-    console.log("🔗 API_BASE_URL:", API_BASE_URL);
 
     const url = buildApiUrl("/modulos", { activo: true, limit: 100 });
-    console.log("🔗 URL para módulos activos:", url);
 
     const response = await fetch(url, {
       method: "GET",
@@ -189,10 +182,8 @@ export async function createModulo(
   moduloData: CreateModuloData,
 ): Promise<{ data: Modulo; success: boolean; message: string }> {
   try {
-    console.log("🆕 Creando módulo:", moduloData);
 
     const url = buildApiUrl("/modulos");
-    console.log("🔗 URL para crear módulo:", url);
 
     const response = await fetch(url, {
       method: "POST",
@@ -208,7 +199,6 @@ export async function createModulo(
       success: boolean;
       message: string;
     }>(response);
-    console.log("✅ Módulo creado exitosamente:", result);
 
     return result;
   } catch (error) {
@@ -223,10 +213,8 @@ export async function updateModulo(
   moduloData: UpdateModuloData,
 ): Promise<{ data: Modulo; success: boolean; message: string }> {
   try {
-    console.log("🔄 Actualizando módulo:", { id, moduloData });
 
     const url = buildApiUrl(`/modulos/${id}`);
-    console.log("🔗 URL para actualizar módulo:", url);
 
     const response = await fetch(url, {
       method: "PUT",
@@ -242,7 +230,6 @@ export async function updateModulo(
       success: boolean;
       message: string;
     }>(response);
-    console.log("✅ Módulo actualizado exitosamente:", result);
 
     return result;
   } catch (error) {
@@ -256,10 +243,8 @@ export async function deactivateModulo(
   id: number,
 ): Promise<{ data: Modulo; success: boolean; message: string }> {
   try {
-    console.log("🗑️ Desactivando módulo:", id);
 
     const url = buildApiUrl(`/modulos/${id}`);
-    console.log("🔗 URL para desactivar módulo:", url);
 
     const response = await fetch(url, {
       method: "DELETE",
@@ -274,7 +259,6 @@ export async function deactivateModulo(
       success: boolean;
       message: string;
     }>(response);
-    console.log("✅ Módulo desactivado exitosamente:", result);
 
     return result;
   } catch (error) {
