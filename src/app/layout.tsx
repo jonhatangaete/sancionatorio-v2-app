@@ -1,3 +1,5 @@
+"use client";
+
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { ThemeProvider } from "@/global/context/ThemeContext";
@@ -26,6 +28,17 @@ export default function RootLayout({
 }: {
   children: React.ReactNode;
 }) {
+  const pathname = usePathname();
+
+  // Rutas que no necesitan el Layout completo (sidebar, navbar, etc.)
+  const authRoutes = [
+    "/auth/login",
+    "/auth/login-email",
+    "/auth/success",
+    "/auth/error",
+  ];
+  const isAuthRoute = authRoutes.includes(pathname);
+
   return (
     <html lang="es">
       <body

@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { cn } from "@/global/utils/cn";
 import {
   Menu,
@@ -96,7 +96,15 @@ export function Layout({ children }: LayoutProps) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [expandedItems, setExpandedItems] = useState<string[]>([]);
   const pathname = usePathname();
+  const router = useRouter();
   const { theme, toggleTheme } = useTheme();
+
+  const handleLogout = () => {
+    // Eliminar token del localStorage
+    localStorage.removeItem("auth_token");
+    // Redirigir al login
+    router.push("/auth/login");
+  };
 
   const toggleExpanded = (itemId: string) => {
     setExpandedItems((prev) =>
@@ -164,7 +172,7 @@ export function Layout({ children }: LayoutProps) {
           sidebarOpen ? "translate-x-0" : "-translate-x-full",
         )}
       >
-               {/* Logo */}
+        {/* Logo */}
         <div className="flex items-center px-4 py-8 border-b dark:border-gray-700">
           <div className="flex items-center justify-center w-full">
             <img
@@ -186,7 +194,10 @@ export function Layout({ children }: LayoutProps) {
 
         {/* User section */}
         <div className="border-t dark:border-gray-700 p-4">
-          <div className="flex items-center">
+          <div
+            className="flex items-center cursor-pointer hover:bg-gray-100 dark:hover:bg-gray-700 rounded-md p-2 transition-colors"
+            onClick={handleLogout}
+          >
             <div className="w-8 h-8 bg-gray-400 dark:bg-gray-600 rounded-full flex items-center justify-center">
               <User className="w-4 h-4 text-white" />
             </div>
@@ -271,7 +282,10 @@ export function Layout({ children }: LayoutProps) {
                   <DropdownMenuItem>Mi Cuenta</DropdownMenuItem>
                   <DropdownMenuItem>Configuración</DropdownMenuItem>
                   <DropdownMenuItem>Ayuda</DropdownMenuItem>
-                  <DropdownMenuItem className="text-red-500">
+                  <DropdownMenuItem
+                    className="text-red-500"
+                    onClick={handleLogout}
+                  >
                     Cerrar Sesión
                   </DropdownMenuItem>
                 </DropdownMenuContent>

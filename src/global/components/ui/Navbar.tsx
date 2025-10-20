@@ -1,11 +1,40 @@
 // components/Navbar.tsx
-'use client';
+"use client";
 
-import { useTheme } from "@/global/context/ThemeContext";
 import Link from "next/link";
+import { useState, useEffect } from "react";
+import { Menu, X, Home, Shield, Users, BarChart3, Settings, LogIn, LogOut } from "lucide-react";
+import { ThemeSwitch } from "../ThemeSwitch";
+import { Button } from "./Button";
+import { useRouter } from "next/navigation";
 
-export default function Navbar() {
-  const { theme, toggleTheme } = useTheme();
+export function Navbar() {
+  const [isOpen, setIsOpen] = useState(false);
+  const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const router = useRouter();
+
+  useEffect(() => {
+    // Verificar si hay un token de autenticación
+    const token = localStorage.getItem('auth_token');
+    setIsAuthenticated(!!token);
+  }, []);
+
+  const handleLogin = () => {
+    router.push('/auth/login');
+  };
+
+  const handleLogout = async () => {
+    // Limpiar todo el localStorage
+    localStorage.removeItem('auth_token');
+    setIsAuthenticated(false);
+
+    // Llamar al endpoint de logout del backend
+    const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3333';
+    const frontendUrl = window.location.origin;
+    
+    // Redirigir al endpoint de logout con la URL de redirección
+    window.location.href = `${apiUrl}/api/v1/auth/logout?redirect_uri=${encodeURIComponent(frontendUrl)}`;
+  };
 
   return (
     <nav className="p-4 bg-white dark:bg-gray-800 text-black dark:text-white flex justify-between items-center">
@@ -21,12 +50,30 @@ export default function Navbar() {
             Perfiles
           </Link>
         </div>
-      <button
-        onClick={toggleTheme}
-        className="px-4 py-2 rounded border hover:bg-gray-100 dark:hover:bg-gray-700"
-      >
-        {theme === 'light' ? '🌙 Modo Oscuro' : '☀️ Modo Claro'}
-      </button>
+      <div className="flex items-center gap-2">
+            <ThemeSwitch />
+            {isAuthenticated ? (
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={handleLogout}
+                className="hidden md:flex items-center gap-2"
+              >
+                <LogOut className="w-4 h-4" />
+                Cerrar sesión
+              </Button>
+            ) : (
+              <Button
+                variant="default"
+                size="sm"
+                onClick={handleLogin}
+                className="hidden md:flex items-center gap-2"
+              >
+                <LogIn className="w-4 h-4" />
+                Iniciar sesión
+              </Button>
+            )}
+          </div>
     </nav>
   );
 }

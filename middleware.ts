@@ -3,8 +3,8 @@ import { NextRequest, NextResponse } from "next/server";
 
 // Definición de rutas protegidas por rol
 const RUTAS_PROTEGIDAS: { [key: string]: string[] } = {
-  '/mantenedores/permisos': ['APT'],
-  '/mantenedores/roles': ['APT'],
+  "/mantenedores/permisos": ["APT"],
+  "/mantenedores/roles": ["APT"],
 };
 
 // Esta constante controla si queremos que el middleware o la página raíz maneje la redirección
@@ -23,9 +23,6 @@ const CACHE_TTL = 5 * 60 * 1000;
 // Última vez que se limpió el cache
 let lastCacheCleanup = Date.now();
 
-// 🔥 ESTE ES EL CONFIG QUE TE FALTA - ELIGE UNA OPCIÓN:
-
-// OPCIÓN 1: Para todas las rutas (recomendado para inicialización)
 export const config = {
   matcher: [
     /*
@@ -34,14 +31,9 @@ export const config = {
      * - _next/image (image optimization files)
      * - favicon.ico (favicon file)
      */
-    '/((?!_next/static|_next/image|favicon.ico).*)',
+    "/((?!_next/static|_next/image|favicon.ico).*)",
   ],
 };
-
-// OPCIÓN 2: Solo para rutas específicas (si prefieres)
-// export const config = {
-//   matcher: ['/api/:path*', '/mantenedores/:path*', '/dashboard/:path*'],
-// };
 
 export async function middleware(request: NextRequest) {
 
@@ -49,11 +41,35 @@ export async function middleware(request: NextRequest) {
   try {
     await initializeConsulOnce();
   } catch (error) {
-    console.error('Error inicializando Consul:', error);
+    console.error("Error inicializando Consul:", error);
   }
 
-  // RESTO DE CONFIGURACIONES DE MIDDLEWARE 
-  // ... tu lógica de autenticación, autorización, etc.
+  const { pathname } = request.nextUrl;
+
+  // Rutas públicas que no requieren autenticación
+  const publicRoutes = [
+    "/auth/login",
+    "/auth/login-email",
+    "/auth/success",
+    "/auth/error",
+  ];
+
+  // Si es una ruta pública, permitir el acceso
+  if (publicRoutes.some((route) => pathname.startsWith(route))) {
+    return NextResponse.next();
+  }
+
+  // Si es una ruta de API, manejar por separado
+  if (pathname.startsWith("/api/")) {
+    return NextResponse.next();
+  }
+
+  // Para rutas protegidas, verificar autenticación en el lado del cliente
+  // El middleware no puede acceder a localStorage, por lo que la verificación
+  // principal se hace en el componente cliente
+
+  // RESTO DE CONFIGURACIONES DE MIDDLEWARE
+  // ... tu lógica de autorización, etc.
 
   return NextResponse.next();
 }

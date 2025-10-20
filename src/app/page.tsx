@@ -1,3 +1,7 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 import Link from "next/link";
 import {
   FileText,
@@ -6,11 +10,14 @@ import {
   BarChart3,
   TrendingUp,
   AlertTriangle,
-  CheckCircle
+  CheckCircle,
 } from "lucide-react";
 
 import { HomeScreenDisplay } from "@/modules/home/components/HomeScreen";
-import { getActiveHomeScreen, getHomeScreens } from "@/modules/admin/actions/home-screens";
+import {
+  getActiveHomeScreen,
+  getHomeScreens,
+} from "@/modules/admin/actions/home-screens";
 
 const stats = [
   {
@@ -66,8 +73,59 @@ const quickActions = [
     color: "bg-purple-600",
   },
 ];
-export default async function Home() {
-const screenResponse = await getActiveHomeScreen();
+
+export default function Home() {
+  const router = useRouter();
+  const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const [isLoading, setIsLoading] = useState(true);
+  const [screenData, setScreenData] = useState<any>(null);
+
+  useEffect(() => {
+    const checkAuthentication = () => {
+      const token = localStorage.getItem("auth_token");
+
+      if (!token) {
+        // No hay token, redirigir al login
+        router.push("/auth/login");
+        return;
+      }
+
+      // Si hay token, marcar como autenticado y cargar datos
+      setIsAuthenticated(true);
+      loadScreenData();
+    };
+
+    const loadScreenData = async () => {
+      try {
+        const screenResponse = await getActiveHomeScreen();
+        setScreenData(screenResponse.data);
+      } catch (error) {
+        console.error("Error loading screen data:", error);
+      } finally {
+        setIsLoading(false);
+      }
+    };
+
+    checkAuthentication();
+  }, [router]);
+
+  // Mostrar loading mientras verifica autenticación
+  if (isLoading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <div className="text-center space-y-4">
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary mx-auto"></div>
+          <p className="text-lg font-medium">Cargando...</p>
+        </div>
+      </div>
+    );
+  }
+
+  // Si no está autenticado, no mostrar nada (ya se redirigió)
+  if (!isAuthenticated) {
+    return null;
+  }
+
   return (
     <div className="space-y-6">
       <div className="text-center">
@@ -77,7 +135,7 @@ const screenResponse = await getActiveHomeScreen();
         </p>
       </div>
 
-       <HomeScreenDisplay screenData={screenResponse.data} />
+      <HomeScreenDisplay screenData={screenData} />
     </div>
   );
 }
