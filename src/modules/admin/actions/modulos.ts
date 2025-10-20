@@ -115,7 +115,6 @@ export async function getModulos(
   filters: ModulosFilters = {},
 ): Promise<ModulosResponse> {
   try {
-
     const params: Record<string, any> = {};
 
     if (filters.codigo) params.codigo = filters.codigo;
@@ -126,7 +125,6 @@ export async function getModulos(
     if (filters.limit) params.limit = filters.limit;
 
     const url = buildApiUrl("/modulos", params);
-
 
     const response = await fetch(url, {
       method: "GET",
@@ -153,7 +151,6 @@ export async function getModulosActivos(): Promise<{
   message: string;
 }> {
   try {
-
     const url = buildApiUrl("/modulos", { activo: true, limit: 100 });
 
     const response = await fetch(url, {
@@ -182,7 +179,6 @@ export async function createModulo(
   moduloData: CreateModuloData,
 ): Promise<{ data: Modulo; success: boolean; message: string }> {
   try {
-
     const url = buildApiUrl("/modulos");
 
     const response = await fetch(url, {
@@ -213,7 +209,6 @@ export async function updateModulo(
   moduloData: UpdateModuloData,
 ): Promise<{ data: Modulo; success: boolean; message: string }> {
   try {
-
     const url = buildApiUrl(`/modulos/${id}`);
 
     const response = await fetch(url, {
@@ -243,7 +238,6 @@ export async function deactivateModulo(
   id: number,
 ): Promise<{ data: Modulo; success: boolean; message: string }> {
   try {
-
     const url = buildApiUrl(`/modulos/${id}`);
 
     const response = await fetch(url, {

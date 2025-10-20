@@ -1,7 +1,13 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import { Region, Provincia, Comuna, RegionesFilters, getRegiones } from "../../actions/regiones";
+import {
+  Region,
+  Provincia,
+  Comuna,
+  RegionesFilters,
+  getRegiones,
+} from "../../actions/regiones";
 import { Button } from "@/global/components/ui/Button";
 import {
   Table,
@@ -97,10 +103,6 @@ export function RegionesPageClient() {
     setCurrentPage(1); // Reset to first page when filtering
   };
 
-  const handleRefresh = () => {
-    loadRegiones();
-  };
-
   const handlePageChange = (page: number) => {
     setCurrentPage(page);
   };
@@ -121,7 +123,7 @@ export function RegionesPageClient() {
   const handleVerComunas = (region: Region) => {
     const todasLasComunas: Comuna[] = [];
     if (region.provincias) {
-      region.provincias.forEach(provincia => {
+      region.provincias.forEach((provincia) => {
         if (provincia.comunas) {
           todasLasComunas.push(...provincia.comunas);
         }
@@ -130,7 +132,7 @@ export function RegionesPageClient() {
 
     const regionConComunas = {
       ...region,
-      comunas: todasLasComunas
+      comunas: todasLasComunas,
     };
 
     setSelectedRegion(regionConComunas);
@@ -141,7 +143,7 @@ export function RegionesPageClient() {
 
   const getFilteredProvincias = () => {
     if (!selectedRegion?.provincias) return [];
-    
+
     return selectedRegion.provincias.filter((provincia) => {
       const matchesCodigo = provincia.codigoProvincia
         .toLowerCase()
@@ -149,14 +151,14 @@ export function RegionesPageClient() {
       const matchesNombre = provincia.nombreProvincia
         .toLowerCase()
         .includes(provinciaFilter.nombre.toLowerCase());
-      
+
       return matchesCodigo && matchesNombre;
     });
   };
 
   const getFilteredComunas = () => {
     if (!selectedRegion?.comunas) return [];
-    
+
     return selectedRegion.comunas.filter((comuna) => {
       const matchesCodigo = comuna.codigoComuna
         .toLowerCase()
@@ -164,7 +166,7 @@ export function RegionesPageClient() {
       const matchesNombre = comuna.nombreComuna
         .toLowerCase()
         .includes(comunaFilter.nombre.toLowerCase());
-      
+
       return matchesCodigo && matchesNombre;
     });
   };
@@ -193,7 +195,8 @@ export function RegionesPageClient() {
               Provincias de {selectedRegion.nombreRegion}
             </h1>
             <p className="text-muted-foreground">
-              Provincias de la región {selectedRegion.nombreRegion} ({selectedRegion.codigoRegion})
+              Provincias de la región {selectedRegion.nombreRegion} (
+              {selectedRegion.codigoRegion})
             </p>
           </div>
         </div>
@@ -216,7 +219,12 @@ export function RegionesPageClient() {
               <Input
                 placeholder="Código de provincia..."
                 value={provinciaFilter.codigo}
-                onChange={(e) => setProvinciaFilter(prev => ({ ...prev, codigo: e.target.value }))}
+                onChange={(e) =>
+                  setProvinciaFilter((prev) => ({
+                    ...prev,
+                    codigo: e.target.value,
+                  }))
+                }
                 className="pl-10"
               />
             </div>
@@ -230,7 +238,12 @@ export function RegionesPageClient() {
               <Input
                 placeholder="Nombre de provincia..."
                 value={provinciaFilter.nombre}
-                onChange={(e) => setProvinciaFilter(prev => ({ ...prev, nombre: e.target.value }))}
+                onChange={(e) =>
+                  setProvinciaFilter((prev) => ({
+                    ...prev,
+                    nombre: e.target.value,
+                  }))
+                }
                 className="pl-10"
               />
             </div>
@@ -254,10 +267,11 @@ export function RegionesPageClient() {
                   return (
                     <TableRow>
                       <TableCell colSpan={3} className="text-center py-8">
-                        {loading ? "Cargando..." : 
-                         (provinciaFilter.codigo || provinciaFilter.nombre) ? 
-                         "No se encontraron provincias que coincidan con los filtros" : 
-                         "No se encontraron provincias"}
+                        {loading
+                          ? "Cargando..."
+                          : provinciaFilter.codigo || provinciaFilter.nombre
+                            ? "No se encontraron provincias que coincidan con los filtros"
+                            : "No se encontraron provincias"}
                       </TableCell>
                     </TableRow>
                   );
@@ -271,7 +285,8 @@ export function RegionesPageClient() {
                       {provincia.nombreProvincia}
                     </TableCell>
                     <TableCell className="text-sm text-muted-foreground">
-                      {provincia.latitud.toFixed(4)}, {provincia.longitud.toFixed(4)}
+                      {provincia.latitud.toFixed(4)},{" "}
+                      {provincia.longitud.toFixed(4)}
                     </TableCell>
                   </TableRow>
                 ));
@@ -298,7 +313,8 @@ export function RegionesPageClient() {
               Comunas de {selectedRegion.nombreRegion}
             </h1>
             <p className="text-muted-foreground">
-              Comunas de la región {selectedRegion.nombreRegion} ({selectedRegion.codigoRegion})
+              Comunas de la región {selectedRegion.nombreRegion} (
+              {selectedRegion.codigoRegion})
             </p>
           </div>
         </div>
@@ -321,7 +337,12 @@ export function RegionesPageClient() {
               <Input
                 placeholder="Código de comuna..."
                 value={comunaFilter.codigo}
-                onChange={(e) => setComunaFilter(prev => ({ ...prev, codigo: e.target.value }))}
+                onChange={(e) =>
+                  setComunaFilter((prev) => ({
+                    ...prev,
+                    codigo: e.target.value,
+                  }))
+                }
                 className="pl-10"
               />
             </div>
@@ -335,7 +356,12 @@ export function RegionesPageClient() {
               <Input
                 placeholder="Nombre de comuna..."
                 value={comunaFilter.nombre}
-                onChange={(e) => setComunaFilter(prev => ({ ...prev, nombre: e.target.value }))}
+                onChange={(e) =>
+                  setComunaFilter((prev) => ({
+                    ...prev,
+                    nombre: e.target.value,
+                  }))
+                }
                 className="pl-10"
               />
             </div>
@@ -359,10 +385,11 @@ export function RegionesPageClient() {
                   return (
                     <TableRow>
                       <TableCell colSpan={3} className="text-center py-8">
-                        {loading ? "Cargando..." : 
-                         (comunaFilter.codigo || comunaFilter.nombre) ? 
-                         "No se encontraron comunas que coincidan con los filtros" : 
-                         "No se encontraron comunas"}
+                        {loading
+                          ? "Cargando..."
+                          : comunaFilter.codigo || comunaFilter.nombre
+                            ? "No se encontraron comunas que coincidan con los filtros"
+                            : "No se encontraron comunas"}
                       </TableCell>
                     </TableRow>
                   );
@@ -401,12 +428,6 @@ export function RegionesPageClient() {
             Administra las regiones del país
           </p>
         </div>
-        <div className="flex gap-2">
-          <Button variant="outline" onClick={handleRefresh}>
-            <RefreshCw className="h-4 w-4 mr-2" />
-            Actualizar
-          </Button>
-        </div>
       </div>
 
       {/* Error Alert */}
@@ -432,8 +453,6 @@ export function RegionesPageClient() {
             />
           </div>
         </div>
-
-
 
         <div>
           <label className="block text-sm font-medium mb-2">
