@@ -108,7 +108,6 @@ export async function getRegiones(
   filters: RegionesFilters = {},
 ): Promise<RegionesResponse> {
   try {
-
     const params: Record<string, any> = {};
 
     if (filters.regionName) params.regionName = filters.regionName;
