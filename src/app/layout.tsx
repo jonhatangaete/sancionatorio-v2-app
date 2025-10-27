@@ -137,7 +137,7 @@ export default function RootLayout({
   useEffect(() => {
     // En el cliente, usar variables de entorno públicas de Next.js
     const baseUrl =
-      process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:3333";
+      process.env.NEXT_PUBLIC_API_BASE_URL;
     setApiBaseUrl(baseUrl);
   }, []);
 

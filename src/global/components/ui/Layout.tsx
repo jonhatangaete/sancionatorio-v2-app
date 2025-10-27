@@ -143,7 +143,7 @@ export function Layout({ children }: LayoutProps) {
     setIsAuthenticated(false);
 
     // Llamar al endpoint de logout del backend
-    const apiUrl = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3333";
+    const apiUrl = process.env.NEXT_PUBLIC_API_BASE_URL;
     const frontendUrl = window.location.origin;
 
     // Redirigir al endpoint de logout con la URL de redirección

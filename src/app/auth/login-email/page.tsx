@@ -27,7 +27,7 @@ export default function LoginEmailPage() {
 
       setIsLoading(true);
       
-      const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3333';
+      const apiUrl = process.env.NEXT_PUBLIC_API_URL;
       
       const response = await fetch(`${apiUrl}/api/v1/auth/login-email`, {
         method: 'POST',
