@@ -1,0 +1,183 @@
+
+const API_BASE_URL =
+  process.env.NEXT_PUBLIC_API_BASE_URL ||
+  "https://desa-sag-sancionatoriov2-api.apps.nofxqh48.eastus.aroapp.io";
+
+export interface Plantilla {
+  id: number;
+  nombre: string;
+  codigo: string;
+  activo: boolean;
+  created_at: string;
+  updated_at: string;
+  deleted_at: string | null;
+  relaciones?: Array<{
+    etapaproceso_id: number;
+    etapa_nombre: string;
+    tipos_proceso: Array<{
+      tipoproceso_id: number;
+      tipo_nombre: string;
+    }>;
+  }>;
+}
+
+export interface PlantillasResponse {
+  data: {
+    data: Plantilla[];
+    meta: {
+      total: number;
+      page: number;
+      limit: number;
+      totalPages: number;
+      hasNext: boolean;
+      hasPrev: boolean;
+    };
+  };
+  message: string;
+  success: boolean;
+}
+
+export interface PlantillasFilters {
+  page?: number;
+  limit?: number;
+  nombre?: string;
+  activo?: boolean;
+  tipoproceso_id?: number;
+  etapaproceso_id?: number;
+  sort?: string;
+}
+
+// Obtener todas las plantillas con paginación
+export async function getPlantillas(
+  filters?: PlantillasFilters
+): Promise<PlantillasResponse> {
+  try {
+    const params = new URLSearchParams();
+
+    if (filters?.nombre) {
+      params.append("nombre", filters.nombre);
+    }
+    if (filters?.activo !== undefined) {
+      params.append("activo", filters.activo.toString());
+    }
+    if (filters?.tipoproceso_id) {
+      params.append("tipoproceso_id", filters.tipoproceso_id.toString());
+    }
+    if (filters?.etapaproceso_id) {
+      params.append("etapaproceso_id", filters.etapaproceso_id.toString());
+    }
+    if (filters?.page) {
+      params.append("page", filters.page.toString());
+    }
+    if (filters?.limit) {
+      params.append("limit", filters.limit.toString());
+    }
+    if (filters?.sort) {
+      params.append("sort", filters.sort);
+    }
+
+    const url = `${API_BASE_URL}/api/v1/plantillas${params.toString() ? `?${params.toString()}` : ""}`;
+
+    const response = await fetch(url, {
+      method: "GET",
+      headers: {
+        "Content-Type": "application/json",
+      },
+    });
+
+    if (!response.ok) {
+      const errorData = await response.json();
+      throw new Error(
+        errorData.message || `HTTP error! status: ${response.status}`
+      );
+    }
+
+    const data = await response.json();
+    return data;
+  } catch (error) {
+    console.error("Error en getPlantillas:", error);
+    throw error;
+  }
+}
+
+// Obtener plantillas activas
+export async function getPlantillasActivas(): Promise<{
+  data: Plantilla[];
+  message: string;
+  success: boolean;
+}> {
+  try {
+    const response = await fetch(`${API_BASE_URL}/api/v1/plantillas-activas`, {
+      method: "GET",
+      headers: {
+        "Content-Type": "application/json",
+      },
+    });
+
+    if (!response.ok) {
+      const errorData = await response.json();
+      throw new Error(
+        errorData.message || `HTTP error! status: ${response.status}`
+      );
+    }
+
+    const data = await response.json();
+    return data;
+  } catch (error) {
+    console.error("Error en getPlantillasActivas:", error);
+    throw error;
+  }
+}
+
+// Descargar plantilla en formato PDF o DOCX
+export async function downloadPlantilla(
+  plantillaId: number,
+  formato: "pdf" | "docx"
+): Promise<void> {
+  try {
+    const url = `${API_BASE_URL}/api/v1/plantillas/${plantillaId}/generate?formato=${formato}`;
+
+    const response = await fetch(url, {
+      method: "GET",
+      headers: {
+        "Content-Type": "application/json",
+      },
+    });
+
+    if (!response.ok) {
+      const errorData = await response.json();
+      throw new Error(
+        errorData.message || `HTTP error! status: ${response.status}`
+      );
+    }
+
+    // Obtener el blob del archivo
+    const blob = await response.blob();
+
+    // Obtener el nombre del archivo desde los headers o generar uno
+    const contentDisposition = response.headers.get("Content-Disposition");
+    let filename = `plantilla_${plantillaId}_${Date.now()}.${formato}`;
+
+    if (contentDisposition) {
+      const matches = /filename[^;=\n]*=((['"]).*?\2|[^;\n]*)/.exec(
+        contentDisposition
+      );
+      if (matches != null && matches[1]) {
+        filename = matches[1].replace(/['"]/g, "");
+      }
+    }
+
+    // Crear un enlace temporal y hacer clic para descargar
+    const downloadUrl = window.URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = downloadUrl;
+    link.download = filename;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    window.URL.revokeObjectURL(downloadUrl);
+  } catch (error) {
+    console.error(`Error al descargar plantilla ${plantillaId}:`, error);
+    throw error;
+  }
+}

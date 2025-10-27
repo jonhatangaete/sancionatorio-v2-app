@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useEffect, useState } from "react";
@@ -16,9 +15,12 @@ export default function AuthSuccessPage() {
     const state = searchParams.get('state');
 
     if (token) {
-      // Guardar el token en localStorage o cookies
+      // Guardar el token en localStorage (para uso en el cliente)
       localStorage.setItem('auth_token', token);
-      
+      // Guardar token en cookie (para uso en el middleware)
+      const isProduction = window.location.protocol === 'https:';
+      document.cookie = `auth_token=${token}; path=/; max-age=7200; SameSite=Strict${isProduction ? '; Secure' : ''}`;
+
       addToast({
         title: 'Éxito',
         description: 'Sesión iniciada correctamente',
@@ -35,7 +37,7 @@ export default function AuthSuccessPage() {
         description: 'No se recibió el token de autenticación',
         variant: 'destructive',
       });
-      
+
       setTimeout(() => {
         router.push('/auth/login');
       }, 2000);

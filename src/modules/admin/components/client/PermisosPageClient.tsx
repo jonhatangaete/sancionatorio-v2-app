@@ -6,28 +6,16 @@ import {
   Plus,
   RefreshCw,
   Search,
-  Filter,
   Pencil,
   Trash2,
-  ChevronLeft,
-  ChevronRight,
-  Package,
-  Loader2,
 } from "lucide-react";
 import { Button } from "@/global/components/ui/Button";
 import { Input } from "@/global/components/ui/Input";
 import { Select } from "@/global/components/ui/Select";
 import { Badge } from "@/global/components/ui/Badge";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/global/components/ui/Table";
 import { ConfirmationDialog } from "@/global/components/ui/ConfirmationDialog";
 import { useToast } from "@/global/components/ui/Toast";
+import { DataTable, Column } from "@/global/components/ui/DataTables";
 import {
   getPermisos,
   createPermiso,
@@ -56,11 +44,17 @@ export function PermisosPageClient() {
 
   // Estados de paginación
   const [currentPage, setCurrentPage] = useState(1);
-  const [totalPages, setTotalPages] = useState(1);
   const [totalPermisos, setTotalPermisos] = useState(0);
   const [pageSize, setPageSize] = useState(10);
 
-  // Estados de filtros
+  // Estados de filtros locales (antes de buscar)
+  const [searchNombre, setSearchNombre] = useState("");
+  const [searchModulo, setSearchModulo] = useState("");
+  const [searchAccion, setSearchAccion] = useState("");
+  const [searchEstado, setSearchEstado] = useState("");
+  const [searchSort, setSearchSort] = useState("_codigo_asc_");
+
+  // Estados de filtros aplicados
   const [filters, setFilters] = useState<PermisosFilters>({
     nombre: "",
     moduloId: undefined,
@@ -69,13 +63,11 @@ export function PermisosPageClient() {
     sort: "_codigo_asc_",
   });
 
-  // Efecto para cargar módulos y acciones al montar el componente
   useEffect(() => {
     loadModulos();
     loadAcciones();
   }, []);
 
-  // Efecto para cargar permisos cuando cambian las dependencias (solo paginación, módulos y acciones)
   useEffect(() => {
     if (
       (modulos.length > 0 || filters.moduloId === undefined) &&
@@ -83,7 +75,7 @@ export function PermisosPageClient() {
     ) {
       loadPermisos();
     }
-  }, [currentPage, modulos, acciones, pageSize]);
+  }, [currentPage, pageSize, modulos, acciones, filters]); // Added filters to dependency array
 
   const loadModulos = async () => {
     try {
@@ -119,66 +111,44 @@ export function PermisosPageClient() {
       const response = await getPermisos(filtrosCompletos);
 
       setPermisos(response.data.data);
-
-      setTotalPages(response.data.meta.lastPage);
       setTotalPermisos(response.data.meta.total);
     } catch (err) {
       console.error("❌ Error loading permisos:", err);
       setError("Error al cargar los permisos");
       setPermisos([]);
-      setTotalPages(1);
       setTotalPermisos(0);
     } finally {
       setLoading(false);
     }
-  };
-
-  const handleFilterChange = (
-    key: keyof PermisosFilters,
-    value: string | number | undefined,
-  ) => {
-    const newFilters = { ...filters, [key]: value };
-    setFilters(newFilters);
-    // No cambiar página aquí, se hará en handleSearch
-  };
-
-  const handlePageSizeChange = (newPageSize: number) => {
-    setPageSize(newPageSize);
-    setCurrentPage(1);
   };
 
   const handleSearch = async () => {
-    setCurrentPage(1);
+    const newFilters: PermisosFilters = {
+      sort: searchSort,
+    };
 
-    try {
-      setLoading(true);
-      setError(null);
-
-      const filtrosCompletos = {
-        page: 1,
-        limit: pageSize,
-        ...filters,
-      };
-
-      const response = await getPermisos(filtrosCompletos);
-
-      setPermisos(response.data.data);
-
-      setTotalPages(response.data.meta.lastPage);
-      setTotalPermisos(response.data.meta.total);
-    } catch (err) {
-      console.error("❌ Error loading permisos:", err);
-      setError("Error al cargar los permisos");
-      setPermisos([]);
-      setTotalPages(1);
-      setTotalPermisos(0);
-    } finally {
-      setLoading(false);
+    if (searchNombre.trim()) {
+      newFilters.nombre = searchNombre.trim();
     }
+
+    if (searchModulo) {
+      newFilters.moduloId = Number(searchModulo);
+    }
+
+    if (searchAccion) {
+      newFilters.accionId = Number(searchAccion);
+    }
+
+    if (searchEstado !== "") {
+      newFilters.activo = searchEstado === "true";
+    }
+
+    setFilters(newFilters);
+    setCurrentPage(1);
   };
 
   const handleClearFilters = async () => {
-    const defaultFilters = {
+    const defaultFilters: PermisosFilters = {
       nombre: "",
       moduloId: undefined,
       accionId: undefined,
@@ -186,35 +156,13 @@ export function PermisosPageClient() {
       sort: "_codigo_asc_",
     };
 
+    setSearchNombre("");
+    setSearchModulo("");
+    setSearchAccion("");
+    setSearchEstado("");
+    setSearchSort("_codigo_asc_");
     setFilters(defaultFilters);
     setCurrentPage(1);
-
-    // Cargar permisos directamente con los filtros por defecto
-    try {
-      setLoading(true);
-      setError(null);
-
-      const filtrosCompletos = {
-        page: 1,
-        limit: pageSize,
-        ...defaultFilters,
-      };
-
-      const response = await getPermisos(filtrosCompletos);
-
-      setPermisos(response.data.data);
-
-      setTotalPages(response.data.meta.lastPage);
-      setTotalPermisos(response.data.meta.total);
-    } catch (err) {
-      console.error("❌ Error loading permisos:", err);
-      setError("Error al cargar los permisos");
-      setPermisos([]);
-      setTotalPages(1);
-      setTotalPermisos(0);
-    } finally {
-      setLoading(false);
-    }
   };
 
   const handleCreate = () => {
@@ -234,7 +182,6 @@ export function PermisosPageClient() {
       setActionLoading(permisoToDelete.id);
       await deactivatePermiso(permisoToDelete.id);
 
-      // Mostrar mensaje de éxito
       addToast({
         title: "Permiso eliminado",
         description: `El permiso ha sido eliminado exitosamente.`,
@@ -246,7 +193,6 @@ export function PermisosPageClient() {
       setError("Error al eliminar el permiso");
       console.error("Error deleting permiso:", err);
 
-      // Mostrar mensaje de error
       addToast({
         title: "Error",
         description: "Error al eliminar el permiso. Inténtalo de nuevo.",
@@ -264,7 +210,6 @@ export function PermisosPageClient() {
       if (selectedPermiso) {
         await updatePermiso(selectedPermiso.id, data);
 
-        // Mostrar mensaje de éxito dependiendo de si se activó o desactivó
         addToast({
           title: "Permiso modificado",
           description: `El permiso ha sido modificado exitosamente.`,
@@ -285,7 +230,6 @@ export function PermisosPageClient() {
     } catch (err: any) {
       console.error("Error saving permiso:", err);
 
-      // Mostrar mensaje de error
       addToast({
         title: "Error al guardar",
         description: "No se pudo guardar el permiso. Inténtalo de nuevo.",
@@ -296,26 +240,107 @@ export function PermisosPageClient() {
     }
   };
 
-  const handlePageChange = (page: number) => {
-    if (page >= 1 && page <= totalPages) {
-      setCurrentPage(page);
-    }
-  };
-
-  // Función para obtener el nombre del módulo por ID
   const getModuloNombre = (permiso: Permiso): string => {
     const modulo = modulos.find((m) => m.id === permiso.moduloId);
     return modulo ? modulo.nombre : "Sin módulo";
   };
 
-  if (loading && currentPage === 1) {
-    return (
-      <div className="flex items-center justify-center p-8">
-        <RefreshCw className="h-6 w-6 animate-spin mr-2" />
-        <span>Cargando permisos...</span>
-      </div>
-    );
-  }
+  const columns: Column<Permiso>[] = [
+    {
+      key: "codigo",
+      header: "Código",
+      sortable: true,
+      priority: 3,
+      cell: (permiso) => (
+        <span className="font-mono text-sm">{permiso.codigo}</span>
+      ),
+    },
+    {
+      key: "nombre",
+      header: "Nombre",
+      sortable: true,
+      alwaysShow: true,
+      priority: 1,
+      cell: (permiso) => (
+        <span className="font-medium">{permiso.nombre}</span>
+      ),
+    },
+    {
+      key: "modulo",
+      header: "Módulo",
+      sortable: true,
+      priority: 4,
+      cell: (permiso) => (
+        <Badge variant="outline">{getModuloNombre(permiso)}</Badge>
+      ),
+    },
+    {
+      key: "accion",
+      header: "Acción",
+      sortable: true,
+      priority: 5,
+      cell: (permiso) => (
+        <Badge variant="secondary">
+          {permiso.accionRelacion?.nombre || permiso.accion || "N/A"}
+        </Badge>
+      ),
+    },
+    {
+      key: "activo",
+      header: "Estado",
+      sortable: true,
+      priority: 6,
+      cell: (permiso) => (
+        <Badge variant={permiso.activo ? "default" : "secondary"}>
+          {permiso.activo ? "Activo" : "Inactivo"}
+        </Badge>
+      ),
+    },
+    {
+      key: "createdAt",
+      header: "Fecha Creación",
+      sortable: true,
+      priority: 7,
+      cell: (permiso) => (
+        <span className="text-sm text-muted-foreground">
+          {permiso.createdAt
+            ? new Date(permiso.createdAt).toLocaleDateString()
+            : "N/A"}
+        </span>
+      ),
+    },
+    {
+      key: "acciones",
+      header: "Acciones",
+      alwaysShow: true,
+      priority: 0,
+      cell: (permiso) => (
+        <div className="flex gap-2">
+          <Button
+            onClick={() => handleEdit(permiso)}
+            variant="outline"
+            size="sm"
+            disabled={actionLoading === permiso.id}
+            title="Editar Permiso"
+          >
+            <Pencil className="h-4 w-4" />
+          </Button>
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => {
+              setPermisoToDelete(permiso);
+              setIsDeleteDialogOpen(true);
+            }}
+            disabled={actionLoading === permiso.id}
+            title="Eliminar Permiso"
+          >
+            <Trash2 className="h-4 w-4" />
+          </Button>
+        </div>
+      ),
+    },
+  ];
 
   return (
     <div className="space-y-6">
@@ -346,301 +371,121 @@ export function PermisosPageClient() {
       )}
 
       {/* Filtros */}
-      <div className="bg-white dark:bg-gray-800 rounded-lg shadow p-6 space-y-4">
-        <h2 className="text-lg font-semibold mb-4">Filtros de Búsqueda</h2>
-
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-6 gap-4">
-          {/* Buscar por nombre */}
-          <div>
-            <label
-              htmlFor="search-nombre"
-              className="block text-sm font-medium mb-2"
-            >
-              Buscar por nombre
-            </label>
-            <Input
-              id="search-nombre"
-              type="text"
-              placeholder="Nombre del permiso..."
-              value={filters.nombre}
-              onChange={(e) => {
-                handleFilterChange("nombre", e.target.value);
-              }}
-              className="w-full"
-            />
-          </div>
-
-          {/* Filtro por módulo */}
-          <div>
-            <label
-              htmlFor="filter-modulo"
-              className="block text-sm font-medium mb-2"
-            >
-              Filtrar por módulo
-            </label>
-            <Select
-              value={filters.moduloId?.toString() || ""}
-              onChange={(e) => {
-                const value = e.target.value;
-                handleFilterChange(
-                  "moduloId",
-                  value ? Number(value) : undefined,
-                );
-              }}
-            >
-              <option value="">Todos los módulos</option>
-              {modulos.map((modulo) => (
-                <option key={modulo.id} value={modulo.id}>
-                  {modulo.nombre}
-                </option>
-              ))}
-            </Select>
-          </div>
-
-          {/* Filtro por acción */}
-          <div>
-            <label
-              htmlFor="filter-accion"
-              className="block text-sm font-medium mb-2"
-            >
-              Filtrar por acción
-            </label>
-            <Select
-              value={filters.accionId?.toString() || ""}
-              onChange={(e) => {
-                const value = e.target.value;
-                handleFilterChange(
-                  "accionId",
-                  value ? Number(value) : undefined,
-                );
-              }}
-              disabled={acciones.length === 0}
-            >
-              <option value="">Todas las acciones</option>
-              {acciones.map((accion) => (
-                <option key={accion.id} value={accion.id}>
-                  {accion.nombre}
-                </option>
-              ))}
-            </Select>
-          </div>
-
-          {/* Filtro por estado */}
-          <div>
-            <label
-              htmlFor="filter-estado"
-              className="block text-sm font-medium mb-2"
-            >
-              Filtrar por estado
-            </label>
-            <Select
-              value={filters.activo?.toString() || ""}
-              onChange={(e) => {
-                const value = e.target.value;
-                if (value === "") {
-                  handleFilterChange("activo", undefined);
-                } else {
-                  handleFilterChange("activo", value === "true");
-                }
-              }}
-            >
-              <option value="">Todos los estados</option>
-              <option value="true">Activos</option>
-              <option value="false">Inactivos</option>
-            </Select>
-          </div>
-
-          {/* Filtro de ordenamiento */}
-          <div>
-            <label
-              htmlFor="filter-sort"
-              className="block text-sm font-medium mb-2"
-            >
-              Ordenar por
-            </label>
-            <Select
-              value={filters.sort || "_codigo_asc_"}
-              onChange={(e) => {
-                const value = e.target.value;
-                handleFilterChange("sort", value);
-              }}
-            >
-              <option value="_codigo_asc_">Código (A-Z)</option>
-              <option value="_codigo_desc_">Código (Z-A)</option>
-              <option value="_nombre_asc_">Nombre (A-Z)</option>
-              <option value="_nombre_desc_">Nombre (Z-A)</option>
-              <option value="_accion_asc_">Acción (A-Z)</option>
-              <option value="_accion_desc_">Acción (Z-A)</option>
-            </Select>
-          </div>
-
-          {/* Elementos por página */}
-          <div>
-            <label
-              htmlFor="filter-pagesize"
-              className="block text-sm font-medium mb-2"
-            >
-              Elementos por página
-            </label>
-            <Select
-              value={pageSize.toString()}
-              onChange={(e) => {
-                const value = e.target.value;
-                handlePageSizeChange(Number(value));
-              }}
-            >
-              <option value="5">5</option>
-              <option value="10">10</option>
-              <option value="25">25</option>
-              <option value="50">50</option>
-            </Select>
-          </div>
+      <div className="grid grid-cols-1 md:grid-cols-6 gap-4 p-4 bg-gray-50 dark:bg-gray-800 rounded-lg">
+        <div>
+          <label className="block text-sm font-medium mb-2">
+            Buscar por nombre
+          </label>
+          <Input
+            type="text"
+            placeholder="Nombre del permiso..."
+            value={searchNombre}
+            onChange={(e) => setSearchNombre(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter") {
+                handleSearch();
+              }
+            }}
+          />
         </div>
 
-        {/* Botones de acción para filtros */}
-        <div className="flex gap-2 justify-end">
+        <div>
+          <label className="block text-sm font-medium mb-2">
+            Filtrar por módulo
+          </label>
+          <Select
+            value={searchModulo}
+            onChange={(e) => setSearchModulo(e.target.value)}
+          >
+            <option value="">Todos los módulos</option>
+            {modulos.map((modulo) => (
+              <option key={modulo.id} value={modulo.id}>
+                {modulo.nombre}
+              </option>
+            ))}
+          </Select>
+        </div>
+
+        <div>
+          <label className="block text-sm font-medium mb-2">
+            Filtrar por acción
+          </label>
+          <Select
+            value={searchAccion}
+            onChange={(e) => setSearchAccion(e.target.value)}
+            disabled={acciones.length === 0}
+          >
+            <option value="">Todas las acciones</option>
+            {acciones.map((accion) => (
+              <option key={accion.id} value={accion.id}>
+                {accion.nombre}
+              </option>
+            ))}
+          </Select>
+        </div>
+
+        <div>
+          <label className="block text-sm font-medium mb-2">
+            Filtrar por estado
+          </label>
+          <Select
+            value={searchEstado}
+            onChange={(e) => setSearchEstado(e.target.value)}
+          >
+            <option value="">Todos los estados</option>
+            <option value="true">Activos</option>
+            <option value="false">Inactivos</option>
+          </Select>
+        </div>
+
+        <div>
+          <label className="block text-sm font-medium mb-2">Ordenar por</label>
+          <Select
+            value={searchSort}
+            onChange={(e) => setSearchSort(e.target.value)}
+          >
+            <option value="_codigo_asc_">Código (A-Z)</option>
+            <option value="_codigo_desc_">Código (Z-A)</option>
+            <option value="_nombre_asc_">Nombre (A-Z)</option>
+            <option value="_nombre_desc_">Nombre (Z-A)</option>
+            <option value="_accion_asc_">Acción (A-Z)</option>
+            <option value="_accion_desc_">Acción (Z-A)</option>
+          </Select>
+        </div>
+
+        <div className="flex items-end gap-2">
           <Button
-            onClick={handleClearFilters}
             variant="outline"
-            size="sm"
+            onClick={handleClearFilters}
             disabled={loading}
           >
-            Limpiar
+            <RefreshCw className="h-4 w-4 mr-2" />
+            Limpiar filtros
           </Button>
-          <Button onClick={handleSearch} size="sm" disabled={loading}>
+          <Button onClick={handleSearch} disabled={loading}>
             <Search className="h-4 w-4 mr-2" />
             Buscar
           </Button>
         </div>
       </div>
 
-      {/*Tabla de permisos */}
-      <div className="border rounded-lg">
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead>Código</TableHead>
-              <TableHead>Nombre</TableHead>
-              <TableHead>Módulo</TableHead>
-              <TableHead>Acción</TableHead>
-              <TableHead>Estado</TableHead>
-              <TableHead>Fecha Creación</TableHead>
-              <TableHead>Acciones</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {permisos.length === 0 ? (
-              loading ? (
-                <TableRow>
-                  <TableCell colSpan={7} className="text-center py-8">
-                    <RefreshCw className="h-4 w-4 animate-spin mx-auto mb-2" />
-                    Cargando...
-                  </TableCell>
-                </TableRow>
-              ) : (
-                <TableRow>
-                  <TableCell
-                    colSpan={7}
-                    className="text-center py-8 text-muted-foreground"
-                  >
-                    No se encontraron permisos
-                  </TableCell>
-                </TableRow>
-              )
-            ) : (
-              permisos.map((permiso) => (
-                <TableRow key={permiso.id}>
-                  <TableCell className="font-mono text-sm">
-                    {permiso.codigo}
-                  </TableCell>
-                  <TableCell className="font-medium">
-                    {permiso.nombre}
-                  </TableCell>
-                  <TableCell>
-                    <Badge variant="outline">{getModuloNombre(permiso)}</Badge>
-                  </TableCell>
-                  <TableCell>
-                    <Badge variant="secondary">
-                      {permiso.accionRelacion?.nombre ||
-                        permiso.accion ||
-                        "N/A"}
-                    </Badge>
-                  </TableCell>
-                  <TableCell>
-                    <Badge variant={permiso.activo ? "default" : "secondary"}>
-                      {permiso.activo ? "Activo" : "Inactivo"}
-                    </Badge>
-                  </TableCell>
-                  <TableCell className="text-sm text-muted-foreground">
-                    {permiso.createdAt
-                      ? new Date(permiso.createdAt).toLocaleDateString()
-                      : "N/A"}
-                  </TableCell>
-                  <TableCell>
-                    <div className="flex gap-2">
-                      <Button
-                        onClick={() => handleEdit(permiso)}
-                        variant="outline"
-                        size="sm"
-                        disabled={actionLoading === permiso.id}
-                        title="Editar Permiso"
-                      >
-                        <Pencil className="h-4 w-4" />
-                      </Button>
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        onClick={() => {
-                          setPermisoToDelete(permiso);
-                          setIsDeleteDialogOpen(true);
-                        }}
-                        disabled={actionLoading === permiso.id}
-                        title="Eliminar Permiso"
-                      >
-                        <Trash2 className="h-4 w-4" />
-                      </Button>
-                    </div>
-                  </TableCell>
-                </TableRow>
-              ))
-            )}
-          </TableBody>
-        </Table>
+      {/*Tabla */}
+      <div className="border rounded-lg overflow-hidden">
+        <DataTable
+          columns={columns}
+          data={permisos}
+          loading={loading}
+          pageSize={pageSize}
+          currentPage={currentPage}
+          totalItems={totalPermisos}
+          onPageChange={setCurrentPage}
+          onPageSizeChange={(size) => {
+            setPageSize(size);
+            setCurrentPage(1);
+          }}
+          searchable={false} // Disable default DataTable search as we have custom filters
+        />
       </div>
-
-      {/* Paginación */}
-      {totalPages > 1 && (
-        <div className="flex items-center justify-between">
-          <div className="text-sm text-muted-foreground">
-            Mostrando {(currentPage - 1) * pageSize + 1} a{" "}
-            {Math.min(currentPage * pageSize, totalPermisos)} de {totalPermisos}{" "}
-            permisos
-          </div>
-          <div className="flex items-center gap-2">
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => handlePageChange(currentPage - 1)}
-              disabled={currentPage === 1}
-            >
-              <ChevronLeft className="h-4 w-4" />
-              Anterior
-            </Button>
-            <span className="text-sm">
-              Página {currentPage} de {totalPages}
-            </span>
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => handlePageChange(currentPage + 1)}
-              disabled={currentPage === totalPages}
-            >
-              Siguiente
-              <ChevronRight className="h-4 w-4" />
-            </Button>
-          </div>
-        </div>
-      )}
 
       {/* Formulario de permiso */}
       <PermisoFormDialog

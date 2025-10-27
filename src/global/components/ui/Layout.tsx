@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { cn } from "@/global/utils/cn";
@@ -18,6 +18,8 @@ import {
   Moon,
   Sun,
   Package,
+  MapPin,
+  Building,
 } from "lucide-react";
 import { Button } from "./Button";
 import {
@@ -32,6 +34,7 @@ import {
   CollapsibleTrigger,
 } from "./Collapsible";
 import { useTheme } from "@/global/context/ThemeContext";
+import { getUserProfile } from "@/modules/auth/actions/auth";
 
 interface SidebarItem {
   id: string;
@@ -73,10 +76,22 @@ const sidebarItems: SidebarItem[] = [
         href: "/admin/regiones",
       },
       {
+        id: "oficinas",
+        label: "Oficinas sectoriales y Direcciones regionales",
+        icon: <Building className="w-4 h-4" />,
+        href: "/admin/oficinas",
+      },
+      {
         id: "home-screens",
         label: "Pantallas de Home",
         icon: <Home className="w-4 h-4" />,
         href: "/admin/home-screens",
+      },
+      {
+        id: "plantillas",
+        label: "Plantillas",
+        icon: <FileText className="w-4 h-4" />,
+        href: "/admin/plantillas",
       },
     ],
   },
@@ -95,15 +110,44 @@ interface LayoutProps {
 export function Layout({ children }: LayoutProps) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [expandedItems, setExpandedItems] = useState<string[]>([]);
+  const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const [userName, setUserName] = useState<string>("Usuario");
   const pathname = usePathname();
   const router = useRouter();
   const { theme, toggleTheme } = useTheme();
 
-  const handleLogout = () => {
-    // Eliminar token del localStorage
-    localStorage.removeItem("auth_token");
-    // Redirigir al login
+  useEffect(() => {
+    // Verificar si hay un token de autenticación y cargar el perfil
+    const loadUserProfile = async () => {
+      const token = localStorage.getItem("auth_token");
+      setIsAuthenticated(!!token);
+
+      if (token) {
+        const profile = await getUserProfile(token);
+        if (profile && profile.full_name) {
+          setUserName(profile.full_name);
+        }
+      }
+    };
+
+    loadUserProfile();
+  }, []);
+
+  const handleLogin = () => {
     router.push("/auth/login");
+  };
+
+  const handleLogout = async () => {
+    // Limpiar todo el localStorage
+    localStorage.removeItem("auth_token");
+    setIsAuthenticated(false);
+
+    // Llamar al endpoint de logout del backend
+    const apiUrl = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3333";
+    const frontendUrl = window.location.origin;
+
+    // Redirigir al endpoint de logout con la URL de redirección
+    window.location.href = `${apiUrl}/api/v1/auth/logout?redirect_uri=${encodeURIComponent(frontendUrl)}`;
   };
 
   const toggleExpanded = (itemId: string) => {
@@ -273,7 +317,7 @@ export function Layout({ children }: LayoutProps) {
                       <User className="h-4 w-4 text-primary-foreground" />
                     </div>
                     <span className="text-sm font-medium">
-                      María Loreto González
+                      {userName}
                     </span>
                     <ChevronDown className="h-4 w-4" />
                   </Button>
@@ -282,12 +326,21 @@ export function Layout({ children }: LayoutProps) {
                   <DropdownMenuItem>Mi Cuenta</DropdownMenuItem>
                   <DropdownMenuItem>Configuración</DropdownMenuItem>
                   <DropdownMenuItem>Ayuda</DropdownMenuItem>
-                  <DropdownMenuItem
-                    className="text-red-500"
-                    onClick={handleLogout}
-                  >
-                    Cerrar Sesión
-                  </DropdownMenuItem>
+                  {isAuthenticated ? (
+                    <DropdownMenuItem
+                      className="text-red-500"
+                      onClick={handleLogout}
+                    >
+                      Cerrar Sesión
+                    </DropdownMenuItem>
+                  ) : (
+                    <DropdownMenuItem
+                      className="text-red-500"
+                      onClick={handleLogin}
+                    >
+                      Cerrar Sesión
+                    </DropdownMenuItem>
+                  )}
                 </DropdownMenuContent>
               </DropdownMenu>
             </div>

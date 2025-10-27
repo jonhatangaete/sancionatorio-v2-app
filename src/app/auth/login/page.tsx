@@ -1,10 +1,13 @@
-
 "use client";
 
 import { Button } from "@/global/components/ui/Button";
 import { Card } from "@/global/components/ui/Card";
 import { useToast } from "@/global/components/ui/Toast";
 import { useState } from "react";
+
+const API_BASE_URL =
+  process.env.NEXT_PUBLIC_API_BASE_URL ||
+  "https://desa-sag-sancionatoriov2-api.apps.nofxqh48.eastus.aroapp.io";
 
 export default function LoginPage() {
   const { addToast } = useToast();
@@ -13,19 +16,15 @@ export default function LoginPage() {
   const handleLogin = async () => {
     try {
       setIsLoading(true);
-      
-      // Obtener la URL base de la API desde las variables de entorno
-      const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3333';
-      
+
       // Redirigir al endpoint de login
-      window.location.href = `${apiUrl}/api/v1/auth/login`;
-      
+      window.location.href = `${API_BASE_URL}/api/v1/auth/login`;
     } catch (error) {
-      console.error('Error al iniciar sesión:', error);
+      console.error("Error al iniciar sesión:", error);
       addToast({
-        title: 'Error',
-        description: 'No se pudo iniciar sesión. Por favor intente nuevamente.',
-        variant: 'destructive',
+        title: "Error",
+        description: "No se pudo iniciar sesión. Por favor intente nuevamente.",
+        variant: "destructive",
       });
       setIsLoading(false);
     }
@@ -46,20 +45,21 @@ export default function LoginPage() {
             <p className="text-sm text-muted-foreground">
               Inicie sesión con sus credenciales institucionales
             </p>
-            
-            <Button 
+
+            <Button
               onClick={handleLogin}
               disabled={isLoading}
               size="lg"
               className="w-full"
             >
-              {isLoading ? 'Redirigiendo...' : 'Iniciar sesión'}
+              {isLoading ? "Redirigiendo..." : "Iniciar sesión"}
             </Button>
           </div>
 
           <div className="pt-4 border-t">
             <p className="text-xs text-muted-foreground">
-              Al iniciar sesión, será redirigido a la página de autenticación institucional
+              Al iniciar sesión, será redirigido a la página de autenticación
+              institucional
             </p>
           </div>
         </div>

@@ -52,14 +52,17 @@ export function useToast() {
 export function ToastProvider({ children }: { children: React.ReactNode }) {
   const [toasts, setToasts] = React.useState<Toast[]>([]);
 
-  const addToast = React.useCallback((toast: Omit<Toast, "id">) => {
-    const id = Math.random().toString(36).substr(2, 9);
+  const addToast = React.useCallback((toast: Omit<Toast, "id"> & { id?: string }) => {
+    const id = toast.id || Math.random().toString(36).substr(2, 9);
     setToasts((prev) => [...prev, { ...toast, id }]);
 
-    // Auto remove after 5 seconds
-    setTimeout(() => {
-      removeToast(id);
-    }, 5000);
+    // No auto-remove si tiene un ID personalizado (para advertencias persistentes)
+    // Solo auto-remove para toasts normales sin ID
+    if (!toast.id) {
+      setTimeout(() => {
+        removeToast(id);
+      }, 5000);
+    }
   }, []);
 
   const removeToast = React.useCallback((id: string) => {
@@ -151,7 +154,7 @@ function ToastViewport() {
   return (
     <div className="fixed top-0 z-[100] flex max-h-screen w-full flex-col-reverse p-4 sm:bottom-0 sm:right-0 sm:top-auto sm:flex-col md:max-w-[420px]">
       {toasts.map((toast) => (
-        <Toast key={toast.id} variant={toast.variant}>
+        <Toast key={toast.id} variant={toast.variant} data-toast-id={toast.id}>
           <div className="grid gap-1">
             {toast.title && <ToastTitle>{toast.title}</ToastTitle>}
             {toast.description && (

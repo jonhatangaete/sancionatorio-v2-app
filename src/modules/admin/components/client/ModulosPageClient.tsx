@@ -11,19 +11,12 @@ import {
   ModulosFilters,
 } from "../../actions/modulos";
 import { Button } from "@/global/components/ui/Button";
-import {
-  Table,
-  TableHeader,
-  TableBody,
-  TableHead,
-  TableRow,
-  TableCell,
-} from "@/global/components/ui/Table";
 import { Badge } from "@/global/components/ui/Badge";
 import { Alert, AlertDescription } from "@/global/components/ui/Alert";
 import { ConfirmationDialog } from "@/global/components/ui/ConfirmationDialog";
 import { Input } from "@/global/components/ui/Input";
 import { Select } from "@/global/components/ui/Select";
+import { DataTable, Column } from "@/global/components/ui/DataTables";
 import { 
   Pencil, 
   Trash2, 
@@ -31,8 +24,6 @@ import {
   RefreshCw, 
   Search, 
   Package,
-  ChevronLeft,
-  ChevronRight
 } from "lucide-react";
 import { ModuloFormDialog } from "./ModuloFormDialog";
 
@@ -46,11 +37,18 @@ export function ModulosPageClient() {
   const [moduloToDelete, setModuloToDelete] = useState<Modulo | null>(null);
   const [actionLoading, setActionLoading] = useState<number | null>(null);
 
-  // Estados para paginación y filtros
+  // Estados para paginación
   const [currentPage, setCurrentPage] = useState(1);
-  const [totalPages, setTotalPages] = useState(1);
   const [totalModulos, setTotalModulos] = useState(0);
   const [pageSize, setPageSize] = useState(10);
+
+  // Estados para filtros locales (antes de buscar)
+  const [searchCodigo, setSearchCodigo] = useState("");
+  const [searchNombre, setSearchNombre] = useState("");
+  const [searchEstado, setSearchEstado] = useState("");
+  const [searchSort, setSearchSort] = useState("_nombre_asc_");
+
+  // Estados para filtros aplicados
   const [filters, setFilters] = useState<ModulosFilters>({
     codigo: '',
     nombre: '',
@@ -58,21 +56,9 @@ export function ModulosPageClient() {
     sort: '_nombre_asc_'
   });
 
-  // Cargar módulos al montar el componente y cuando cambien los filtros
   useEffect(() => {
     loadModulos();
-  }, [currentPage, pageSize, filters.activo, filters.sort]);
-
-  // Separar el efecto para los filtros de texto con debounce
-  useEffect(() => {
-    const timeoutId = setTimeout(() => {
-      if (filters.nombre !== undefined || filters.codigo !== undefined) {
-        loadModulos();
-      }
-    }, 500);
-
-    return () => clearTimeout(timeoutId);
-  }, [filters.nombre, filters.codigo]);
+  }, [currentPage, pageSize]);
 
   const loadModulos = async () => {
     try {
@@ -89,7 +75,6 @@ export function ModulosPageClient() {
       });
 
       setModulos(response.data.data);
-      setTotalPages(response.data.meta.totalPages);
       setTotalModulos(response.data.meta.total);
     } catch (err) {
       setError("Error al cargar los módulos");
@@ -99,9 +84,41 @@ export function ModulosPageClient() {
     }
   };
 
-  const handleFilterChange = (key: keyof ModulosFilters, value: any) => {
-    setFilters(prev => ({ ...prev, [key]: value }));
-    setCurrentPage(1); // Reset to first page when filtering
+  const handleSearch = async () => {
+    const newFilters: ModulosFilters = {
+      sort: searchSort,
+    };
+
+    if (searchCodigo.trim()) {
+      newFilters.codigo = searchCodigo.trim();
+    }
+
+    if (searchNombre.trim()) {
+      newFilters.nombre = searchNombre.trim();
+    }
+
+    if (searchEstado !== "") {
+      newFilters.activo = searchEstado === "true";
+    }
+
+    setFilters(newFilters);
+    setCurrentPage(1);
+  };
+
+  const handleClearFilters = async () => {
+    const defaultFilters = {
+      codigo: '',
+      nombre: '',
+      activo: undefined,
+      sort: '_nombre_asc_'
+    };
+
+    setSearchCodigo("");
+    setSearchNombre("");
+    setSearchEstado("");
+    setSearchSort("_nombre_asc_");
+    setFilters(defaultFilters);
+    setCurrentPage(1);
   };
 
   const handleCreate = () => {
@@ -150,22 +167,89 @@ export function ModulosPageClient() {
     }
   };
 
-  const handleRefresh = () => {
-    loadModulos();
-  };
-
-  const handlePageChange = (page: number) => {
-    setCurrentPage(page);
-  };
-
-  if (loading && modulos.length === 0) {
-    return (
-      <div className="flex items-center justify-center py-8">
-        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
-        <span className="ml-2">Cargando módulos...</span>
-      </div>
-    );
-  }
+  const columns: Column<Modulo>[] = [
+    {
+      key: "codigo",
+      header: "Código",
+      sortable: true,
+      priority: 2,
+      cell: (modulo) => (
+        <span className="font-mono text-sm">{modulo.codigo}</span>
+      ),
+    },
+    {
+      key: "nombre",
+      header: "Nombre",
+      sortable: true,
+      alwaysShow: true,
+      priority: 1,
+      cell: (modulo) => (
+        <span className="font-medium">{modulo.nombre}</span>
+      ),
+    },
+    {
+      key: "descripcion",
+      header: "Descripción",
+      priority: 3,
+      cell: (modulo) => (
+        <span className="max-w-xs truncate">
+          {modulo.descripcion || "Sin descripción"}
+        </span>
+      ),
+    },
+    {
+      key: "activo",
+      header: "Estado",
+      sortable: true,
+      priority: 4,
+      cell: (modulo) => (
+        <Badge variant={modulo.activo ? "success" : "secondary"}>
+          {modulo.activo ? "Activo" : "Inactivo"}
+        </Badge>
+      ),
+    },
+    {
+      key: "createdAt",
+      header: "Fecha Creación",
+      sortable: true,
+      priority: 5,
+      cell: (modulo) => (
+        <span className="text-sm text-muted-foreground">
+          {new Date(modulo.createdAt).toLocaleDateString()}
+        </span>
+      ),
+    },
+    {
+      key: "acciones",
+      header: "Acciones",
+      alwaysShow: true,
+      priority: 0,
+      cell: (modulo) => (
+        <div className="flex gap-2">
+          <Button
+            size="sm"
+            variant="outline"
+            onClick={() => handleEdit(modulo)}
+            disabled={actionLoading === modulo.id}
+          >
+            <Pencil className="h-4 w-4" />
+          </Button>
+          <Button
+            size="sm"
+            variant="outline"
+            onClick={() => handleDeleteConfirm(modulo)}
+            disabled={actionLoading === modulo.id || !modulo.activo}
+          >
+            {actionLoading === modulo.id ? (
+              <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-red-600"></div>
+            ) : (
+              <Trash2 className="h-4 w-4" />
+            )}
+          </Button>
+        </div>
+      ),
+    },
+  ];
 
   return (
     <div className="space-y-6">
@@ -181,10 +265,6 @@ export function ModulosPageClient() {
           </p>
         </div>
         <div className="flex gap-2">
-          <Button variant="outline" onClick={handleRefresh}>
-            <RefreshCw className="h-4 w-4 mr-2" />
-            Actualizar
-          </Button>
           <Button onClick={handleCreate}>
             <Plus className="h-4 w-4 mr-2" />
             Nuevo Módulo
@@ -200,43 +280,42 @@ export function ModulosPageClient() {
       )}
 
       {/* Filtros */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4 p-4 bg-gray-50 dark:bg-gray-800 rounded-lg">
+      <div className="grid grid-cols-1 md:grid-cols-5 gap-4 p-4 bg-gray-50 dark:bg-gray-800 rounded-lg">
         <div>
           <label className="block text-sm font-medium mb-2">Buscar por código</label>
-          <div className="relative">
-            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-400" />
-            <Input
-              placeholder="Código del módulo..."
-              value={filters.codigo || ''}
-              onChange={(e) => handleFilterChange('codigo', e.target.value)}
-              className="pl-10"
-            />
-          </div>
+          <Input
+            placeholder="Código del módulo..."
+            value={searchCodigo}
+            onChange={(e) => setSearchCodigo(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter") {
+                handleSearch();
+              }
+            }}
+          />
         </div>
 
         <div>
           <label className="block text-sm font-medium mb-2">Buscar por nombre</label>
-          <div className="relative">
-            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-400" />
-            <Input
-              placeholder="Nombre del módulo..."
-              value={filters.nombre || ''}
-              onChange={(e) => handleFilterChange('nombre', e.target.value)}
-              className="pl-10"
-            />
-          </div>
+          <Input
+            placeholder="Nombre del módulo..."
+            value={searchNombre}
+            onChange={(e) => setSearchNombre(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter") {
+                handleSearch();
+              }
+            }}
+          />
         </div>
 
         <div>
           <label className="block text-sm font-medium mb-2">Estado</label>
           <Select
-            value={filters.activo === undefined ? 'all' : filters.activo.toString()}
-            onChange={(e) => {
-              const value = e.target ? e.target.value : e;
-              handleFilterChange('activo', value === 'all' ? undefined : value === 'true');
-            }}
+            value={searchEstado}
+            onChange={(e) => setSearchEstado(e.target.value)}
           >
-            <option value="all">Todos</option>
+            <option value="">Todos</option>
             <option value="true">Activos</option>
             <option value="false">Inactivos</option>
           </Select>
@@ -245,11 +324,8 @@ export function ModulosPageClient() {
         <div>
           <label className="block text-sm font-medium mb-2">Ordenar por</label>
           <Select
-            value={filters.sort || '_nombre_asc_'}
-            onChange={(e) => {
-              const value = e.target ? e.target.value : e;
-              handleFilterChange('sort', value);
-            }}
+            value={searchSort}
+            onChange={(e) => setSearchSort(e.target.value)}
           >
             <option value="_codigo_asc_">Código A-Z</option>
             <option value="_codigo_desc_">Código Z-A</option>
@@ -258,127 +334,39 @@ export function ModulosPageClient() {
           </Select>
         </div>
 
-        <div>
-          <label className="block text-sm font-medium mb-2">Elementos por página</label>
-          <Select
-            value={pageSize.toString()}
-            onChange={(e) => {
-              const value = e.target ? e.target.value : e;
-              setPageSize(Number(value));
-              setCurrentPage(1);
-            }}
+        <div className="flex items-end gap-2">
+          <Button
+            variant="outline"
+            onClick={handleClearFilters}
+            disabled={loading}
           >
-            <option value="10">10</option>
-            <option value="25">25</option>
-            <option value="50">50</option>
-            <option value="100">100</option>
-          </Select>
+            <RefreshCw className="h-4 w-4 mr-2" />
+            Limpiar filtros
+          </Button>
+          <Button onClick={handleSearch} disabled={loading}>
+            <Search className="h-4 w-4 mr-2" />
+            Buscar
+          </Button>
         </div>
       </div>
 
       {/* Tabla de módulos */}
       <div className="border rounded-lg overflow-hidden">
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead>Código</TableHead>
-              <TableHead>Nombre</TableHead>
-              <TableHead>Descripción</TableHead>
-              <TableHead>Estado</TableHead>
-              <TableHead>Fecha Creación</TableHead>
-              <TableHead>Acciones</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {modulos.length === 0 ? (
-              <TableRow>
-                <TableCell colSpan={6} className="text-center py-8">
-                  {loading ? "Cargando..." : "No se encontraron módulos"}
-                </TableCell>
-              </TableRow>
-            ) : (
-              modulos.map((modulo) => (
-                <TableRow key={modulo.id}>
-                  <TableCell className="font-mono text-sm">
-                    {modulo.codigo}
-                  </TableCell>
-                  <TableCell className="font-medium">
-                    {modulo.nombre}
-                  </TableCell>
-                  <TableCell className="max-w-xs truncate">
-                    {modulo.descripcion || "Sin descripción"}
-                  </TableCell>
-                  <TableCell>
-                    <Badge variant={modulo.activo ? "success" : "secondary"}>
-                      {modulo.activo ? "Activo" : "Inactivo"}
-                    </Badge>
-                  </TableCell>
-                  <TableCell className="text-sm text-muted-foreground">
-                    {new Date(modulo.createdAt).toLocaleDateString()}
-                  </TableCell>
-                  <TableCell>
-                    <div className="flex gap-2">
-                      <Button
-                        size="sm"
-                        variant="outline"
-                        onClick={() => handleEdit(modulo)}
-                        disabled={actionLoading === modulo.id}
-                      >
-                        <Pencil className="h-4 w-4" />
-                      </Button>
-                      <Button
-                        size="sm"
-                        variant="outline"
-                        onClick={() => handleDeleteConfirm(modulo)}
-                        disabled={actionLoading === modulo.id || !modulo.activo}
-                      >
-                        {actionLoading === modulo.id ? (
-                          <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-red-600"></div>
-                        ) : (
-                          <Trash2 className="h-4 w-4" />
-                        )}
-                      </Button>
-                    </div>
-                  </TableCell>
-                </TableRow>
-              ))
-            )}
-          </TableBody>
-        </Table>
+        <DataTable
+          columns={columns}
+          data={modulos}
+          loading={loading}
+          pageSize={pageSize}
+          currentPage={currentPage}
+          totalItems={totalModulos}
+          onPageChange={setCurrentPage}
+          onPageSizeChange={(size) => {
+            setPageSize(size);
+            setCurrentPage(1);
+          }}
+          searchable={false}
+        />
       </div>
-
-      {/* Paginación */}
-      {totalPages > 1 && (
-        <div className="flex items-center justify-between">
-          <div className="text-sm text-muted-foreground">
-            Mostrando {(currentPage - 1) * pageSize + 1} a{" "}
-            {Math.min(currentPage * pageSize, totalModulos)} de {totalModulos} módulos
-          </div>
-          <div className="flex items-center gap-2">
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => handlePageChange(currentPage - 1)}
-              disabled={currentPage === 1}
-            >
-              <ChevronLeft className="h-4 w-4" />
-              Anterior
-            </Button>
-            <span className="text-sm">
-              Página {currentPage} de {totalPages}
-            </span>
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => handlePageChange(currentPage + 1)}
-              disabled={currentPage === totalPages}
-            >
-              Siguiente
-              <ChevronRight className="h-4 w-4" />
-            </Button>
-          </div>
-        </div>
-      )}
 
       {/* Formulario de módulo */}
       <ModuloFormDialog

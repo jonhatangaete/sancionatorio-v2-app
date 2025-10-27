@@ -81,18 +81,19 @@ export default function Home() {
   const [screenData, setScreenData] = useState<any>(null);
 
   useEffect(() => {
-    const checkAuthentication = () => {
+    const checkAuthentication = async () => {
       const token = localStorage.getItem("auth_token");
 
       if (!token) {
-        // No hay token, redirigir al login
+        // No hay token, limpiar cookie y redirigir al login
+        document.cookie = "auth_token=; path=/; max-age=0";
         router.push("/auth/login");
         return;
       }
 
       // Si hay token, marcar como autenticado y cargar datos
       setIsAuthenticated(true);
-      loadScreenData();
+      await loadScreenData();
     };
 
     const loadScreenData = async () => {
