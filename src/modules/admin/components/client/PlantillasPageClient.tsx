@@ -2,13 +2,19 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { DataTable, Column } from "@/global/components/ui/DataTables";
 import { Button } from "@/global/components/ui/Button";
 import { Input } from "@/global/components/ui/Input";
 import { Badge } from "@/global/components/ui/Badge";
-import { Card } from "@/global/components/ui/Card";
 import { Alert } from "@/global/components/ui/Alert";
-import { FileDown, FileText, Search, Loader2, RefreshCw } from "lucide-react";
+import {
+  Table,
+  TableHeader,
+  TableBody,
+  TableHead,
+  TableRow,
+  TableCell,
+} from "@/global/components/ui/Table";
+import { FileDown, FileText, Search, Loader2, RefreshCw, ChevronLeft, ChevronRight } from "lucide-react";
 import {
   getPlantillas,
   downloadPlantilla,
@@ -28,8 +34,9 @@ export function PlantillasPageClient() {
 
   // Paginación
   const [currentPage, setCurrentPage] = useState(1);
-  const [pageSize, setPageSize] = useState(10);
-  const [totalItems, setTotalItems] = useState(0);
+  const [pageSize] = useState(10);
+  const [totalPages, setTotalPages] = useState(1);
+  const [totalPlantillas, setTotalPlantillas] = useState(0);
 
   // Cargar plantillas
   const fetchPlantillas = async (filters?: PlantillasFilters) => {
@@ -46,7 +53,8 @@ export function PlantillasPageClient() {
       });
 
       setPlantillas(response.data.data);
-      setTotalItems(response.data.meta.total);
+      setTotalPlantillas(response.data.meta.total);
+      setTotalPages(response.data.meta.totalPages);
     } catch (err: any) {
       console.error("Error al cargar plantillas:", err);
       setError(err.message || "Error al cargar las plantillas");
@@ -83,102 +91,6 @@ export function PlantillasPageClient() {
       setDownloadFormat(null);
     }
   };
-
-  // Definir columnas de la tabla
-  const columns: Column<Plantilla>[] = [
-    {
-      key: "id",
-      header: "ID",
-      sortable: true,
-      priority: 3,
-      cell: (plantilla) => <span className="font-mono">{plantilla.id}</span>,
-    },
-    {
-      key: "codigo",
-      header: "Código",
-      sortable: true,
-      alwaysShow: true,
-      priority: 1,
-      cell: (plantilla) => (
-        <Badge variant="outline" className="font-mono">
-          {plantilla.codigo}
-        </Badge>
-      ),
-    },
-    {
-      key: "nombre",
-      header: "Nombre",
-      sortable: true,
-      alwaysShow: true,
-      priority: 2,
-      cell: (plantilla) => (
-        <span className="font-medium">{plantilla.nombre}</span>
-      ),
-    },
-    {
-      key: "activo",
-      header: "Estado",
-      sortable: true,
-      priority: 4,
-      cell: (plantilla) => (
-        <Badge variant={plantilla.activo ? "default" : "secondary"}>
-          {plantilla.activo ? "Activo" : "Inactivo"}
-        </Badge>
-      ),
-    },
-    {
-      key: "acciones",
-      header: "Descargar",
-      alwaysShow: true,
-      priority: 0,
-      cell: (plantilla) => (
-        <div className="flex gap-2">
-          <Button
-            size="sm"
-            variant="outline"
-            onClick={() => handleDownload(plantilla.id, "pdf")}
-            disabled={
-              downloadingId === plantilla.id && downloadFormat === "pdf"
-            }
-            className="flex items-center gap-1"
-          >
-            {downloadingId === plantilla.id && downloadFormat === "pdf" ? (
-              <>
-                <Loader2 className="h-4 w-4 animate-spin" />
-                <span className="hidden sm:inline">PDF...</span>
-              </>
-            ) : (
-              <>
-                <FileDown className="h-4 w-4" />
-                <span className="hidden sm:inline">PDF</span>
-              </>
-            )}
-          </Button>
-          <Button
-            size="sm"
-            variant="outline"
-            onClick={() => handleDownload(plantilla.id, "docx")}
-            disabled={
-              downloadingId === plantilla.id && downloadFormat === "docx"
-            }
-            className="flex items-center gap-1"
-          >
-            {downloadingId === plantilla.id && downloadFormat === "docx" ? (
-              <>
-                <Loader2 className="h-4 w-4 animate-spin" />
-                <span className="hidden sm:inline">Word...</span>
-              </>
-            ) : (
-              <>
-                <FileText className="h-4 w-4" />
-                <span className="hidden sm:inline">Word</span>
-              </>
-            )}
-          </Button>
-        </div>
-      ),
-    },
-  ];
 
   return (
     <div className="space-y-6">
@@ -239,22 +151,139 @@ export function PlantillasPageClient() {
 
       {/* Tabla */}
       <div className="border rounded-lg overflow-hidden">
-
-        <DataTable
-          columns={columns}
-          data={plantillas}
-          loading={loading}
-          pageSize={pageSize}
-          currentPage={currentPage}
-          totalItems={totalItems}
-          onPageChange={setCurrentPage}
-          onPageSizeChange={(size) => {
-            setPageSize(size);
-            setCurrentPage(1);
-          }}
-          searchable={false}
-        />
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead>ID</TableHead>
+              <TableHead>Código</TableHead>
+              <TableHead>Nombre</TableHead>
+              <TableHead>Estado</TableHead>
+              <TableHead>Descargar</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {loading && plantillas.length === 0 ? (
+              <TableRow>
+                <TableCell colSpan={5} className="text-center py-8">
+                  <div className="flex items-center justify-center">
+                    <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
+                    <span className="ml-2">Cargando plantillas...</span>
+                  </div>
+                </TableCell>
+              </TableRow>
+            ) : plantillas.length === 0 ? (
+              <TableRow>
+                <TableCell colSpan={5} className="text-center py-8">
+                  No se encontraron plantillas
+                </TableCell>
+              </TableRow>
+            ) : (
+              plantillas.map((plantilla) => (
+                <TableRow key={plantilla.id}>
+                  <TableCell>
+                    <span className="font-mono">{plantilla.id}</span>
+                  </TableCell>
+                  <TableCell>
+                    <Badge variant="outline" className="font-mono">
+                      {plantilla.codigo}
+                    </Badge>
+                  </TableCell>
+                  <TableCell className="font-medium">
+                    {plantilla.nombre}
+                  </TableCell>
+                  <TableCell>
+                    <Badge variant={plantilla.activo ? "default" : "secondary"}>
+                      {plantilla.activo ? "Activo" : "Inactivo"}
+                    </Badge>
+                  </TableCell>
+                  <TableCell>
+                    <div className="flex gap-2">
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        onClick={() => handleDownload(plantilla.id, "pdf")}
+                        disabled={
+                          downloadingId === plantilla.id && downloadFormat === "pdf"
+                        }
+                        className="flex items-center gap-1"
+                      >
+                        {downloadingId === plantilla.id && downloadFormat === "pdf" ? (
+                          <>
+                            <Loader2 className="h-4 w-4 animate-spin" />
+                            <span className="hidden sm:inline">PDF...</span>
+                          </>
+                        ) : (
+                          <>
+                            <FileDown className="h-4 w-4" />
+                            <span className="hidden sm:inline">PDF</span>
+                          </>
+                        )}
+                      </Button>
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        onClick={() => handleDownload(plantilla.id, "docx")}
+                        disabled={
+                          downloadingId === plantilla.id && downloadFormat === "docx"
+                        }
+                        className="flex items-center gap-1"
+                      >
+                        {downloadingId === plantilla.id && downloadFormat === "docx" ? (
+                          <>
+                            <Loader2 className="h-4 w-4 animate-spin" />
+                            <span className="hidden sm:inline">Word...</span>
+                          </>
+                        ) : (
+                          <>
+                            <FileText className="h-4 w-4" />
+                            <span className="hidden sm:inline">Word</span>
+                          </>
+                        )}
+                      </Button>
+                    </div>
+                  </TableCell>
+                </TableRow>
+              ))
+            )}
+          </TableBody>
+        </Table>
       </div>
+
+      {/* Paginación */}
+      {totalPages > 1 && (
+        <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
+          <div className="text-xs sm:text-sm text-muted-foreground text-center sm:text-left">
+            Mostrando {(currentPage - 1) * pageSize + 1} a{" "}
+            {Math.min(currentPage * pageSize, totalPlantillas)} de {totalPlantillas}{" "}
+            plantillas
+          </div>
+          <div className="flex items-center gap-2">
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => setCurrentPage(currentPage - 1)}
+              disabled={currentPage === 1}
+              className="px-2 sm:px-3"
+            >
+              <ChevronLeft className="h-4 w-4" />
+              <span className="hidden sm:inline ml-1">Anterior</span>
+            </Button>
+            <span className="text-xs sm:text-sm whitespace-nowrap px-2">
+              Página {currentPage} de {totalPages}
+            </span>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => setCurrentPage(currentPage + 1)}
+              disabled={currentPage === totalPages}
+              className="px-2 sm:px-3"
+            >
+              <span className="hidden sm:inline mr-1">Siguiente</span>
+              <ChevronRight className="h-4 w-4" />
+            </Button>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

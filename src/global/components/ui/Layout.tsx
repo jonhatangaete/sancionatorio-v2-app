@@ -52,54 +52,96 @@ const sidebarItems: SidebarItem[] = [
     href: "/",
   },
   {
-    id: "roles",
-    label: "Roles",
+    id: "usuarios-sag",
+    label: "Módulo de usuarios SAG",
     icon: <Users className="w-4 h-4" />,
+    href: "/en-desarrollo?module=usuarios-sag",
+  },
+  {
+    id: "roles",
+    label: "Módulo de Roles y/o Perfiles",
+    icon: <Shield className="w-4 h-4" />,
     href: "/roles",
   },
   {
     id: "admin",
-    label: "Admin",
-    icon: <FileText className="w-4 h-4" />,
+    label: "Módulo de configuración de Parámetros",
+    icon: <Settings className="w-4 h-4" />,
     href: "/admin",
     children: [
       {
-        id: "permisos",
-        label: "Permisos",
-        icon: <Shield className="w-4 h-4" />,
-        href: "/admin/permisos",
+        id: "entidades-fiscalizables",
+        label: "Administrador de Entidades fiscalizables",
+        icon: <Building className="w-4 h-4" />,
+        href: "/en-desarrollo?module=entidades-fiscalizables",
+      },
+      {
+        id: "sustanciador-inspector",
+        label: "Administrador de Sustanciador e inspector",
+        icon: <Users className="w-4 h-4" />,
+        href: "/en-desarrollo?module=sustanciador-inspector",
+      },
+      {
+        id: "acta-denuncia",
+        label: "Administrador de Acta de denuncia y citación",
+        icon: <FileText className="w-4 h-4" />,
+        href: "/en-desarrollo?module=acta-denuncia",
       },
       {
         id: "regiones",
-        label: "Regiones, Provincias y Comunas",
-        icon: <FileText className="w-4 h-4" />,
+        label: "Administrador de Regiones, Provincias y Comunas",
+        icon: <MapPin className="w-4 h-4" />,
         href: "/admin/regiones",
       },
       {
         id: "oficinas",
-        label: "Oficinas sectoriales y Direcciones regionales",
+        label: "Administrador de oficinas sectoriales",
         icon: <Building className="w-4 h-4" />,
         href: "/admin/oficinas",
       },
       {
         id: "home-screens",
-        label: "Pantallas de Home",
+        label: "Administrador de Home Page",
         icon: <Home className="w-4 h-4" />,
         href: "/admin/home-screens",
       },
       {
         id: "plantillas",
-        label: "Plantillas",
+        label: "Administrador de Plantillas",
         icon: <FileText className="w-4 h-4" />,
         href: "/admin/plantillas",
+      },
+      {
+        id: "modulos",
+        label: "Administrador de Módulos",
+        icon: <Package className="w-4 h-4" />,
+        href: "/admin/modulos",
+      },
+      {
+        id: "permisos",
+        label: "Administrador de Permisos",
+        icon: <Shield className="w-4 h-4" />,
+        href: "/admin/permisos",
       },
     ],
   },
   {
-    id: "modulos",
-    label: "Mantenimiento de Módulos",
-    icon: <Package className="w-4 h-4" />,
-    href: "/admin/modulos",
+    id: "notificaciones",
+    label: "Módulo de Notificaciones electrónicas",
+    icon: <Bell className="w-4 h-4" />,
+    href: "/en-desarrollo?module=notificaciones",
+  },
+  {
+    id: "reportes",
+    label: "Módulo de Reportes",
+    icon: <FileText className="w-4 h-4" />,
+    href: "/en-desarrollo?module=reportes",
+  },
+  {
+    id: "georreferenciacion",
+    label: "Módulo de Georreferenciación",
+    icon: <MapPin className="w-4 h-4" />,
+    href: "/en-desarrollo?module=georreferenciacion",
   },
 ];
 
@@ -112,9 +154,17 @@ export function Layout({ children }: LayoutProps) {
   const [expandedItems, setExpandedItems] = useState<string[]>([]);
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [userName, setUserName] = useState<string>("Usuario");
+  const [currentPath, setCurrentPath] = useState<string>("");
   const pathname = usePathname();
   const router = useRouter();
   const { theme, toggleTheme } = useTheme();
+
+  // Actualizar currentPath cuando cambie la ruta
+  useEffect(() => {
+    if (typeof window !== "undefined") {
+      setCurrentPath(window.location.pathname + window.location.search);
+    }
+  }, [pathname]);
 
   useEffect(() => {
     // Verificar si hay un token de autenticación y cargar el perfil
@@ -159,9 +209,22 @@ export function Layout({ children }: LayoutProps) {
   };
 
   const renderSidebarItem = (item: SidebarItem, level = 0) => {
-    const isActive = pathname === item.href;
+    const isActive = currentPath === item.href;
     const isExpanded = expandedItems.includes(item.id);
     const hasChildren = item.children && item.children.length > 0;
+
+    const handleItemClick = () => {
+      if (hasChildren) {
+        toggleExpanded(item.id);
+      } else {
+        // Actualizar currentPath inmediatamente al hacer clic
+        setCurrentPath(item.href);
+        // Cerrar sidebar en móviles al hacer clic en un ítem
+        if (window.innerWidth < 1024) {
+          setSidebarOpen(false);
+        }
+      }
+    };
 
     return (
       <div key={item.id} className={cn("", level > 0 && "ml-4")}>
@@ -172,11 +235,7 @@ export function Layout({ children }: LayoutProps) {
               ? "bg-blue-600 text-white"
               : "text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700",
           )}
-          onClick={() => {
-            if (hasChildren) {
-              toggleExpanded(item.id);
-            }
-          }}
+          onClick={handleItemClick}
         >
           {hasChildren ? (
             <div className="flex items-center flex-1">
@@ -192,7 +251,7 @@ export function Layout({ children }: LayoutProps) {
           {hasChildren && (
             <ChevronDown
               className={cn(
-                "w-4 h-4 transition-transform",
+                "w-4 h-4 transition-transform flex-shrink-0",
                 isExpanded ? "rotate-180" : "",
               )}
             />
@@ -212,12 +271,12 @@ export function Layout({ children }: LayoutProps) {
       {/* Sidebar */}
       <div
         className={cn(
-          "fixed inset-y-0 left-0 z-50 w-64 bg-white dark:bg-gray-800 shadow-lg transform transition-transform duration-300 ease-in-out lg:translate-x-0",
+          "fixed inset-y-0 left-0 z-50 w-64 bg-white dark:bg-gray-800 shadow-lg transform transition-transform duration-300 ease-in-out lg:translate-x-0 flex flex-col",
           sidebarOpen ? "translate-x-0" : "-translate-x-full",
         )}
       >
         {/* Logo */}
-        <div className="flex items-center px-4 py-8 border-b dark:border-gray-700">
+        <div className="flex items-center px-4 py-8 border-b dark:border-gray-700 flex-shrink-0">
           <div className="flex items-center justify-center w-full">
             <img
               src="/sag-logo.png"
@@ -232,12 +291,12 @@ export function Layout({ children }: LayoutProps) {
         </div>
 
         {/* Navigation */}
-        <nav className="flex-1 px-4 py-4 space-y-1 overflow-y-auto">
+        <nav className="flex-1 px-4 py-4 space-y-1 overflow-y-auto max-h-[calc(100vh-13rem)]">
           {sidebarItems.map((item) => renderSidebarItem(item))}
         </nav>
 
         {/* User section */}
-        <div className="border-t dark:border-gray-700 p-4">
+        <div className="border-t dark:border-gray-700 p-4 flex-shrink-0">
           <div
             className="flex items-center cursor-pointer hover:bg-gray-100 dark:hover:bg-gray-700 rounded-md p-2 transition-colors"
             onClick={handleLogout}
@@ -258,31 +317,31 @@ export function Layout({ children }: LayoutProps) {
       <div className="lg:ml-64">
         {/* Header */}
         <header className="bg-white dark:bg-gray-800 shadow-sm border-b dark:border-gray-700">
-          <div className="flex items-center justify-between px-4 py-4">
-            <div className="flex items-center">
+          <div className="flex items-center justify-between px-3 sm:px-4 py-3 sm:py-4">
+            <div className="flex items-center flex-1 min-w-0">
               <button
                 onClick={() => setSidebarOpen(!sidebarOpen)}
-                className="lg:hidden p-2 text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white"
+                className="lg:hidden p-2 text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white flex-shrink-0"
               >
                 {sidebarOpen ? (
-                  <X className="w-6 h-6" />
+                  <X className="w-5 h-5 sm:w-6 sm:h-6" />
                 ) : (
-                  <Menu className="w-6 h-6" />
+                  <Menu className="w-5 h-5 sm:w-6 sm:h-6" />
                 )}
               </button>
-              <h1 className="ml-4 text-xl font-semibold text-gray-900 dark:text-white">
+              <h1 className="ml-2 sm:ml-4 text-sm sm:text-lg md:text-xl font-semibold text-gray-900 dark:text-white truncate">
                 Sistema Sancionatorio
               </h1>
             </div>
-            <div className="flex items-center gap-4">
+            <div className="flex items-center gap-1 sm:gap-2 md:gap-4 flex-shrink-0">
               {/* Notifications */}
               <Button
                 variant="ghost"
                 size="icon"
-                className="relative text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white"
+                className="relative text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white h-8 w-8 sm:h-10 sm:w-10"
               >
-                <Bell className="h-5 w-5" />
-                <span className="absolute -top-1 -right-1 h-4 w-4 bg-red-500 rounded-full text-xs text-white flex items-center justify-center">
+                <Bell className="h-4 w-4 sm:h-5 sm:w-5" />
+                <span className="absolute -top-1 -right-1 h-3 w-3 sm:h-4 sm:w-4 bg-red-500 rounded-full text-[10px] sm:text-xs text-white flex items-center justify-center">
                   1
                 </span>
               </Button>
@@ -292,7 +351,7 @@ export function Layout({ children }: LayoutProps) {
                 variant="ghost"
                 size="icon"
                 onClick={toggleTheme}
-                className="relative text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white"
+                className="relative text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white h-8 w-8 sm:h-10 sm:w-10"
                 title={
                   theme === "light"
                     ? "Cambiar a modo oscuro"
@@ -300,9 +359,9 @@ export function Layout({ children }: LayoutProps) {
                 }
               >
                 {theme === "light" ? (
-                  <Moon className="h-5 w-5" />
+                  <Moon className="h-4 w-4 sm:h-5 sm:w-5" />
                 ) : (
-                  <Sun className="h-5 w-5" />
+                  <Sun className="h-4 w-4 sm:h-5 sm:w-5" />
                 )}
               </Button>
 
@@ -311,18 +370,21 @@ export function Layout({ children }: LayoutProps) {
                 <DropdownMenuTrigger asChild>
                   <Button
                     variant="ghost"
-                    className="flex items-center gap-2 text-gray-700 dark:text-gray-200"
+                    className="flex items-center gap-1 sm:gap-2 text-gray-700 dark:text-gray-200 h-8 sm:h-10 px-2 sm:px-3"
                   >
-                    <div className="w-8 h-8 bg-primary rounded-full flex items-center justify-center">
-                      <User className="h-4 w-4 text-primary-foreground" />
+                    <div className="w-6 h-6 sm:w-8 sm:h-8 bg-primary rounded-full flex items-center justify-center flex-shrink-0">
+                      <User className="h-3 w-3 sm:h-4 sm:w-4 text-primary-foreground" />
                     </div>
-                    <span className="text-sm font-medium">
+                    <span className="hidden sm:inline text-xs sm:text-sm font-medium max-w-[100px] md:max-w-[150px] truncate">
                       {userName}
                     </span>
-                    <ChevronDown className="h-4 w-4" />
+                    <ChevronDown className="h-3 w-3 sm:h-4 sm:w-4 hidden sm:inline" />
                   </Button>
                 </DropdownMenuTrigger>
-                <DropdownMenuContent align="end">
+                <DropdownMenuContent align="end" className="w-48">
+                  <DropdownMenuItem className="sm:hidden font-medium">
+                    {userName}
+                  </DropdownMenuItem>
                   <DropdownMenuItem>Mi Cuenta</DropdownMenuItem>
                   <DropdownMenuItem>Configuración</DropdownMenuItem>
                   <DropdownMenuItem>Ayuda</DropdownMenuItem>
@@ -348,7 +410,7 @@ export function Layout({ children }: LayoutProps) {
         </header>
 
         {/* Page content */}
-        <main className="p-6">{children}</main>
+        <main className="p-3 sm:p-4 md:p-6">{children}</main>
       </div>
 
       {/* Mobile sidebar overlay */}

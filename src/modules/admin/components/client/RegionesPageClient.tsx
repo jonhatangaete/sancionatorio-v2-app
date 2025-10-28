@@ -545,8 +545,8 @@ export function RegionesPageClient() {
 
       {/* Paginación */}
       {totalPages > 1 && (
-        <div className="flex items-center justify-between">
-          <div className="text-sm text-muted-foreground">
+        <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
+          <div className="text-xs sm:text-sm text-muted-foreground text-center sm:text-left">
             Mostrando {(currentPage - 1) * pageSize + 1} a{" "}
             {Math.min(currentPage * pageSize, totalRegiones)} de {totalRegiones}{" "}
             regiones
@@ -557,11 +557,12 @@ export function RegionesPageClient() {
               size="sm"
               onClick={() => handlePageChange(currentPage - 1)}
               disabled={currentPage === 1}
+              className="px-2 sm:px-3"
             >
               <ChevronLeft className="h-4 w-4" />
-              Anterior
+              <span className="hidden sm:inline ml-1">Anterior</span>
             </Button>
-            <span className="text-sm">
+            <span className="text-xs sm:text-sm whitespace-nowrap px-2">
               Página {currentPage} de {totalPages}
             </span>
             <Button
@@ -569,8 +570,9 @@ export function RegionesPageClient() {
               size="sm"
               onClick={() => handlePageChange(currentPage + 1)}
               disabled={currentPage === totalPages}
+              className="px-2 sm:px-3"
             >
-              Siguiente
+              <span className="hidden sm:inline mr-1">Siguiente</span>
               <ChevronRight className="h-4 w-4" />
             </Button>
           </div>

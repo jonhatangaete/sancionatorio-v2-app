@@ -15,7 +15,14 @@ import { Select } from "@/global/components/ui/Select";
 import { Badge } from "@/global/components/ui/Badge";
 import { ConfirmationDialog } from "@/global/components/ui/ConfirmationDialog";
 import { useToast } from "@/global/components/ui/Toast";
-import { DataTable, Column } from "@/global/components/ui/DataTables";
+import {
+  Table,
+  TableHeader,
+  TableBody,
+  TableHead,
+  TableRow,
+  TableCell,
+} from "@/global/components/ui/Table";
 import {
   getPermisos,
   createPermiso,
@@ -245,103 +252,6 @@ export function PermisosPageClient() {
     return modulo ? modulo.nombre : "Sin módulo";
   };
 
-  const columns: Column<Permiso>[] = [
-    {
-      key: "codigo",
-      header: "Código",
-      sortable: true,
-      priority: 3,
-      cell: (permiso) => (
-        <span className="font-mono text-sm">{permiso.codigo}</span>
-      ),
-    },
-    {
-      key: "nombre",
-      header: "Nombre",
-      sortable: true,
-      alwaysShow: true,
-      priority: 1,
-      cell: (permiso) => (
-        <span className="font-medium">{permiso.nombre}</span>
-      ),
-    },
-    {
-      key: "modulo",
-      header: "Módulo",
-      sortable: true,
-      priority: 4,
-      cell: (permiso) => (
-        <Badge variant="outline">{getModuloNombre(permiso)}</Badge>
-      ),
-    },
-    {
-      key: "accion",
-      header: "Acción",
-      sortable: true,
-      priority: 5,
-      cell: (permiso) => (
-        <Badge variant="secondary">
-          {permiso.accionRelacion?.nombre || permiso.accion || "N/A"}
-        </Badge>
-      ),
-    },
-    {
-      key: "activo",
-      header: "Estado",
-      sortable: true,
-      priority: 6,
-      cell: (permiso) => (
-        <Badge variant={permiso.activo ? "default" : "secondary"}>
-          {permiso.activo ? "Activo" : "Inactivo"}
-        </Badge>
-      ),
-    },
-    {
-      key: "createdAt",
-      header: "Fecha Creación",
-      sortable: true,
-      priority: 7,
-      cell: (permiso) => (
-        <span className="text-sm text-muted-foreground">
-          {permiso.createdAt
-            ? new Date(permiso.createdAt).toLocaleDateString()
-            : "N/A"}
-        </span>
-      ),
-    },
-    {
-      key: "acciones",
-      header: "Acciones",
-      alwaysShow: true,
-      priority: 0,
-      cell: (permiso) => (
-        <div className="flex gap-2">
-          <Button
-            onClick={() => handleEdit(permiso)}
-            variant="outline"
-            size="sm"
-            disabled={actionLoading === permiso.id}
-            title="Editar Permiso"
-          >
-            <Pencil className="h-4 w-4" />
-          </Button>
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => {
-              setPermisoToDelete(permiso);
-              setIsDeleteDialogOpen(true);
-            }}
-            disabled={actionLoading === permiso.id}
-            title="Eliminar Permiso"
-          >
-            <Trash2 className="h-4 w-4" />
-          </Button>
-        </div>
-      ),
-    },
-  ];
-
   return (
     <div className="space-y-6">
       {/* Header */}
@@ -469,23 +379,136 @@ export function PermisosPageClient() {
         </div>
       </div>
 
-      {/*Tabla */}
+      {/* Tabla */}
       <div className="border rounded-lg overflow-hidden">
-        <DataTable
-          columns={columns}
-          data={permisos}
-          loading={loading}
-          pageSize={pageSize}
-          currentPage={currentPage}
-          totalItems={totalPermisos}
-          onPageChange={setCurrentPage}
-          onPageSizeChange={(size) => {
-            setPageSize(size);
-            setCurrentPage(1);
-          }}
-          searchable={false} // Disable default DataTable search as we have custom filters
-        />
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead>Código</TableHead>
+              <TableHead>Nombre</TableHead>
+              <TableHead>Módulo</TableHead>
+              <TableHead>Acción</TableHead>
+              <TableHead>Estado</TableHead>
+              <TableHead>Fecha Creación</TableHead>
+              <TableHead>Acciones</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {loading && permisos.length === 0 ? (
+              <TableRow>
+                <TableCell colSpan={7} className="text-center py-8">
+                  <div className="flex items-center justify-center">
+                    <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
+                    <span className="ml-2">Cargando permisos...</span>
+                  </div>
+                </TableCell>
+              </TableRow>
+            ) : permisos.length === 0 ? (
+              <TableRow>
+                <TableCell colSpan={7} className="text-center py-8">
+                  No se encontraron permisos
+                </TableCell>
+              </TableRow>
+            ) : (
+              permisos.map((permiso) => (
+                <TableRow key={permiso.id}>
+                  <TableCell>
+                    <span className="font-mono text-sm">{permiso.codigo}</span>
+                  </TableCell>
+                  <TableCell className="font-medium">
+                    {permiso.nombre}
+                  </TableCell>
+                  <TableCell>
+                    <Badge variant="outline">{getModuloNombre(permiso)}</Badge>
+                  </TableCell>
+                  <TableCell>
+                    <Badge variant="secondary">
+                      {permiso.accionRelacion?.nombre || permiso.accion || "N/A"}
+                    </Badge>
+                  </TableCell>
+                  <TableCell>
+                    <Badge variant={permiso.activo ? "default" : "secondary"}>
+                      {permiso.activo ? "Activo" : "Inactivo"}
+                    </Badge>
+                  </TableCell>
+                  <TableCell>
+                    <span className="text-sm text-muted-foreground">
+                      {permiso.createdAt
+                        ? new Date(permiso.createdAt).toLocaleDateString()
+                        : "N/A"}
+                    </span>
+                  </TableCell>
+                  <TableCell>
+                    <div className="flex gap-2">
+                      <Button
+                        onClick={() => handleEdit(permiso)}
+                        variant="outline"
+                        size="sm"
+                        disabled={actionLoading === permiso.id}
+                        title="Editar Permiso"
+                      >
+                        <Pencil className="h-4 w-4" />
+                      </Button>
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={() => {
+                          setPermisoToDelete(permiso);
+                          setIsDeleteDialogOpen(true);
+                        }}
+                        disabled={actionLoading === permiso.id}
+                        title="Eliminar Permiso"
+                      >
+                        <Trash2 className="h-4 w-4" />
+                      </Button>
+                    </div>
+                  </TableCell>
+                </TableRow>
+              ))
+            )}
+          </TableBody>
+        </Table>
       </div>
+
+      {/* Paginación */}
+      {Math.ceil(totalPermisos / pageSize) > 1 && (
+        <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
+          <div className="text-xs sm:text-sm text-muted-foreground text-center sm:text-left">
+            Mostrando {(currentPage - 1) * pageSize + 1} a{" "}
+            {Math.min(currentPage * pageSize, totalPermisos)} de {totalPermisos}{" "}
+            permisos
+          </div>
+          <div className="flex items-center gap-2">
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => setCurrentPage(currentPage - 1)}
+              disabled={currentPage === 1}
+              className="px-2 sm:px-3"
+            >
+              <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
+              </svg>
+              <span className="hidden sm:inline ml-1">Anterior</span>
+            </Button>
+            <span className="text-xs sm:text-sm whitespace-nowrap px-2">
+              Página {currentPage} de {Math.ceil(totalPermisos / pageSize)}
+            </span>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => setCurrentPage(currentPage + 1)}
+              disabled={currentPage === Math.ceil(totalPermisos / pageSize)}
+              className="px-2 sm:px-3"
+            >
+              <span className="hidden sm:inline mr-1">Siguiente</span>
+              <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+              </svg>
+            </Button>
+          </div>
+        </div>
+      )}
 
       {/* Formulario de permiso */}
       <PermisoFormDialog

@@ -16,7 +16,14 @@ import { Alert, AlertDescription } from "@/global/components/ui/Alert";
 import { ConfirmationDialog } from "@/global/components/ui/ConfirmationDialog";
 import { Input } from "@/global/components/ui/Input";
 import { Select } from "@/global/components/ui/Select";
-import { DataTable, Column } from "@/global/components/ui/DataTables";
+import {
+  Table,
+  TableHeader,
+  TableBody,
+  TableHead,
+  TableRow,
+  TableCell,
+} from "@/global/components/ui/Table";
 import { 
   Pencil, 
   Trash2, 
@@ -24,6 +31,8 @@ import {
   RefreshCw, 
   Search, 
   Package,
+  ChevronLeft,
+  ChevronRight,
 } from "lucide-react";
 import { ModuloFormDialog } from "./ModuloFormDialog";
 
@@ -40,7 +49,8 @@ export function ModulosPageClient() {
   // Estados para paginación
   const [currentPage, setCurrentPage] = useState(1);
   const [totalModulos, setTotalModulos] = useState(0);
-  const [pageSize, setPageSize] = useState(10);
+  const [pageSize] = useState(10);
+  const [totalPages, setTotalPages] = useState(1);
 
   // Estados para filtros locales (antes de buscar)
   const [searchCodigo, setSearchCodigo] = useState("");
@@ -76,6 +86,7 @@ export function ModulosPageClient() {
 
       setModulos(response.data.data);
       setTotalModulos(response.data.meta.total);
+      setTotalPages(response.data.meta.lastPage);
     } catch (err) {
       setError("Error al cargar los módulos");
       console.error("Error loading modulos:", err);
@@ -167,89 +178,9 @@ export function ModulosPageClient() {
     }
   };
 
-  const columns: Column<Modulo>[] = [
-    {
-      key: "codigo",
-      header: "Código",
-      sortable: true,
-      priority: 2,
-      cell: (modulo) => (
-        <span className="font-mono text-sm">{modulo.codigo}</span>
-      ),
-    },
-    {
-      key: "nombre",
-      header: "Nombre",
-      sortable: true,
-      alwaysShow: true,
-      priority: 1,
-      cell: (modulo) => (
-        <span className="font-medium">{modulo.nombre}</span>
-      ),
-    },
-    {
-      key: "descripcion",
-      header: "Descripción",
-      priority: 3,
-      cell: (modulo) => (
-        <span className="max-w-xs truncate">
-          {modulo.descripcion || "Sin descripción"}
-        </span>
-      ),
-    },
-    {
-      key: "activo",
-      header: "Estado",
-      sortable: true,
-      priority: 4,
-      cell: (modulo) => (
-        <Badge variant={modulo.activo ? "success" : "secondary"}>
-          {modulo.activo ? "Activo" : "Inactivo"}
-        </Badge>
-      ),
-    },
-    {
-      key: "createdAt",
-      header: "Fecha Creación",
-      sortable: true,
-      priority: 5,
-      cell: (modulo) => (
-        <span className="text-sm text-muted-foreground">
-          {new Date(modulo.createdAt).toLocaleDateString()}
-        </span>
-      ),
-    },
-    {
-      key: "acciones",
-      header: "Acciones",
-      alwaysShow: true,
-      priority: 0,
-      cell: (modulo) => (
-        <div className="flex gap-2">
-          <Button
-            size="sm"
-            variant="outline"
-            onClick={() => handleEdit(modulo)}
-            disabled={actionLoading === modulo.id}
-          >
-            <Pencil className="h-4 w-4" />
-          </Button>
-          <Button
-            size="sm"
-            variant="outline"
-            onClick={() => handleDeleteConfirm(modulo)}
-            disabled={actionLoading === modulo.id || !modulo.activo}
-          >
-            {actionLoading === modulo.id ? (
-              <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-red-600"></div>
-            ) : (
-              <Trash2 className="h-4 w-4" />
-            )}
-          </Button>
-        </div>
-      ),
-    },
-  ];
+  const handlePageChange = (page: number) => {
+    setCurrentPage(page);
+  };
 
   return (
     <div className="space-y-6">
@@ -352,21 +283,119 @@ export function ModulosPageClient() {
 
       {/* Tabla de módulos */}
       <div className="border rounded-lg overflow-hidden">
-        <DataTable
-          columns={columns}
-          data={modulos}
-          loading={loading}
-          pageSize={pageSize}
-          currentPage={currentPage}
-          totalItems={totalModulos}
-          onPageChange={setCurrentPage}
-          onPageSizeChange={(size) => {
-            setPageSize(size);
-            setCurrentPage(1);
-          }}
-          searchable={false}
-        />
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead>Código</TableHead>
+              <TableHead>Nombre</TableHead>
+              <TableHead>Descripción</TableHead>
+              <TableHead>Estado</TableHead>
+              <TableHead>Fecha Creación</TableHead>
+              <TableHead>Acciones</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {loading && modulos.length === 0 ? (
+              <TableRow>
+                <TableCell colSpan={6} className="text-center py-8">
+                  <div className="flex items-center justify-center">
+                    <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
+                    <span className="ml-2">Cargando módulos...</span>
+                  </div>
+                </TableCell>
+              </TableRow>
+            ) : modulos.length === 0 ? (
+              <TableRow>
+                <TableCell colSpan={6} className="text-center py-8">
+                  No se encontraron módulos
+                </TableCell>
+              </TableRow>
+            ) : (
+              modulos.map((modulo) => (
+                <TableRow key={modulo.id}>
+                  <TableCell className="font-mono text-sm">
+                    {modulo.codigo}
+                  </TableCell>
+                  <TableCell className="font-medium">
+                    {modulo.nombre}
+                  </TableCell>
+                  <TableCell className="max-w-xs truncate">
+                    {modulo.descripcion || "Sin descripción"}
+                  </TableCell>
+                  <TableCell>
+                    <Badge variant={modulo.activo ? "success" : "secondary"}>
+                      {modulo.activo ? "Activo" : "Inactivo"}
+                    </Badge>
+                  </TableCell>
+                  <TableCell className="text-sm text-muted-foreground">
+                    {new Date(modulo.createdAt).toLocaleDateString()}
+                  </TableCell>
+                  <TableCell>
+                    <div className="flex gap-2">
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        onClick={() => handleEdit(modulo)}
+                        disabled={actionLoading === modulo.id}
+                      >
+                        <Pencil className="h-4 w-4" />
+                      </Button>
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        onClick={() => handleDeleteConfirm(modulo)}
+                        disabled={actionLoading === modulo.id || !modulo.activo}
+                      >
+                        {actionLoading === modulo.id ? (
+                          <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-red-600"></div>
+                        ) : (
+                          <Trash2 className="h-4 w-4" />
+                        )}
+                      </Button>
+                    </div>
+                  </TableCell>
+                </TableRow>
+              ))
+            )}
+          </TableBody>
+        </Table>
       </div>
+
+      {/* Paginación */}
+      {totalPages > 1 && (
+        <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
+          <div className="text-xs sm:text-sm text-muted-foreground text-center sm:text-left">
+            Mostrando {(currentPage - 1) * pageSize + 1} a{" "}
+            {Math.min(currentPage * pageSize, totalModulos)} de {totalModulos}{" "}
+            módulos
+          </div>
+          <div className="flex items-center gap-2">
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => handlePageChange(currentPage - 1)}
+              disabled={currentPage === 1}
+              className="px-2 sm:px-3"
+            >
+              <ChevronLeft className="h-4 w-4" />
+              <span className="hidden sm:inline ml-1">Anterior</span>
+            </Button>
+            <span className="text-xs sm:text-sm whitespace-nowrap px-2">
+              Página {currentPage} de {totalPages}
+            </span>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => handlePageChange(currentPage + 1)}
+              disabled={currentPage === totalPages}
+              className="px-2 sm:px-3"
+            >
+              <span className="hidden sm:inline mr-1">Siguiente</span>
+              <ChevronRight className="h-4 w-4" />
+            </Button>
+          </div>
+        </div>
+      )}
 
       {/* Formulario de módulo */}
       <ModuloFormDialog
