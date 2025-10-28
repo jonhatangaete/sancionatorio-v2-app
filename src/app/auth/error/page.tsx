@@ -1,18 +1,22 @@
-
 "use client";
 
-import { useEffect } from "react";
+import { Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Button } from "@/global/components/ui/Button";
 import { Card } from "@/global/components/ui/Card";
 import { AlertTriangle } from "lucide-react";
 
-export default function AuthErrorPage() {
+export const dynamic = "force-dynamic";
+
+function AuthErrorInner() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  
-  const error = searchParams.get('error') || 'Error de autenticación';
-  const message = searchParams.get('message') || 'Ocurrió un error al intentar iniciar sesión';
+
+  const error =
+    searchParams.get("error") || "Error de autenticación";
+  const message =
+    searchParams.get("message") ||
+    "Ocurrió un error al intentar iniciar sesión";
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-50 to-indigo-100 dark:from-gray-900 dark:to-gray-800 p-4">
@@ -34,15 +38,15 @@ export default function AuthErrorPage() {
           </div>
 
           <div className="space-y-3">
-            <Button 
-              onClick={() => router.push('/auth/login')}
+            <Button
+              onClick={() => router.push("/auth/login")}
               className="w-full"
             >
               Intentar nuevamente
             </Button>
-            
-            <Button 
-              onClick={() => router.push('/')}
+
+            <Button
+              onClick={() => router.push("/")}
               variant="outline"
               className="w-full"
             >
@@ -52,5 +56,21 @@ export default function AuthErrorPage() {
         </div>
       </Card>
     </div>
+  );
+}
+
+export default function AuthErrorPage() {
+  return (
+    <Suspense fallback={
+      <div className="min-h-screen flex items-center justify-center p-4">
+        <Card className="w-full max-w-md p-8 text-center space-y-4">
+          <div className="text-lg font-medium">
+            Cargando información del error...
+          </div>
+        </Card>
+      </div>
+    }>
+      <AuthErrorInner />
+    </Suspense>
   );
 }
