@@ -126,6 +126,12 @@ const sidebarItems: SidebarItem[] = [
     ],
   },
   {
+    id: "denuncias",
+    label: "Módulo de Denuncias",
+    icon: <FileText className="w-4 h-4" />,
+    href: "/denuncias",
+  },
+  {
     id: "notificaciones",
     label: "Módulo de Notificaciones electrónicas",
     icon: <Bell className="w-4 h-4" />,

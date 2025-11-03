@@ -2,11 +2,11 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   output: 'standalone',
-   eslint: {
-    ignoreDuringBuilds: true, // Ignora ESLint durante el build
+  eslint: {
+    ignoreDuringBuilds: true,
   },
   typescript: {
-    ignoreBuildErrors: true, // También ignora errores de TypeScript
+    ignoreBuildErrors: true,
   },
 };
 
