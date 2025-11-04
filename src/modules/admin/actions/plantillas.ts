@@ -129,9 +129,22 @@ export async function getPlantillasActivas(): Promise<{
   }
 }
 
+/**
+ * Normaliza el nombre de la plantilla reemplazando espacios en blanco con guiones bajos
+ * manteniendo las letras con tildes y caracteres especiales del español
+ */
+export function normalizarNombrePlantilla(nombre: string): string {
+  return nombre
+    .trim() // Eliminar espacios al inicio y final
+    .replace(/\s+/g, '_') // Reemplazar uno o más espacios con guión bajo
+    .replace(/[^\wáéíóúüñÁÉÍÓÚÜÑ\-_.]/g, '') // Mantener letras con tildes y ñ
+    .toLowerCase(); // Convertir a minúsculas para consistencia
+}
+
 // Descargar plantilla en formato PDF o DOCX
 export async function downloadPlantilla(
   plantillaId: number,
+  plantillaNombre: string,
   formato: "pdf" | "docx"
 ): Promise<void> {
   try {
@@ -154,9 +167,12 @@ export async function downloadPlantilla(
     // Obtener el blob del archivo
     const blob = await response.blob();
 
+    // Normalizar el nombre de la plantilla
+    const nombreNormalizado = normalizarNombrePlantilla(plantillaNombre);
+
     // Obtener el nombre del archivo desde los headers o generar uno
     const contentDisposition = response.headers.get("Content-Disposition");
-    let filename = `plantilla_${plantillaId}_${Date.now()}.${formato}`;
+    let filename = `${nombreNormalizado}_${Date.now()}.${formato}`;
 
     if (contentDisposition) {
       const matches = /filename[^;=\n]*=((['"]).*?\2|[^;\n]*)/.exec(

@@ -42,10 +42,20 @@ function InactivityHandler({
 
   // Handler para cerrar sesión - memoizado con useRef para evitar re-renders
   const handleLogout = useCallback(() => {
-    console.log("[Layout] Ejecutando logout");
+
+      // Limpiar localStorage
     localStorage.removeItem("auth_token");
+
+    // Limpiar cookie
     document.cookie = "auth_token=; path=/; max-age=0";
-    router.push("/auth/login");
+
+    // // Redirigir al login
+    // router.push("/auth/login");
+    const apiUrl = process.env.NEXT_PUBLIC_API_BASE_URL;
+    const frontendUrl = window.location.origin;
+
+    // Redirigir al endpoint de logout con la URL de redirección
+    window.location.href = `${apiUrl}/api/v1/auth/logout?redirect_uri=${encodeURIComponent(frontendUrl)}`;
   }, [router]);
 
   // Handler para mostrar advertencia - usar useRef para evitar dependencias
@@ -175,14 +185,20 @@ export default function RootLayout({
 
   // Handler para cerrar sesión (usado por el Layout)
   const handleLogout = useCallback(() => {
-    // Limpiar localStorage
+
+      // Limpiar localStorage
     localStorage.removeItem("auth_token");
 
     // Limpiar cookie
     document.cookie = "auth_token=; path=/; max-age=0";
 
-    // Redirigir al login
-    router.push("/auth/login");
+    // // Redirigir al login
+    // router.push("/auth/login");
+    const apiUrl = process.env.NEXT_PUBLIC_API_BASE_URL;
+    const frontendUrl = window.location.origin;
+
+    // Redirigir al endpoint de logout con la URL de redirección
+    window.location.href = `${apiUrl}/api/v1/auth/logout?redirect_uri=${encodeURIComponent(frontendUrl)}`;
   }, [router]);
 
   return (

@@ -7,9 +7,10 @@ export interface EnvMapping {
 export const envMappings: EnvMapping[] = [
   // Agrega más mappings según el proyecto
   { key: "API_BASE_URL", consulKey: "apiBaseUrl" },
-  { key: "API_REGIONES", consulKey: "apiRegiones" },
-  { key: "NEXT_PUBLIC_API_BASE_REGIONES_URL", consulKey: "apiBaseRegionesUrl" },
+  { key: "API_REGIONES", consulKey: "apiBaseRegionesUrl" },
   { key: "OFICINAS_API_URL", consulKey: "apiBaseOficinasUrl" },
+  { key: "NEXT_PUBLIC_API_BASE_REGIONES_URL", consulKey: "apiBaseRegionesUrl" },
+  { key: "NEXT_PUBLIC_OFICINAS_API_URL", consulKey: "apiBaseOficinasUrl" },
 ];
 
 export function mapConsulToEnvVariables(

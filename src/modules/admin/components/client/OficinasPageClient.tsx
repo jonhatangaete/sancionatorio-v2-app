@@ -166,9 +166,6 @@ export function OficinasPageClient() {
               <Building2 className="h-6 w-6" />
               Zonas de Cobertura - {selectedOficina.nombre}
             </h1>
-            <p className="text-muted-foreground">
-              {selectedOficina.descripcion || "Sin descripción"}
-            </p>
             {selectedOficina.tipoOficina && (
               <p className="text-sm text-muted-foreground mt-1">
                 Tipo: {selectedOficina.tipoOficina.tipo}
@@ -291,12 +288,6 @@ export function OficinasPageClient() {
           >
             <RefreshCw className="h-4 w-4 mr-2" />
             Limpiar filtros
-          </Button>
-          <Button onClick={loadOficinas} disabled={loading}>
-            <RefreshCw
-              className={`h-4 w-4 mr-2 ${loading ? "animate-spin" : ""}`}
-            />
-            Actualizar
           </Button>
         </div>
       </div>

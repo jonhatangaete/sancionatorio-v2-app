@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 
 // URL base para la API de regiones - petición directa a la API externa
-const API_BASE_REGIONES_URL = process.env.NEXT_PUBLIC_API_BASE_REGIONES_URL;
+const API_BASE_REGIONES_URL = process.env.NEXT_PUBLIC_API_BASE_REGIONES_URL || process.env.API_REGIONES;
 
 // Definición de tipos para Comuna
 export interface Comuna {

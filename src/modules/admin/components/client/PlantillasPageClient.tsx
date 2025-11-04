@@ -77,12 +77,13 @@ export function PlantillasPageClient() {
   // Manejar descarga de plantilla
   const handleDownload = async (
     plantillaId: number,
+    plantillaNombre: string,
     formato: "pdf" | "docx"
   ) => {
     try {
       setDownloadingId(plantillaId);
       setDownloadFormat(formato);
-      await downloadPlantilla(plantillaId, formato);
+      await downloadPlantilla(plantillaId, plantillaNombre, formato);
     } catch (err: any) {
       console.error("Error al descargar plantilla:", err);
       setError(err.message || `Error al descargar la plantilla en ${formato.toUpperCase()}`);
@@ -201,7 +202,7 @@ export function PlantillasPageClient() {
                       <Button
                         size="sm"
                         variant="outline"
-                        onClick={() => handleDownload(plantilla.id, "pdf")}
+                        onClick={() => handleDownload(plantilla.id, plantilla.nombre, "pdf")}
                         disabled={
                           downloadingId === plantilla.id && downloadFormat === "pdf"
                         }
@@ -219,27 +220,30 @@ export function PlantillasPageClient() {
                           </>
                         )}
                       </Button>
-                      <Button
-                        size="sm"
-                        variant="outline"
-                        onClick={() => handleDownload(plantilla.id, "docx")}
-                        disabled={
-                          downloadingId === plantilla.id && downloadFormat === "docx"
-                        }
-                        className="flex items-center gap-1"
-                      >
-                        {downloadingId === plantilla.id && downloadFormat === "docx" ? (
-                          <>
-                            <Loader2 className="h-4 w-4 animate-spin" />
-                            <span className="hidden sm:inline">Word...</span>
-                          </>
-                        ) : (
-                          <>
-                            <FileText className="h-4 w-4" />
-                            <span className="hidden sm:inline">Word</span>
-                          </>
-                        )}
-                      </Button>
+                      {/* Solo mostrar botón Word si el código NO es AU */}
+                      {plantilla.codigo !== "AU" && (
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          onClick={() => handleDownload(plantilla.id, plantilla.nombre, "docx")}
+                          disabled={
+                            downloadingId === plantilla.id && downloadFormat === "docx"
+                          }
+                          className="flex items-center gap-1"
+                        >
+                          {downloadingId === plantilla.id && downloadFormat === "docx" ? (
+                            <>
+                              <Loader2 className="h-4 w-4 animate-spin" />
+                              <span className="hidden sm:inline">Word...</span>
+                            </>
+                          ) : (
+                            <>
+                              <FileText className="h-4 w-4" />
+                              <span className="hidden sm:inline">Word</span>
+                            </>
+                          )}
+                        </Button>
+                      )}
                     </div>
                   </TableCell>
                 </TableRow>
