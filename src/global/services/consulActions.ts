@@ -207,7 +207,15 @@ export async function getConsulConfig(env: string) {
     }
 
     try {
-        const configKey = `${env}/${process.env.APP_NAME}/config`;
+        // Verificar que APP_NAME esté definido
+        const appName = process.env.APP_NAME || BUILD_CONFIG.APP_NAME;
+        if (!appName) {
+            console.error("❌ APP_NAME no está definido");
+            return null;
+        }
+
+        const configKey = `${env}/${appName}/config`;
+        console.log(`🔍 Buscando configuración en: ${configKey}`);
         const valueStr = await getKVValue(configKey);
 
         if (!valueStr) {
