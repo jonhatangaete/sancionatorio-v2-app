@@ -2,7 +2,6 @@ import { NextRequest, NextResponse } from "next/server";
 
 // URL base para la API de regiones - petición directa a la API externa
 const API_BASE_REGIONES_URL = process.env.NEXT_PUBLIC_API_BASE_REGIONES_URL || process.env.API_REGIONES || 'https://desa-transversal-apiregionalizacion-v2.apps.nofxqh48.eastus.aroapp.io';
-
 // Definición de tipos para Comuna
 export interface Comuna {
   codigoComuna: string;
