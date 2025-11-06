@@ -308,7 +308,7 @@ export function RegionesPageClient() {
               <ChevronLeft className="h-4 w-4 mr-2" />
               Volver a Regiones
             </Button>
-            <h1 className="text-2xl font-bold flex items-center gap-2 mt-4">
+            <h1 className="text-lg font-bold flex items-center gap-2 mt-4">
               <Eye className="h-6 w-6" />
               Comunas de {selectedRegion.nombreRegion}
             </h1>

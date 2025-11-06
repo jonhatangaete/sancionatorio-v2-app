@@ -4,33 +4,63 @@ import React, { useState, useEffect } from "react";
 import { Input } from "@/global/components/ui/Input";
 import { Select } from "@/global/components/ui/Select";
 import { Alert, AlertDescription } from "@/global/components/ui/Alert";
+import { Button } from "@/global/components/ui/Button";
 import { TipoDenuncia } from "@/global/interfaces/tipo_denuncia";
 import { DenunciaFormData } from "@/global/interfaces/denuncia_form_data";
 import { getTiposDenunciaActivos } from "../../actions/tipos_denuncia";
+import {
+  generateNumeroExpediente,
+  saveDenuncia,
+} from "../../actions/proceso_infraccional";
+import { useProcesoInfraccional } from "@/global/context/ProcesoInfraccionalContext";
+import { Check, Loader2, Save } from "lucide-react";
 
-export function DatosDenunciaForm() {
-  const [formData, setFormData] = useState<DenunciaFormData>({
-    numeroExpediente: "",
-    tipoDenunciaId: "",
-    numeroAdc: "",
-    numeroFiscalizacion: "",
-    nombreInspector: "",
-    oficina: "",
-    fechaDenuncia: "",
-    coordenadasLugarControlado: "",
-    fechaAudiencia: "",
-    activo: true,
-  });
+interface DatosDenunciaFormProps {
+  formData: DenunciaFormData;
+  onChange: (field: keyof DenunciaFormData, value: any) => void;
+}
 
+export function DatosDenunciaForm({
+  formData,
+  onChange,
+}: DatosDenunciaFormProps) {
   const [tiposDenuncia, setTiposDenuncia] = useState<TipoDenuncia[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
+  const [saveError, setSaveError] = useState<string | null>(null);
+
+  const {
+    procesoId,
+    denunciaId,
+    denunciaStatus,
+    setProcesoId,
+    setDenunciaId,
+    setDenunciaStatus,
+    setDenunciaData,
+    setNumeroExpediente,
+    persistProcesoToSession,
+  } = useProcesoInfraccional();
 
   useEffect(() => {
     fetchTiposDenuncia();
+    fetchNumeroExpediente();
   }, []);
-
+  const fetchNumeroExpediente = async () => {
+    try {
+      setLoading(true);
+      const regionCodigo = 12; // Aquí debes obtener la región correcta según se defina proximamente, si es por el usuario o por otro medio
+      const response = await generateNumeroExpediente(regionCodigo);
+      if (!response.success) {
+        throw new Error("Error al obtener el número de expediente");
+      }
+      const data = await response.data;
+      setNumeroExpediente(data?.rol ?? null);
+    } catch (err) {
+      console.error("Error al obtener número de expediente:", err);
+      setError("Error al obtener el número de expediente");
+    }
+  };
   const fetchTiposDenuncia = async () => {
     try {
       setLoading(true);
@@ -45,9 +75,67 @@ export function DatosDenunciaForm() {
   };
 
   const handleChange = (field: keyof DenunciaFormData, value: any) => {
-    setFormData((prev) => ({ ...prev, [field]: value }));
+    onChange(field, value);
     if (fieldErrors[field]) {
       setFieldErrors((prev) => ({ ...prev, [field]: "" }));
+    }
+    if (denunciaStatus === "saved") {
+      setDenunciaStatus("idle");
+    }
+  };
+
+  const validateForm = (): boolean => {
+    const errors: Record<string, string> = {};
+
+    if (!formData.numeroExpediente) {
+      errors.numeroExpediente = "El número de expediente es obligatorio";
+    }
+
+    if (!formData.tipoDenunciaId || formData.tipoDenunciaId === "") {
+      errors.tipoDenunciaId = "El tipo de denuncia es obligatorio";
+    }
+
+    if (!formData.fechaDenuncia || formData.fechaDenuncia === "") {
+      errors.fechaDenuncia = "La fecha de denuncia es obligatoria";
+    }
+
+    setFieldErrors(errors);
+    return Object.keys(errors).length === 0;
+  };
+
+  const handleSaveDenuncia = async () => {
+    setSaveError(null);
+
+    if (!validateForm()) {
+      setSaveError("Por favor, complete todos los campos obligatorios");
+      return;
+    }
+
+    setDenunciaStatus("saving");
+
+    try {
+      const result = await saveDenuncia(formData, procesoId);
+
+      if (!result.success) {
+        throw new Error(result.error || "Error al guardar la denuncia");
+      }
+
+      if (result.data) {
+        if (!procesoId && result.data.procesoInfraccionalId) {
+          setProcesoId(result.data.procesoInfraccionalId);
+        }
+
+        setDenunciaId(result.data.id);
+        setDenunciaData(formData);
+        setDenunciaStatus("saved");
+        persistProcesoToSession();
+      }
+    } catch (err) {
+      console.error("Error al guardar denuncia:", err);
+      setSaveError(
+        err instanceof Error ? err.message : "Error desconocido al guardar",
+      );
+      setDenunciaStatus("error");
     }
   };
 
@@ -77,12 +165,16 @@ export function DatosDenunciaForm() {
               Número de Expediente <span className="text-red-500">*</span>
             </label>
             <Input
-              type="number"
-              value={formData.numeroExpediente}
-              onChange={(e) => handleChange("numeroExpediente", e.target.value)}
+              type="text"
+              value={formData.numeroExpediente?.toString() ?? ""}
+              onChange={(e) => {
+                const numValue = e.target.value ? parseInt(e.target.value) : null;
+                handleChange("numeroExpediente", numValue);
+              }}
               placeholder="Ingrese el número de expediente"
               className={fieldErrors.numeroExpediente ? "border-red-500" : ""}
               required
+              readOnly={true}
             />
             {fieldErrors.numeroExpediente && (
               <p className="text-red-500 text-xs mt-1">
@@ -120,7 +212,7 @@ export function DatosDenunciaForm() {
               Fecha de Denuncia <span className="text-red-500">*</span>
             </label>
             <Input
-              type="datetime-local"
+              type="date"
               value={formData.fechaDenuncia}
               onChange={(e) => handleChange("fechaDenuncia", e.target.value)}
               className={fieldErrors.fechaDenuncia ? "border-red-500" : ""}
@@ -138,7 +230,7 @@ export function DatosDenunciaForm() {
               Fecha de Audiencia
             </label>
             <Input
-              type="datetime-local"
+              type="date"
               value={formData.fechaAudiencia}
               onChange={(e) => handleChange("fechaAudiencia", e.target.value)}
               className={fieldErrors.fechaAudiencia ? "border-red-500" : ""}
@@ -257,6 +349,47 @@ export function DatosDenunciaForm() {
           </div>
         </div>
       )}
+
+      {saveError && (
+        <Alert variant="destructive" className="mt-4">
+          <AlertDescription>{saveError}</AlertDescription>
+        </Alert>
+      )}
+
+      {denunciaStatus === "saved" && denunciaId && (
+        <Alert className="mt-4 bg-green-50 border-green-200 dark:bg-green-900/20 dark:border-green-800">
+          <Check className="h-4 w-4 text-green-600 dark:text-green-400" />
+          <AlertDescription className="text-green-800 dark:text-green-200">
+            Denuncia guardada exitosamente (ID: {denunciaId})
+            {procesoId && ` - Proceso: ${procesoId}`}
+          </AlertDescription>
+        </Alert>
+      )}
+
+      <div className="mt-6 flex justify-end gap-4">
+        <Button
+          onClick={handleSaveDenuncia}
+          disabled={denunciaStatus === "saving" || loading}
+          className="min-w-[200px]"
+        >
+          {denunciaStatus === "saving" ? (
+            <>
+              <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+              Guardando...
+            </>
+          ) : denunciaStatus === "saved" ? (
+            <>
+              <Check className="mr-2 h-4 w-4" />
+              Guardado
+            </>
+          ) : (
+            <>
+              <Save className="mr-2 h-4 w-4" />
+              Guardar Denuncia
+            </>
+          )}
+        </Button>
+      </div>
     </div>
   );
 }

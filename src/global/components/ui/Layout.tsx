@@ -335,7 +335,7 @@ export function Layout({ children }: LayoutProps) {
                   <Menu className="w-5 h-5 sm:w-6 sm:h-6" />
                 )}
               </button>
-              <h1 className="ml-2 sm:ml-4 text-sm sm:text-lg md:text-xl font-semibold text-gray-900 dark:text-white truncate">
+              <h1 className="ml-2 sm:ml-4 text-lg sm:text-2xl font-semibold text-gray-900 dark:text-white truncate">
                 Sistema Sancionatorio
               </h1>
             </div>

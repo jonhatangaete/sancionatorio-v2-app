@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState, useEffect } from "react";
@@ -24,12 +23,12 @@ import {
   TableRow,
   TableCell,
 } from "@/global/components/ui/Table";
-import { 
-  Pencil, 
-  Trash2, 
-  Plus, 
-  RefreshCw, 
-  Search, 
+import {
+  Pencil,
+  Trash2,
+  Plus,
+  RefreshCw,
+  Search,
   Package,
   ChevronLeft,
   ChevronRight,
@@ -60,10 +59,10 @@ export function ModulosPageClient() {
 
   // Estados para filtros aplicados
   const [filters, setFilters] = useState<ModulosFilters>({
-    codigo: '',
-    nombre: '',
+    codigo: "",
+    nombre: "",
     activo: undefined,
-    sort: '_nombre_asc_'
+    sort: "_nombre_asc_",
   });
 
   useEffect(() => {
@@ -118,10 +117,10 @@ export function ModulosPageClient() {
 
   const handleClearFilters = async () => {
     const defaultFilters = {
-      codigo: '',
-      nombre: '',
+      codigo: "",
+      nombre: "",
       activo: undefined,
-      sort: '_nombre_asc_'
+      sort: "_nombre_asc_",
     };
 
     setSearchCodigo("");
@@ -187,7 +186,7 @@ export function ModulosPageClient() {
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold flex items-center gap-2">
+          <h1 className="text-lg font-bold flex items-center gap-2">
             <Package className="h-6 w-6" />
             Gestión de Módulos
           </h1>
@@ -213,7 +212,9 @@ export function ModulosPageClient() {
       {/* Filtros */}
       <div className="grid grid-cols-1 md:grid-cols-5 gap-4 p-4 bg-gray-50 dark:bg-gray-800 rounded-lg">
         <div>
-          <label className="block text-sm font-medium mb-2">Buscar por código</label>
+          <label className="block text-sm font-medium mb-2">
+            Buscar por código
+          </label>
           <Input
             placeholder="Código del módulo..."
             value={searchCodigo}
@@ -227,7 +228,9 @@ export function ModulosPageClient() {
         </div>
 
         <div>
-          <label className="block text-sm font-medium mb-2">Buscar por nombre</label>
+          <label className="block text-sm font-medium mb-2">
+            Buscar por nombre
+          </label>
           <Input
             placeholder="Nombre del módulo..."
             value={searchNombre}
@@ -316,9 +319,7 @@ export function ModulosPageClient() {
                   <TableCell className="font-mono text-sm">
                     {modulo.codigo}
                   </TableCell>
-                  <TableCell className="font-medium">
-                    {modulo.nombre}
-                  </TableCell>
+                  <TableCell className="font-medium">{modulo.nombre}</TableCell>
                   <TableCell className="max-w-xs truncate">
                     {modulo.descripcion || "Sin descripción"}
                   </TableCell>

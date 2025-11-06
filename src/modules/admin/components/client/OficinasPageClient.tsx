@@ -59,7 +59,7 @@ export function OficinasPageClient() {
       setOficinasParaFiltro([]);
       // Limpiar el filtro de oficina si se limpia la región
       if (filters.slug) {
-        setFilters(prev => ({ ...prev, slug: undefined }));
+        setFilters((prev) => ({ ...prev, slug: undefined }));
       }
     }
   }, [filters.codigoRegion]);
@@ -84,7 +84,7 @@ export function OficinasPageClient() {
         codigoRegion: parseInt(codigoRegion, 10),
         limit: 100, // Cargar todas las oficinas de la región
       });
-      
+
       if (response.success && response.data) {
         setOficinasParaFiltro(response.data.data);
       }
@@ -102,7 +102,9 @@ export function OficinasPageClient() {
       // Convertir codigoRegion a número para el backend
       const apiFilters = {
         ...filters,
-        codigoRegion: filters.codigoRegion ? parseInt(filters.codigoRegion as any, 10) : undefined,
+        codigoRegion: filters.codigoRegion
+          ? parseInt(filters.codigoRegion as any, 10)
+          : undefined,
         page: currentPage,
         limit: pageSize,
       };
@@ -226,7 +228,7 @@ export function OficinasPageClient() {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold flex items-center gap-2">
+          <h1 className="text-lg font-bold flex items-center gap-2">
             <Building2 className="h-6 w-6" />
             Gestión de Oficinas Sectoriales y Direcciones Regionales
           </h1>
@@ -330,13 +332,14 @@ export function OficinasPageClient() {
                     {oficina.tipoOficina?.tipo || "N/A"}
                   </TableCell>
                   <TableCell className="text-sm text-muted-foreground">
-                    {oficina?.zonasCobertura && oficina.zonasCobertura.length > 0
+                    {oficina?.zonasCobertura &&
+                    oficina.zonasCobertura.length > 0
                       ? Array.from(
                           new Set(
                             oficina.zonasCobertura.map(
-                              (zona) => zona.region.nombreRegion
-                            )
-                          )
+                              (zona) => zona.region.nombreRegion,
+                            ),
+                          ),
                         ).join(", ")
                       : "Sin regiones"}
                   </TableCell>

@@ -1,14 +1,7 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import {
-  Shield,
-  Plus,
-  RefreshCw,
-  Search,
-  Pencil,
-  Trash2,
-} from "lucide-react";
+import { Shield, Plus, RefreshCw, Search, Pencil, Trash2 } from "lucide-react";
 import { Button } from "@/global/components/ui/Button";
 import { Input } from "@/global/components/ui/Input";
 import { Select } from "@/global/components/ui/Select";
@@ -257,7 +250,7 @@ export function PermisosPageClient() {
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold flex items-center gap-2">
+          <h1 className="text-lg font-bold flex items-center gap-2">
             <Shield className="h-6 w-6" />
             Gestión de Permisos
           </h1>
@@ -423,7 +416,9 @@ export function PermisosPageClient() {
                   </TableCell>
                   <TableCell>
                     <Badge variant="secondary">
-                      {permiso.accionRelacion?.nombre || permiso.accion || "N/A"}
+                      {permiso.accionRelacion?.nombre ||
+                        permiso.accion ||
+                        "N/A"}
                     </Badge>
                   </TableCell>
                   <TableCell>
@@ -486,8 +481,18 @@ export function PermisosPageClient() {
               disabled={currentPage === 1}
               className="px-2 sm:px-3"
             >
-              <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
+              <svg
+                className="h-4 w-4"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={2}
+                  d="M15 19l-7-7 7-7"
+                />
               </svg>
               <span className="hidden sm:inline ml-1">Anterior</span>
             </Button>
@@ -502,8 +507,18 @@ export function PermisosPageClient() {
               className="px-2 sm:px-3"
             >
               <span className="hidden sm:inline mr-1">Siguiente</span>
-              <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+              <svg
+                className="h-4 w-4"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={2}
+                  d="M9 5l7 7-7 7"
+                />
               </svg>
             </Button>
           </div>

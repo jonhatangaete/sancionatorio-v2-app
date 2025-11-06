@@ -10,28 +10,33 @@ import { Nacionalidad } from "@/global/interfaces/nacionalidad";
 import { DenunciadoFormData } from "@/global/interfaces/denunciado_form_data";
 import { getCatalogosFormularioDenunciado } from "../../actions/catalogos";
 import { Button } from "@/global/components/ui";
-import { Search } from "lucide-react";
+import { Search, Loader2, Check, Save } from "lucide-react";
 import { DenunciasDenunciadoDialog } from "./DenunciasDenunciadoDialog";
+import {
+  saveDenunciado,
+  searchDenunciasDenunciadoByIdentificacion,
+} from "../../actions/proceso_infraccional";
+import { useProcesoInfraccional } from "@/global/context/ProcesoInfraccionalContext";
 
-export function DatosDenunciadoForm() {
-  const [formData, setFormData] = useState<DenunciadoFormData>({
-    tipoIdentificacionId: "",
-    identificacion: "",
-    tipoPersonaId: "",
-    nombre: "",
-    primerApellido: "",
-    segundoApellido: "",
-    domicilio: "",
-    telefono: "",
-    region: "",
-    comuna: "",
-    correo: "",
-    nacionalidadId: "",
-    representanteLegal: "",
-    rutRepresentanteLegal: "",
-    activo: true,
-  });
+interface DatosDenunciadoFormProps {
+  formData: DenunciadoFormData;
+  onChange: (field: keyof DenunciadoFormData, value: any) => void;
+}
 
+interface IDenunciasDenunciado {
+  numeroExpediente: number;
+  numeroAdc: string;
+  fechaDenuncia: string;
+  tipoProceso: string;
+  tipoSentencia: string;
+  valorMulta: number;
+  valorPagado: number;
+}
+
+export function DatosDenunciadoForm({
+  formData,
+  onChange,
+}: DatosDenunciadoFormProps) {
   const [tiposIdentificacion, setTiposIdentificacion] = useState<
     TipoIdentificacion[]
   >([]);
@@ -40,8 +45,23 @@ export function DatosDenunciadoForm() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
+  const [saveError, setSaveError] = useState<string | null>(null);
+  const [searchLoading, setSearchLoading] = useState(false);
   const [isDenunciasDenunciadoOpen, setIsDenunciasDenunciadoOpen] =
     useState(false);
+  const [denunciasDenunciado, setDenunciasDenunciado] = useState<any[]>([]);
+
+  const {
+    procesoId,
+    denunciadoId,
+    denunciadoStatus,
+    numeroExpediente,
+    setProcesoId,
+    setDenunciadoId,
+    setDenunciadoStatus,
+    setDenunciadoData,
+    persistProcesoToSession,
+  } = useProcesoInfraccional();
 
   useEffect(() => {
     fetchCatalogos();
@@ -63,14 +83,159 @@ export function DatosDenunciadoForm() {
   };
 
   const handleChange = (field: keyof DenunciadoFormData, value: any) => {
-    setFormData((prev) => ({ ...prev, [field]: value }));
+    onChange(field, value);
     if (fieldErrors[field]) {
       setFieldErrors((prev) => ({ ...prev, [field]: "" }));
     }
+    if (denunciadoStatus === "saved") {
+      setDenunciadoStatus("idle");
+    }
   };
 
-  const handleDenunciasDenunciadoSuccess = () => {
+  const validateForm = (): boolean => {
+    const errors: Record<string, string> = {};
+
+    if (
+      !formData.tipoIdentificacionId ||
+      formData.tipoIdentificacionId === ""
+    ) {
+      errors.tipoIdentificacionId = "El tipo de identificación es obligatorio";
+    }
+
+    if (!formData.identificacion || formData.identificacion.trim() === "") {
+      errors.identificacion = "La identificación es obligatoria";
+    }
+
+    if (!formData.tipoPersonaId || formData.tipoPersonaId === "") {
+      errors.tipoPersonaId = "El tipo de persona es obligatorio";
+    }
+
+    if (!formData.nombre || formData.nombre.trim() === "") {
+      errors.nombre = "El nombre es obligatorio";
+    }
+
+    setFieldErrors(errors);
+    return Object.keys(errors).length === 0;
+  };
+
+  const handleSaveDenunciado = async () => {
+    setSaveError(null);
+
+    if (!validateForm()) {
+      setSaveError("Por favor, complete todos los campos obligatorios");
+      return;
+    }
+
+    setDenunciadoStatus("saving");
+
+    try {
+      const result = await saveDenunciado(
+        formData,
+        procesoId,
+        numeroExpediente,
+      );
+
+      if (!result.success) {
+        throw new Error(result.error || "Error al guardar el denunciado");
+      }
+
+      if (result.data) {
+        if (!procesoId && result.data.procesoInfraccionalId) {
+          setProcesoId(result.data.procesoInfraccionalId);
+        }
+
+        setDenunciadoId(result.data.id);
+        setDenunciadoData(formData);
+        setDenunciadoStatus("saved");
+        persistProcesoToSession();
+      }
+    } catch (err) {
+      console.error("Error al guardar denunciado:", err);
+      setSaveError(
+        err instanceof Error ? err.message : "Error desconocido al guardar",
+      );
+      setDenunciadoStatus("error");
+    }
+  };
+
+  const handleSearchDenunciado = async () => {
+    // TODO: Implementar servicio de búsqueda de denunciado
+    // Este servicio debe:
+    // 1. Validar que haya una identificación ingresada
+    // 2. Llamar al endpoint de búsqueda del backend (cuando esté disponible)
+    // 3. Si encuentra resultados, prellenar el formulario con los datos
+    // 4. Si no encuentra, mostrar un mensaje o abrir el diálogo de búsqueda avanzada
+
+    if (!formData.identificacion || formData.identificacion.trim() === "") {
+      setSaveError(
+        "Debe ingresar una identificación para realizar la búsqueda",
+      );
+      return;
+    }
+
+    setSearchLoading(true);
+    setSaveError(null);
+
+    try {
+      // TODO: Reemplazar con la llamada real al servicio
+      // Ejemplo:
+      const result = await searchDenunciasDenunciadoByIdentificacion(
+        formData.identificacion,
+      );
+      if (result.success && result.data) {
+        // Prellenar formulario con los datos encontrados
+        onChange("nombre", result.data.nombre);
+        onChange("primerApellido", result.data.primerApellido);
+        // ... otros campos
+        setIsDenunciasDenunciadoOpen(true);
+        setDenunciasDenunciado(result.data);
+      }
+
+      // Temporalmente abre el diálogo hasta que se implemente el servicio
+      setIsDenunciasDenunciadoOpen(true);
+    } catch (err) {
+      console.error("Error al buscar denunciado:", err);
+      setSaveError(
+        err instanceof Error ? err.message : "Error al buscar denunciado",
+      );
+    } finally {
+      setSearchLoading(false);
+    }
+  };
+
+  const handleDenunciasDenunciadoSuccess = ():
+    | IDenunciasDenunciado[]
+    | string => {
     // Lógica para manejar el éxito en la búsqueda de denuncias del denunciado
+
+    if (!denunciasDenunciado.length) {
+      return "No se encontraron denuncias para esta identificación";
+    }
+    const denunciasTransformadas = denunciasDenunciado.map((denuncia) => {
+      const rand = Math.floor(Math.random() * 1000000);
+      const tipoProceso = ["Infraccional", "Abreviado"];
+      const tipoProcesoInt = Math.floor(Math.random() * 2); // ELIMINAR UNA VEZ QUE SE TENGA EL TIPO DE PROCESO
+      const tipoSentencia = ["Condena", "Absolución", "Suspensión"];
+      const tipoSentenciaInt = Math.floor(Math.random() * 3); // ELIMINAR UNA VEZ QUE SE TENGA EL TIPO DE SENTENCIA
+      const valorMulta = Math.floor(Math.random() * 1000000); // ELIMINAR UNA VEZ QUE SE TENGA EL VALOR DE LA MULTA
+      const valorPagado = Math.floor(Math.random() * valorMulta); // ELIMINAR UNA VEZ QUE SE TENGA EL VALOR PAGADO
+      const denunciaTemp: IDenunciasDenunciado = {
+        numeroExpediente: denuncia.numeroExpediente,
+        numeroAdc: denuncia.numeroAdc ? denuncia.numeroAdc : `ADC-${rand}`,
+        fechaDenuncia: denuncia.fechaDenuncia,
+        tipoProceso: denuncia.tipoProceso
+          ? denuncia.tipoProceso
+          : tipoProceso[tipoProcesoInt],
+        tipoSentencia: denuncia.tipoSentencia
+          ? denuncia.tipoSentencia
+          : tipoSentencia[tipoSentenciaInt],
+        valorMulta: denuncia.valorMulta ? denuncia.valorMulta : valorMulta,
+        valorPagado: denuncia.valorPagado ? denuncia.valorPagado : valorPagado,
+      };
+      return denunciaTemp;
+    });
+    setDenunciasDenunciado(denunciasTransformadas);
+    return denunciasTransformadas;
   };
 
   return (
@@ -136,10 +301,16 @@ export function DatosDenunciadoForm() {
                 required
               />
               <Button
+                type="button"
                 className="bg-transparent hover:bg-blue-700 border border-blue-500 hover:border-transparent rounded hover:text-white"
-                onClick={() => setIsDenunciasDenunciadoOpen(true)}
+                onClick={handleSearchDenunciado}
+                disabled={searchLoading || !formData.identificacion}
               >
-                <Search className="h-6 w-6 text-blue-600 hover:text-white" />
+                {searchLoading ? (
+                  <Loader2 className="h-6 w-6 animate-spin text-blue-600" />
+                ) : (
+                  <Search className="h-6 w-6 text-blue-600 hover:text-white" />
+                )}
               </Button>
             </div>
             {fieldErrors.identificacion && (
@@ -385,6 +556,48 @@ export function DatosDenunciadoForm() {
           </div>
         </div>
       )}
+
+      {saveError && (
+        <Alert variant="destructive" className="mt-4">
+          <AlertDescription>{saveError}</AlertDescription>
+        </Alert>
+      )}
+
+      {denunciadoStatus === "saved" && denunciadoId && (
+        <Alert className="mt-4 bg-green-50 border-green-200 dark:bg-green-900/20 dark:border-green-800">
+          <Check className="h-4 w-4 text-green-600 dark:text-green-400" />
+          <AlertDescription className="text-green-800 dark:text-green-200">
+            Denunciado guardado exitosamente (ID: {denunciadoId})
+            {procesoId && ` - Proceso: ${procesoId}`}
+          </AlertDescription>
+        </Alert>
+      )}
+
+      <div className="mt-6 flex justify-end gap-4">
+        <Button
+          onClick={handleSaveDenunciado}
+          disabled={denunciadoStatus === "saving" || loading}
+          className="min-w-[200px]"
+        >
+          {denunciadoStatus === "saving" ? (
+            <>
+              <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+              Guardando...
+            </>
+          ) : denunciadoStatus === "saved" ? (
+            <>
+              <Check className="mr-2 h-4 w-4" />
+              Guardado
+            </>
+          ) : (
+            <>
+              <Save className="mr-2 h-4 w-4" />
+              Guardar Denunciado
+            </>
+          )}
+        </Button>
+      </div>
+
       {/* Denuncias denunciado dialog */}
       <DenunciasDenunciadoDialog
         open={isDenunciasDenunciadoOpen}

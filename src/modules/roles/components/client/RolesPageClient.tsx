@@ -225,7 +225,7 @@ export function RolesPageClient() {
       {/* Header */}
       <div className="flex justify-between items-center">
         <div>
-          <h1 className="text-2xl font-bold">Gestión de Roles</h1>
+          <h1 className="text-lg font-bold">Gestión de Roles</h1>
           <p className="text-sm text-muted-foreground">
             {totalRoles > 0 &&
               `${totalRoles} rol${totalRoles !== 1 ? "es" : ""} encontrado${totalRoles !== 1 ? "s" : ""}`}

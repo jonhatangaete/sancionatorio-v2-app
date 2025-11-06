@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Dialog } from "@/global/components/ui/Dialog";
 import {
   Table,
@@ -19,34 +19,59 @@ interface DenunciasDenunciadoProps {
   onSuccess: () => void;
 }
 
+interface IDenunciasDenunciado {
+  numeroExpediente: number;
+  numeroAdc: string;
+  fechaDenuncia: string;
+  tipoProceso: string;
+  tipoSentencia: string;
+  valorMulta: number;
+  valorPagado: number;
+}
+
 export function DenunciasDenunciadoDialog({
   open,
   onClose,
   onSuccess,
 }: DenunciasDenunciadoProps) {
-  const [expedientes] = useState<ExpedienteDenunciado[]>([
-    {
-      id: "1",
-      rolExpediente: "EXP-2024-001",
-      numeroAdc: "ADC-001",
-      fechaDenuncia: "2024-01-15",
-      tipoProceso: "Infraccional",
-      sentencia: "Aprobada",
-      valorMulta: 5000000,
-      valorPagado: 5000000,
-      urlResolucion: "/resoluciones/exp-001.pdf",
-    },
-    {
-      id: "2",
-      rolExpediente: "EXP-2024-002",
-      numeroAdc: "ADC-002",
-      fechaDenuncia: "2024-02-20",
-      tipoProceso: "Abreviado",
-      sentencia: "Pendiente",
-      valorMulta: 3000000,
-      valorPagado: 0,
-    },
-  ]);
+  const [expedientes, setExpedientes] = useState<IDenunciasDenunciado[]>([]);
+  // const [expedientes] = useState<ExpedienteDenunciado[]>([
+  //   {
+  //     id: "1",
+  //     rolExpediente: "EXP-2024-001",
+  //     numeroAdc: "ADC-001",
+  //     fechaDenuncia: "2024-01-15",
+  //     tipoProceso: "Infraccional",
+  //     sentencia: "Aprobada",
+  //     valorMulta: 5000000,
+  //     valorPagado: 5000000,
+  //     urlResolucion: "/resoluciones/exp-001.pdf",
+  //   },
+  //   {
+  //     id: "2",
+  //     rolExpediente: "EXP-2024-002",
+  //     numeroAdc: "ADC-002",
+  //     fechaDenuncia: "2024-02-20",
+  //     tipoProceso: "Abreviado",
+  //     sentencia: "Pendiente",
+  //     valorMulta: 3000000,
+  //     valorPagado: 0,
+  //   },
+  // ]);
+
+  useEffect(() => {
+    const fetchData = async () => {
+      if (open) {
+        const data = await onSuccess();
+        if (Array.isArray(data)) {
+          setExpedientes(data);
+        } else {
+          console.log("Respuesta inesperada: ", data);
+        }
+      }
+    };
+    fetchData();
+  }, [open]);
 
   const formatCurrency = (value: number) => {
     return new Intl.NumberFormat("es-CL", {
@@ -91,17 +116,22 @@ export function DenunciasDenunciadoDialog({
             <TableBody>
               {expedientes.length === 0 ? (
                 <TableRow>
-                  <TableCell colSpan={7} className="text-center text-muted-foreground">
+                  <TableCell
+                    colSpan={7}
+                    className="text-center text-muted-foreground"
+                  >
                     No hay expedientes registrados
                   </TableCell>
                 </TableRow>
               ) : (
-                expedientes.map((expediente) => (
-                  <TableRow key={expediente.id}>
+                expedientes.map((expediente, index) => (
+                  <TableRow key={index}>
                     <TableCell>
                       <div className="flex items-center gap-2">
-                        <span className="font-medium">{expediente.rolExpediente}</span>
-                        {expediente.urlResolucion && (
+                        <span className="font-medium">
+                          {expediente.numeroExpediente}
+                        </span>
+                        {/* {expediente.urlResolucion && (
                           <Button
                             variant="ghost"
                             size="sm"
@@ -109,12 +139,14 @@ export function DenunciasDenunciadoDialog({
                             className="h-6 px-2 text-xs"
                           >
                             Descargar
-                          </Button>
-                        )}
+                          // </Button> */}
+                        {/* )} */}
                       </div>
                     </TableCell>
                     <TableCell>{expediente.numeroAdc}</TableCell>
-                    <TableCell>{formatDate(expediente.fechaDenuncia)}</TableCell>
+                    <TableCell>
+                      {formatDate(expediente.fechaDenuncia)}
+                    </TableCell>
                     <TableCell>
                       <span
                         className={`inline-flex items-center rounded-full px-2 py-1 text-xs font-medium ${
@@ -129,14 +161,14 @@ export function DenunciasDenunciadoDialog({
                     <TableCell>
                       <span
                         className={`inline-flex items-center rounded-full px-2 py-1 text-xs font-medium ${
-                          expediente.sentencia === "Aprobada"
+                          expediente.tipoSentencia === "Condena"
                             ? "bg-green-100 text-green-700"
-                            : expediente.sentencia === "Rechazada"
-                            ? "bg-red-100 text-red-700"
-                            : "bg-yellow-100 text-yellow-700"
+                            : expediente.tipoSentencia === "Absolucion"
+                              ? "bg-red-100 text-red-700"
+                              : "bg-yellow-100 text-yellow-700"
                         }`}
                       >
-                        {expediente.sentencia}
+                        {expediente.tipoSentencia}
                       </span>
                     </TableCell>
                     <TableCell className="text-right font-medium">

@@ -1,5 +1,5 @@
 export interface DenunciaFormData {
-  numeroExpediente: string;
+  numeroExpediente: number | null;
   tipoDenunciaId: string;
   numeroAdc: string;
   numeroFiscalizacion: string;

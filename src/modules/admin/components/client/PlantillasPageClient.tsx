@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useState, useEffect } from "react";
@@ -14,7 +13,15 @@ import {
   TableRow,
   TableCell,
 } from "@/global/components/ui/Table";
-import { FileDown, FileText, Search, Loader2, RefreshCw, ChevronLeft, ChevronRight } from "lucide-react";
+import {
+  FileDown,
+  FileText,
+  Search,
+  Loader2,
+  RefreshCw,
+  ChevronLeft,
+  ChevronRight,
+} from "lucide-react";
 import {
   getPlantillas,
   downloadPlantilla,
@@ -29,7 +36,7 @@ export function PlantillasPageClient() {
   const [searchQuery, setSearchQuery] = useState("");
   const [downloadingId, setDownloadingId] = useState<number | null>(null);
   const [downloadFormat, setDownloadFormat] = useState<"pdf" | "docx" | null>(
-    null
+    null,
   );
 
   // Paginación
@@ -86,7 +93,10 @@ export function PlantillasPageClient() {
       await downloadPlantilla(plantillaId, plantillaNombre, formato);
     } catch (err: any) {
       console.error("Error al descargar plantilla:", err);
-      setError(err.message || `Error al descargar la plantilla en ${formato.toUpperCase()}`);
+      setError(
+        err.message ||
+          `Error al descargar la plantilla en ${formato.toUpperCase()}`,
+      );
     } finally {
       setDownloadingId(null);
       setDownloadFormat(null);
@@ -97,7 +107,7 @@ export function PlantillasPageClient() {
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900 dark:text-gray-100">
+          <h1 className="text-lg font-bold text-gray-900 dark:text-gray-100">
             Plantillas
           </h1>
           <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">
@@ -204,11 +214,13 @@ export function PlantillasPageClient() {
                         variant="outline"
                         onClick={() => handleDownload(plantilla.id, plantilla.nombre, "pdf")}
                         disabled={
-                          downloadingId === plantilla.id && downloadFormat === "pdf"
+                          downloadingId === plantilla.id &&
+                          downloadFormat === "pdf"
                         }
                         className="flex items-center gap-1"
                       >
-                        {downloadingId === plantilla.id && downloadFormat === "pdf" ? (
+                        {downloadingId === plantilla.id &&
+                        downloadFormat === "pdf" ? (
                           <>
                             <Loader2 className="h-4 w-4 animate-spin" />
                             <span className="hidden sm:inline">PDF...</span>
@@ -258,8 +270,8 @@ export function PlantillasPageClient() {
         <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
           <div className="text-xs sm:text-sm text-muted-foreground text-center sm:text-left">
             Mostrando {(currentPage - 1) * pageSize + 1} a{" "}
-            {Math.min(currentPage * pageSize, totalPlantillas)} de {totalPlantillas}{" "}
-            plantillas
+            {Math.min(currentPage * pageSize, totalPlantillas)} de{" "}
+            {totalPlantillas} plantillas
           </div>
           <div className="flex items-center gap-2">
             <Button

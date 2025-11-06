@@ -17,7 +17,7 @@ import {
 interface DatosRetencionesFormProps {
   open: boolean;
   onClose: () => void;
-  onSuccess: () => void;
+  onSuccess: (retencion: RetencionFormData) => void;
 }
 
 export function DatosRetencionesForm({
@@ -122,10 +122,8 @@ export function DatosRetencionesForm({
     }
 
     try {
-      console.log("Datos de retención:", formData);
-      onSuccess();
+      onSuccess(formData);
       handleReset();
-      onClose();
     } catch (err) {
       console.error("Error al guardar retención:", err);
       setError("Error al guardar los datos de retención");
