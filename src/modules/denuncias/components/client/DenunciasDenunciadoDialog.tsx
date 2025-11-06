@@ -35,30 +35,6 @@ export function DenunciasDenunciadoDialog({
   onSuccess,
 }: DenunciasDenunciadoProps) {
   const [expedientes, setExpedientes] = useState<IDenunciasDenunciado[]>([]);
-  // const [expedientes] = useState<ExpedienteDenunciado[]>([
-  //   {
-  //     id: "1",
-  //     rolExpediente: "EXP-2024-001",
-  //     numeroAdc: "ADC-001",
-  //     fechaDenuncia: "2024-01-15",
-  //     tipoProceso: "Infraccional",
-  //     sentencia: "Aprobada",
-  //     valorMulta: 5000000,
-  //     valorPagado: 5000000,
-  //     urlResolucion: "/resoluciones/exp-001.pdf",
-  //   },
-  //   {
-  //     id: "2",
-  //     rolExpediente: "EXP-2024-002",
-  //     numeroAdc: "ADC-002",
-  //     fechaDenuncia: "2024-02-20",
-  //     tipoProceso: "Abreviado",
-  //     sentencia: "Pendiente",
-  //     valorMulta: 3000000,
-  //     valorPagado: 0,
-  //   },
-  // ]);
-
   useEffect(() => {
     const fetchData = async () => {
       if (open) {
@@ -131,16 +107,6 @@ export function DenunciasDenunciadoDialog({
                         <span className="font-medium">
                           {expediente.numeroExpediente}
                         </span>
-                        {/* {expediente.urlResolucion && (
-                          <Button
-                            variant="ghost"
-                            size="sm"
-                            onClick={() => handleDownloadResolucion(expediente)}
-                            className="h-6 px-2 text-xs"
-                          >
-                            Descargar
-                          // </Button> */}
-                        {/* )} */}
                       </div>
                     </TableCell>
                     <TableCell>{expediente.numeroAdc}</TableCell>
