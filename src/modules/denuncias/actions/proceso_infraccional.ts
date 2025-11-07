@@ -68,7 +68,7 @@ interface ApiResponse<T> {
 }
 
 export async function createProcesoInfraccional(
-  numeroExpediente: number
+  numeroExpediente: number,
 ): Promise<ApiResponse<ProcesoInfraccional>> {
   try {
     if (!numeroExpediente) {
@@ -107,6 +107,40 @@ export async function createProcesoInfraccional(
   }
 }
 
+export async function unlockNumeroExpediente(
+  numeroExpediente: number,
+): Promise<ApiResponse<void>> {
+  try {
+    const response = await apiClient(
+      `/api/v1/numero-expediente/${numeroExpediente}/unlock`,
+      {
+        method: "PATCH",
+      },
+    );
+
+    if (!response.ok) {
+      const errorData = await response.json().catch(() => ({}));
+      throw new Error(
+        errorData.message || `HTTP error! status: ${response.status}`,
+      );
+    }
+
+    return {
+      success: true,
+      message: "Número de expediente desbloqueado exitosamente",
+    };
+  } catch (error) {
+    console.error("Error al desbloquear número de expediente:", error);
+    return {
+      success: false,
+      error:
+        error instanceof Error
+          ? error.message
+          : "Error desconocido al desbloquear número de expediente",
+    };
+  }
+}
+
 export async function generateNumeroExpediente(
   region: number,
 ): Promise<ApiResponse<INumeroExpediente>> {
@@ -141,13 +175,15 @@ export async function generateNumeroExpediente(
 }
 
 export async function searchDenunciasDenunciadoByIdentificacion(
-  identificacion: string
+  identificacion: string,
 ): Promise<ApiResponse<any>> {
   try {
     const response = await apiClient(
-      `/api/v1/denuncias/denunciados/search?identificacion=${identificacion}`, {
+      `/api/v1/denuncias/denunciados/search?identificacion=${identificacion}`,
+      {
         method: "GET",
-      })
+      },
+    );
 
     if (!response.ok) {
       const errorData = await response.json().catch(() => ({}));
@@ -161,7 +197,7 @@ export async function searchDenunciasDenunciadoByIdentificacion(
       success: true,
       data: result.data,
       message: "Denuncias del denunciado encontradas exitosamente",
-    }
+    };
   } catch (error: any) {
     console.log("Error al buscar denuncias del denunciado:", error);
     return {
@@ -169,14 +205,15 @@ export async function searchDenunciasDenunciadoByIdentificacion(
       error:
         error instanceof Error
           ? error.message
-          : "Error desconocido al buscar denuncias del denunciado"
-    }
+          : "Error desconocido al buscar denuncias del denunciado",
+    };
   }
 }
 
 export async function saveDenuncia(
   data: DenunciaFormData,
   procesoId: number | null,
+  denunciaId: number | null,
 ): Promise<ApiResponse<Denuncia>> {
   console.log("Saving denuncia with data:", data);
   try {
@@ -184,19 +221,18 @@ export async function saveDenuncia(
 
     if (!currentProcesoId) {
       if (!data.numeroExpediente) {
-        throw new Error("Debe generar un número de expediente antes de guardar");
+        throw new Error(
+          "Debe generar un número de expediente antes de guardar",
+        );
       }
-      const procesoResult = await createProcesoInfraccional(data.numeroExpediente);
+      const procesoResult = await createProcesoInfraccional(
+        data.numeroExpediente,
+      );
       if (!procesoResult.success || !procesoResult.data) {
         throw new Error(procesoResult.error || "No se pudo crear el proceso");
       }
       currentProcesoId = procesoResult.data.id;
     }
-    console.log(data.fechaDenuncia);
-    console.log(new Date(data.fechaDenuncia).toISOString());
-    console.log(new Date(data.fechaDenuncia).toLocaleDateString());
-    console.log(new Date(data.fechaDenuncia));
-    console.log(new Date(data.fechaDenuncia).toUTCString());
 
     const payload = {
       procesoInfraccionalId: currentProcesoId,
@@ -212,10 +248,19 @@ export async function saveDenuncia(
       activo: data.activo ?? true,
     };
 
-    const response = await apiClient("/api/v1/denuncias", {
-      method: "POST",
-      body: JSON.stringify(payload),
-    });
+    let response;
+
+    if (denunciaId) {
+      response = await apiClient("/api/v1/denuncias/" + denunciaId, {
+        method: "PUT",
+        body: JSON.stringify(payload),
+      });
+    } else {
+      response = await apiClient("/api/v1/denuncias", {
+        method: "POST",
+        body: JSON.stringify(payload),
+      });
+    }
 
     if (!response.ok) {
       const errorData = await response.json().catch(() => ({}));
@@ -246,15 +291,15 @@ export async function saveDenunciado(
   data: DenunciadoFormData,
   procesoId: number | null,
   numeroExpediente: number | null,
+  denunciadoId: number | null,
 ): Promise<ApiResponse<Denunciado>> {
-  console.log("Saving denunciado with data:");
   try {
     let currentProcesoId = procesoId;
-    console.log("Current Proceso ID:", currentProcesoId);
-
     if (!currentProcesoId) {
       if (!numeroExpediente) {
-        throw new Error("Debe generar un número de expediente antes de guardar");
+        throw new Error(
+          "Debe generar un número de expediente antes de guardar",
+        );
       }
       const procesoResult = await createProcesoInfraccional(numeroExpediente);
       if (!procesoResult.success || !procesoResult.data) {
@@ -284,10 +329,19 @@ export async function saveDenunciado(
       activo: data.activo ?? true,
     };
 
-    const response = await apiClient("/api/v1/denunciados", {
-      method: "POST",
-      body: JSON.stringify(payload),
-    });
+    let response;
+
+    if (denunciadoId) {
+      response = await apiClient(`/api/v1/denunciados/${denunciadoId}`, {
+        method: "PUT",
+        body: JSON.stringify(payload),
+      });
+    } else {
+      response = await apiClient("/api/v1/denunciados", {
+        method: "POST",
+        body: JSON.stringify(payload),
+      });
+    }
 
     if (!response.ok) {
       const errorData = await response.json().catch(() => ({}));

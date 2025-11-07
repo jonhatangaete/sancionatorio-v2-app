@@ -11,6 +11,9 @@ import { DenunciadoFormData } from "@/global/interfaces/denunciado_form_data";
 import { RetencionFormData } from "@/global/interfaces/retencion_form_data";
 import { useProcesoInfraccional } from "@/global/context/ProcesoInfraccionalContext";
 import { Check, Circle, Loader2 } from "lucide-react";
+const { unlockNumeroExpediente } = await import(
+  "@/modules/denuncias/actions/proceso_infraccional"
+);
 
 export function ProcesoInfraccionalPageClient() {
   const [formView, setFormView] = useState<string>("denuncia");
@@ -27,7 +30,9 @@ export function ProcesoInfraccionalPageClient() {
     denunciaData,
     denunciadoData,
     numeroExpediente,
+    setNumeroExpediente,
     loadProcesoFromSession,
+    cleanupProceso,
   } = useProcesoInfraccional();
   const [procesoData, setProcesoData] = useState<ProcesoInfraccionalData>({
     denuncia: {
@@ -66,6 +71,24 @@ export function ProcesoInfraccionalPageClient() {
     const loadData = async () => {
       try {
         await loadProcesoFromSession();
+
+        // Si no hay número de expediente en el contexto, generar uno nuevo
+        if (!numeroExpediente) {
+          const { generateNumeroExpediente } = await import(
+            "@/modules/denuncias/actions/proceso_infraccional"
+          );
+          const regionCodigo = 12; // Región por defecto, ajustar según necesidad
+          const result = await generateNumeroExpediente(regionCodigo);
+
+          if (result.success && result.data?.rol) {
+            setNumeroExpediente(result.data.rol);
+          } else {
+            console.error(
+              "Error al generar número de expediente:",
+              result.error,
+            );
+          }
+        }
       } catch (error) {
         console.error("Error loading proceso from session:", error);
       } finally {
@@ -74,7 +97,31 @@ export function ProcesoInfraccionalPageClient() {
     };
 
     loadData();
-  }, [loadProcesoFromSession]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      if (
+        numeroExpediente !== null &&
+        denunciaStatus !== "saved" &&
+        denunciadoStatus !== "saved" &&
+        denunciaId === null &&
+        denunciadoId === null &&
+        procesoId === null
+      ) {
+        unlockNumeroExpediente(numeroExpediente);
+        cleanupProceso();
+      }
+    };
+  }, [
+    numeroExpediente,
+    denunciaId,
+    denunciadoId,
+    procesoId,
+    denunciaStatus,
+    denunciadoStatus,
+  ]);
 
   useEffect(() => {
     if (!isLoadingProceso && denunciaData) {
@@ -122,10 +169,15 @@ export function ProcesoInfraccionalPageClient() {
   };
 
   const handleAddRetencion = (retencion: RetencionFormData) => {
-    setProcesoData((prev) => ({
-      ...prev,
-      retenciones: [...prev.retenciones, retencion],
-    }));
+    console.log('handleAddRetencion called with:', retencion);
+    setProcesoData((prev) => {
+      const updatedData = {
+        ...prev,
+        retenciones: [...prev.retenciones, retencion],
+      };
+      console.log('Updated proceso data:', updatedData);
+      return updatedData;
+    });
   };
 
   const handleUpdateRetencion = (

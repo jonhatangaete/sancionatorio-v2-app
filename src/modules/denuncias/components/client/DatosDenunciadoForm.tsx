@@ -133,6 +133,7 @@ export function DatosDenunciadoForm({
         formData,
         procesoId,
         numeroExpediente,
+        denunciadoId,
       );
 
       if (!result.success) {

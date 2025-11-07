@@ -34,33 +34,25 @@ export function DatosDenunciaForm({
     procesoId,
     denunciaId,
     denunciaStatus,
+    numeroExpediente,
     setProcesoId,
     setDenunciaId,
     setDenunciaStatus,
     setDenunciaData,
-    setNumeroExpediente,
     persistProcesoToSession,
   } = useProcesoInfraccional();
 
   useEffect(() => {
     fetchTiposDenuncia();
-    fetchNumeroExpediente();
   }, []);
-  const fetchNumeroExpediente = async () => {
-    try {
-      setLoading(true);
-      const regionCodigo = 12; // Aquí debes obtener la región correcta según se defina proximamente, si es por el usuario o por otro medio
-      const response = await generateNumeroExpediente(regionCodigo);
-      if (!response.success) {
-        throw new Error("Error al obtener el número de expediente");
-      }
-      const data = await response.data;
-      setNumeroExpediente(data?.rol ?? null);
-    } catch (err) {
-      console.error("Error al obtener número de expediente:", err);
-      setError("Error al obtener el número de expediente");
+
+  // Sincronizar el número de expediente del contexto con el formulario
+  useEffect(() => {
+    if (numeroExpediente && numeroExpediente !== formData.numeroExpediente) {
+      onChange("numeroExpediente", numeroExpediente);
     }
-  };
+  }, [numeroExpediente]);
+
   const fetchTiposDenuncia = async () => {
     try {
       setLoading(true);
@@ -114,7 +106,7 @@ export function DatosDenunciaForm({
     setDenunciaStatus("saving");
 
     try {
-      const result = await saveDenuncia(formData, procesoId);
+      const result = await saveDenuncia(formData, procesoId, denunciaId);
 
       if (!result.success) {
         throw new Error(result.error || "Error al guardar la denuncia");
@@ -168,7 +160,9 @@ export function DatosDenunciaForm({
               type="text"
               value={formData.numeroExpediente?.toString() ?? ""}
               onChange={(e) => {
-                const numValue = e.target.value ? parseInt(e.target.value) : null;
+                const numValue = e.target.value
+                  ? parseInt(e.target.value)
+                  : null;
                 handleChange("numeroExpediente", numValue);
               }}
               placeholder="Ingrese el número de expediente"

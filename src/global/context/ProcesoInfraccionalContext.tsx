@@ -39,6 +39,7 @@ interface ProcesoInfraccionalContextType {
   setDenunciadoData: (data: DenunciadoFormData | null) => void;
 
   resetProceso: () => void;
+  cleanupProceso: () => Promise<void>;
 
   loadProcesoFromSession: () => Promise<void>;
   persistProcesoToSession: () => void;
@@ -108,6 +109,11 @@ export function ProcesoInfraccionalProvider({
     }
   }, []);
 
+  const cleanupProceso = useCallback(async () => {
+    // Solo resetear el proceso, el desbloqueo se maneja en el componente
+    resetProceso();
+  }, [resetProceso]);
+
   const persistProcesoToSession = useCallback(() => {
     if (typeof window !== "undefined") {
       const state = {
@@ -174,6 +180,7 @@ export function ProcesoInfraccionalProvider({
     setDenunciaData,
     setDenunciadoData,
     resetProceso,
+    cleanupProceso,
     loadProcesoFromSession,
     persistProcesoToSession,
   };

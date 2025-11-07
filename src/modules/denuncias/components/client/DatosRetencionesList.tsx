@@ -1,9 +1,18 @@
 "use client";
 
-import { Button } from "@/global/components/ui";
+import {
+  Button,
+  Table,
+  TableHeader,
+  TableBody,
+  TableRow,
+  TableHead,
+  TableCell,
+} from "@/global/components/ui";
 import { DatosRetencionesForm } from "./DatosRetencionesForm";
 import { useState } from "react";
 import { RetencionFormData } from "@/global/interfaces/retencion_form_data";
+import { Trash } from "lucide-react";
 
 interface DatosRetencionesListProps {
   retenciones: RetencionFormData[];
@@ -20,12 +29,13 @@ export function DatosRetencionesList({
 }: DatosRetencionesListProps) {
   const [isDatosRetencionesFormOpen, setIsDatosRetencionesFormOpen] =
     useState(false);
-  
+
   const handleOpenDatosRetencionesForm = () => {
     setIsDatosRetencionesFormOpen(true);
   };
 
   const handleAddRetencion = (retencion: RetencionFormData) => {
+    console.log("Adding retencion:", retencion);
     onAdd(retencion);
     setIsDatosRetencionesFormOpen(false);
   };
@@ -44,54 +54,75 @@ export function DatosRetencionesList({
         </Button>
       </div>
 
-      {retenciones.length === 0 ? (
-        <div className="text-center py-8 text-muted-foreground">
-          No hay retenciones registradas. Haga clic en "Agregar Retención" para comenzar.
-        </div>
-      ) : (
-        <div className="space-y-4">
-          {retenciones.map((retencion, index) => (
-            <div
-              key={index}
-              className="border rounded-lg p-4 hover:shadow-md transition-shadow"
-            >
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                <div>
-                  <p className="text-sm text-muted-foreground">Especie / Producto</p>
-                  <p className="font-medium">{retencion.especieProducto}</p>
-                </div>
-                <div>
-                  <p className="text-sm text-muted-foreground">Nombre Común</p>
-                  <p className="font-medium">{retencion.nombreComun}</p>
-                </div>
-                <div>
-                  <p className="text-sm text-muted-foreground">Cantidad</p>
-                  <p className="font-medium">
-                    {retencion.cantidad} {retencion.unidadMedida}
-                  </p>
-                </div>
-                <div>
-                  <p className="text-sm text-muted-foreground">Ámbito</p>
-                  <p className="font-medium capitalize">{retencion.ambito.replace('_', ' ')}</p>
-                </div>
-                <div>
-                  <p className="text-sm text-muted-foreground">Atributo</p>
-                  <p className="font-medium capitalize">{retencion.atributo.replace('_', ' ')}</p>
-                </div>
-                <div className="flex items-end justify-end gap-2">
-                  <Button
-                    variant="destructive"
-                    size="sm"
-                    onClick={() => onDelete(index)}
-                  >
-                    Eliminar
-                  </Button>
-                </div>
-              </div>
-            </div>
-          ))}
-        </div>
-      )}
+      <div className="border rounded-lg overflow-hidden">
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead>Ámbito</TableHead>
+              <TableHead>Materia</TableHead>
+              <TableHead>Especie/Producto</TableHead>
+              <TableHead>Nombre Común</TableHead>
+              <TableHead>Nombre Científico</TableHead>
+              <TableHead>Atributo</TableHead>
+              <TableHead>Cantidad</TableHead>
+              <TableHead>Unidad Medida</TableHead>
+              <TableHead>Destino/Observaciones</TableHead>
+              <TableHead className="text-right">Acciones</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {retenciones.length === 0 ? (
+              <TableRow>
+                <TableCell
+                  colSpan={10}
+                  className="text-center py-8 text-muted-foreground"
+                >
+                  No hay retenciones registradas. Haga clic en "Agregar
+                  Retención" para comenzar.
+                </TableCell>
+              </TableRow>
+            ) : (
+              retenciones.map((retencion, index) => (
+                <TableRow key={index}>
+                  <TableCell className="capitalize">
+                    {retencion.ambito.replace(/_/g, " ")}
+                  </TableCell>
+                  <TableCell className="capitalize">
+                    {retencion.materia.replace(/_/g, " ")}
+                  </TableCell>
+                  <TableCell>{retencion.especieProducto}</TableCell>
+                  <TableCell>{retencion.nombreComun}</TableCell>
+                  <TableCell>{retencion.nombreCientifico || "-"}</TableCell>
+                  <TableCell className="capitalize">
+                    {retencion.atributo.replace(/_/g, " ")}
+                  </TableCell>
+                  <TableCell>{retencion.cantidad}</TableCell>
+                  <TableCell>{retencion.unidadMedida}</TableCell>
+                  <TableCell>
+                    <div
+                      className="max-w-xs truncate"
+                      title={retencion.destinoObservaciones}
+                    >
+                      {retencion.destinoObservaciones || "-"}
+                    </div>
+                  </TableCell>
+                  <TableCell className="text-right">
+                    <Button
+                      variant="destructive"
+                      size="sm"
+                      className="border border-rounded text-white hover:bg-destructive hover:text-white"
+                      onClick={() => onDelete(index)}
+                    >
+                      <Trash className="h-4 w-4" />
+                      Eliminar
+                    </Button>
+                  </TableCell>
+                </TableRow>
+              ))
+            )}
+          </TableBody>
+        </Table>
+      </div>
 
       <DatosRetencionesForm
         open={isDatosRetencionesFormOpen}

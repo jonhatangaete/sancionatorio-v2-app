@@ -122,6 +122,7 @@ export function DatosRetencionesForm({
     }
 
     try {
+      console.log('Form data to submit:', formData);
       onSuccess(formData);
       handleReset();
     } catch (err) {
