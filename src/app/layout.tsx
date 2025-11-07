@@ -51,7 +51,7 @@ function InactivityHandler({
 
     // // Redirigir al login
     // router.push("/auth/login");
-    const apiUrl = process.env.NEXT_PUBLIC_API_BASE_URL;
+    const apiUrl = process.env.NEXT_PUBLIC_API_BASE_URL || "https://desa-sag-sancionatoriov2-api.apps.nofxqh48.eastus.aroapp.io";
     const frontendUrl = window.location.origin;
 
     // Redirigir al endpoint de logout con la URL de redirección
@@ -104,8 +104,8 @@ function InactivityHandler({
   // Configurar timeout de inactividad
   // Advertencia a los 15 minutos, cierre a los 18 minutos
   useInactivityTimeout({
-    warningTimeout: 15 * 60 * 1000, // 1 minuto para pruebas (15 minutos en producción)
-    timeout: 18 * 60 * 1000, // 3 minutos para pruebas (18 minutos adicionales)
+    warningTimeout: 2 * 60 * 1000, // 1 minuto para pruebas (15 minutos en producción)
+    timeout: 3 * 60 * 1000, // 3 minutos para pruebas (18 minutos adicionales)
     onWarning: handleWarning,
     onActivityAfterWarning: handleActivityAfterWarning,
     onTimeout: handleTimeout,

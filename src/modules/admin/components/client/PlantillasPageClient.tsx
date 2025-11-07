@@ -111,7 +111,7 @@ export function PlantillasPageClient() {
             Plantillas
           </h1>
           <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">
-            Gestiona las plantillas de documentos del sistema
+            Visualiza las plantillas de documentos del sistema
           </p>
         </div>
       </div>
@@ -121,44 +121,6 @@ export function PlantillasPageClient() {
           <p>{error}</p>
         </Alert>
       )}
-
-      {/* Filtros */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-4 p-4 bg-gray-50 dark:bg-gray-800 rounded-lg">
-        <div className="md:col-span-2">
-          <label className="block text-sm font-medium mb-2">
-            Buscar por nombre
-          </label>
-          <Input
-            placeholder="Buscar por nombre..."
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === "Enter") {
-                handleSearch();
-              }
-            }}
-          />
-        </div>
-
-        <div className="md:col-span-2 flex items-end gap-2">
-          <Button
-            variant="outline"
-            onClick={() => {
-              setSearchQuery("");
-              setCurrentPage(1);
-              fetchPlantillas();
-            }}
-            disabled={loading}
-          >
-            <RefreshCw className="h-4 w-4 mr-2" />
-            Limpiar filtros
-          </Button>
-          <Button onClick={handleSearch} disabled={loading}>
-            <Search className="h-4 w-4 mr-2" />
-            Buscar
-          </Button>
-        </div>
-      </div>
 
       {/* Tabla */}
       <div className="border rounded-lg overflow-hidden">

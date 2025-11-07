@@ -199,7 +199,7 @@ export function Layout({ children }: LayoutProps) {
     setIsAuthenticated(false);
 
     // Llamar al endpoint de logout del backend
-    const apiUrl = process.env.NEXT_PUBLIC_API_BASE_URL;
+    const apiUrl = process.env.NEXT_PUBLIC_API_BASE_URL ||  "https://desa-sag-sancionatoriov2-api.apps.nofxqh48.eastus.aroapp.io";
     const frontendUrl = window.location.origin;
 
     // Redirigir al endpoint de logout con la URL de redirección
