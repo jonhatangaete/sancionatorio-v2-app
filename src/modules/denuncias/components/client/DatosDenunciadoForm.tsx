@@ -118,6 +118,19 @@ export function DatosDenunciadoForm({
     return Object.keys(errors).length === 0;
   };
 
+  const handleErrorValidationBackend = (response: any) => {
+    const errorsBackend: Record<string, string> = {};
+    if (response.success) {
+      const { errors } = response;
+      return errors.map((error: any) => {
+        const campo = error.field.split(".")[1];
+        errorsBackend[campo] = error.message;
+      });
+    }
+    setFieldErrors(errorsBackend);
+    return Object.keys(errorsBackend).length === 0;
+  };
+
   const handleSaveDenunciado = async () => {
     setSaveError(null);
 
@@ -137,6 +150,7 @@ export function DatosDenunciadoForm({
       );
 
       if (!result.success) {
+        handleErrorValidationBackend(result);
         throw new Error(result.error || "Error al guardar el denunciado");
       }
 

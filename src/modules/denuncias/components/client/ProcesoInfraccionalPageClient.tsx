@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { Button } from "@/global/components/ui/Button";
 import { DatosDenunciaForm } from "./DatosDenunciaForm";
 import { DatosDenunciadoForm } from "./DatosDenunciadoForm";
@@ -12,6 +12,9 @@ import { RetencionFormData } from "@/global/interfaces/retencion_form_data";
 import { useProcesoInfraccional } from "@/global/context/ProcesoInfraccionalContext";
 import { Check, Circle, Loader2 } from "lucide-react";
 const { unlockNumeroExpediente } = await import(
+  "@/modules/denuncias/actions/proceso_infraccional"
+);
+const { generateNumeroExpediente } = await import(
   "@/modules/denuncias/actions/proceso_infraccional"
 );
 
@@ -44,6 +47,7 @@ export function ProcesoInfraccionalPageClient() {
       oficina: "",
       fechaDenuncia: "",
       coordenadasLugarControlado: "",
+      coordenadasEstablecimiento: [],
       fechaAudiencia: "",
       activo: true,
     },
@@ -74,9 +78,6 @@ export function ProcesoInfraccionalPageClient() {
 
         // Si no hay número de expediente en el contexto, generar uno nuevo
         if (!numeroExpediente) {
-          const { generateNumeroExpediente } = await import(
-            "@/modules/denuncias/actions/proceso_infraccional"
-          );
           const regionCodigo = 12; // Región por defecto, ajustar según necesidad
           const result = await generateNumeroExpediente(regionCodigo);
 
@@ -97,31 +98,54 @@ export function ProcesoInfraccionalPageClient() {
     };
 
     loadData();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  const numeroExpedienteRef = useRef(numeroExpediente);
+  const denunciaStatusRef = useRef(denunciaStatus);
+  const denunciadoStatusRef = useRef(denunciadoStatus);
+  const denunciaIdRef = useRef(denunciaId);
+  const denunciadoIdRef = useRef(denunciadoId);
+  const procesoIdRef = useRef(procesoId);
+
   useEffect(() => {
-    return () => {
-      if (
-        numeroExpediente !== null &&
-        denunciaStatus !== "saved" &&
-        denunciadoStatus !== "saved" &&
-        denunciaId === null &&
-        denunciadoId === null &&
-        procesoId === null
-      ) {
-        unlockNumeroExpediente(numeroExpediente);
-        cleanupProceso();
-      }
-    };
+    numeroExpedienteRef.current = numeroExpediente;
+    denunciaStatusRef.current = denunciaStatus;
+    denunciadoStatusRef.current = denunciadoStatus;
+    denunciaIdRef.current = denunciaId;
+    denunciadoIdRef.current = denunciadoId;
+    procesoIdRef.current = procesoId;
   }, [
     numeroExpediente,
+    denunciaStatus,
+    denunciadoStatus,
     denunciaId,
     denunciadoId,
     procesoId,
-    denunciaStatus,
-    denunciadoStatus,
   ]);
+
+  useEffect(() => {
+    return () => {
+      const { current: numeroExpediente } = numeroExpedienteRef;
+      const { current: denunciaStatus } = denunciaStatusRef;
+      const { current: denunciadoStatus } = denunciadoStatusRef;
+      const { current: denunciaId } = denunciaIdRef;
+      const { current: denunciadoId } = denunciadoIdRef;
+      const { current: procesoId } = procesoIdRef;
+
+      const hasIds = denunciaId || denunciadoId || procesoId;
+      const anySaved =
+        denunciaStatus === "saved" || denunciadoStatus === "saved";
+
+      if (!numeroExpediente) return;
+
+      if (!anySaved && !hasIds) {
+        unlockNumeroExpediente(numeroExpediente);
+        cleanupProceso();
+      } else if (anySaved || hasIds) {
+        cleanupProceso();
+      }
+    };
+  }, []);
 
   useEffect(() => {
     if (!isLoadingProceso && denunciaData) {
@@ -169,13 +193,13 @@ export function ProcesoInfraccionalPageClient() {
   };
 
   const handleAddRetencion = (retencion: RetencionFormData) => {
-    console.log('handleAddRetencion called with:', retencion);
+    console.log("handleAddRetencion called with:", retencion);
     setProcesoData((prev) => {
       const updatedData = {
         ...prev,
         retenciones: [...prev.retenciones, retencion],
       };
-      console.log('Updated proceso data:', updatedData);
+      console.log("Updated proceso data:", updatedData);
       return updatedData;
     });
   };

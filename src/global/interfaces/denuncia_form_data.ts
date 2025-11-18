@@ -7,6 +7,7 @@ export interface DenunciaFormData {
   oficina: string;
   fechaDenuncia: string;
   coordenadasLugarControlado: string;
+  coordenadasEstablecimiento: any[];
   fechaAudiencia: string;
   activo: boolean;
 }

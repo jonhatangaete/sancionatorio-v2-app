@@ -1,6 +1,6 @@
 {
   "name": "sag.sancionatoriov2.appweb",
-  "version": "0.1.63",
+  "version": "0.1.64",
   "private": true,
   "scripts": {
     "clean": "powershell -Command \"Remove-Item -Recurse -Force .next, node_modules\"",
@@ -20,7 +20,10 @@
     "next": "15.3.1",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
-    "tailwind-merge": "^2.6.0"
+    "tailwind-merge": "^2.6.0",
+    "react-day-picker": "9.11.1",
+    "date-fns": "4.1.0",
+    "esri-loader": "3.7.0"
   },
   "devDependencies": {
     "@eslint/eslintrc": "^3",

@@ -7,17 +7,43 @@ import { Alert, AlertDescription } from "@/global/components/ui/Alert";
 import { Button } from "@/global/components/ui/Button";
 import { TipoDenuncia } from "@/global/interfaces/tipo_denuncia";
 import { DenunciaFormData } from "@/global/interfaces/denuncia_form_data";
-import { getTiposDenunciaActivos } from "../../actions/tipos_denuncia";
+import {
+  getNombreFiscalizador,
+  getTiposDenunciaActivos,
+} from "../../actions/tipos_denuncia";
 import {
   generateNumeroExpediente,
   saveDenuncia,
 } from "../../actions/proceso_infraccional";
 import { useProcesoInfraccional } from "@/global/context/ProcesoInfraccionalContext";
-import { Check, Loader2, Save } from "lucide-react";
+import { Check, Loader2, Save, Trash } from "lucide-react";
+import DatePicker from "@/global/components/ui/DatePicker";
+import MapComponent from "@/global/components/maps/Maps";
+import ErrorMessage from "@/global/components/ui/ErrorMessage";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/global/components/ui";
 
 interface DatosDenunciaFormProps {
   formData: DenunciaFormData;
   onChange: (field: keyof DenunciaFormData, value: any) => void;
+}
+
+interface ICoordenadaPoligonoForm {
+  id: number;
+  longitud: string;
+  latitud: string;
+}
+
+interface ICoordenadaPoligonoNumber {
+  id: number;
+  longitud: number;
+  latitud: number;
 }
 
 export function DatosDenunciaForm({
@@ -29,6 +55,16 @@ export function DatosDenunciaForm({
   const [error, setError] = useState<string | null>(null);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [saveError, setSaveError] = useState<string | null>(null);
+  const [coordenadasPoligonosList, setCoordenadasPoligonosList] = useState<
+    ICoordenadaPoligonoNumber[]
+  >([]);
+  const [coordenadaPoligono, setCoordenadaPoligono] =
+    useState<ICoordenadaPoligonoForm>({
+      id: 0,
+      longitud: "",
+      latitud: "",
+    });
+  const [isUpdatingCoordenada, setIsUpdatingCoordenada] = useState(false);
 
   const {
     procesoId,
@@ -76,6 +112,56 @@ export function DatosDenunciaForm({
     }
   };
 
+  const handleChangeCoordenadaPoligono = (
+    field: keyof ICoordenadaPoligonoForm,
+    value: any,
+  ) => {
+    let cleanedValue = value;
+    const isNumericKey = ["longitud", "latitud"];
+    if (isNumericKey.includes(field)) {
+      cleanedValue = value.replace(/[^0-9.-]/g, "");
+
+      cleanedValue = cleanedValue
+        .replace(/(?!^)-/g, "")
+        .replace(/(\..*)\./g, "$1");
+    }
+
+    if (fieldErrors[field]) {
+      setFieldErrors((prev) => ({ ...prev, [field]: "" }));
+    }
+
+    setCoordenadaPoligono((prev) => ({ ...prev, [field]: cleanedValue }));
+  };
+
+  const handleAddCoordenadaPoligono = () => {
+    if (!validateValueCoordenadaPoligono()) {
+      return;
+    }
+
+    const coordenadaPoligonoNumber: ICoordenadaPoligonoNumber = {
+      id: coordenadasPoligonosList.length + 1,
+      longitud: parseFloat(coordenadaPoligono.longitud),
+      latitud: parseFloat(coordenadaPoligono.latitud),
+    };
+
+    setCoordenadaPoligono((prev) => ({ ...prev, id: prev.id + 1 }));
+    setCoordenadasPoligonosList((prev) => [...prev, coordenadaPoligonoNumber]);
+    resetCoordenadaPoligono();
+  };
+
+  const validateValueCoordenadaPoligono = (): boolean => {
+    const errors: Record<string, string> = {};
+    if (!coordenadaPoligono.longitud) {
+      errors.longitud = "La longitud es obligatoria";
+    }
+    if (!coordenadaPoligono.latitud) {
+      errors.latitud = "La latitud es obligatoria";
+    }
+
+    setFieldErrors(errors);
+    return Object.keys(errors).length === 0;
+  };
+
   const validateForm = (): boolean => {
     const errors: Record<string, string> = {};
 
@@ -106,7 +192,9 @@ export function DatosDenunciaForm({
     setDenunciaStatus("saving");
 
     try {
-      const result = await saveDenuncia(formData, procesoId, denunciaId);
+      let formDataAux = { ...formData };
+      formDataAux.coordenadasEstablecimiento = coordenadasPoligonosList;
+      const result = await saveDenuncia(formDataAux, procesoId, denunciaId);
 
       if (!result.success) {
         throw new Error(result.error || "Error al guardar la denuncia");
@@ -129,6 +217,92 @@ export function DatosDenunciaForm({
       );
       setDenunciaStatus("error");
     }
+  };
+
+  const handleErrorValidationBackend = (response: any) => {
+    const errorsBackend: Record<string, string> = {};
+    if (response.success) {
+      const { errors } = response;
+      return errors.map((error: any) => {
+        const campo = error.field.split(".")[1];
+        errorsBackend[campo] = error.message;
+      });
+    }
+    setFieldErrors(errorsBackend);
+    return Object.keys(errorsBackend).length === 0;
+  };
+
+  const parseCoordenadasNumberToForm = (
+    coordenada: ICoordenadaPoligonoNumber,
+  ) => {
+    return {
+      id: coordenada.id,
+      longitud: coordenada.longitud.toString(),
+      latitud: coordenada.latitud.toString(),
+    };
+  };
+
+  const parseCoordenadasFormToNumber = (
+    coordenada: ICoordenadaPoligonoForm,
+  ) => {
+    return {
+      id: coordenada.id,
+      longitud: parseFloat(coordenada.longitud),
+      latitud: parseFloat(coordenada.latitud),
+    };
+  };
+
+  const onDeleteCoordenada = (index: number) => {
+    setCoordenadasPoligonosList((prev) => prev.filter((_, i) => i !== index));
+  };
+
+  const onUpdateCoordenada = (coordenada: ICoordenadaPoligonoNumber) => {
+    setIsUpdatingCoordenada(true);
+    setCoordenadaPoligono(parseCoordenadasNumberToForm(coordenada));
+  };
+
+  const resetCoordenadaPoligono = () => {
+    setCoordenadaPoligono({
+      id: 0,
+      longitud: "",
+      latitud: "",
+    });
+  };
+
+  const clearCoordenadaPoligonoList = () => {
+    setCoordenadasPoligonosList([]);
+  };
+
+  const handleUpdateCoordenada = () => {
+    const { id } = coordenadaPoligono;
+    const coordenada = coordenadaPoligono;
+    setCoordenadasPoligonosList((prev) => {
+      const LENGTH_BASE_LIST = 1;
+      const coordenadaAux = parseCoordenadasFormToNumber(coordenada);
+      return prev.map((c, i) =>
+        i + LENGTH_BASE_LIST === id ? coordenadaAux : c,
+      );
+    });
+
+    setIsUpdatingCoordenada(false);
+    resetCoordenadaPoligono();
+  };
+
+  const handleCoordenadasPoligonoMapa = () => {
+    const coordenadaLista: any[] =
+      coordenadasPoligonosList.length === 0
+        ? []
+        : coordenadasPoligonosList.map((coordenada) => [
+            coordenada.longitud,
+            coordenada.latitud,
+          ]);
+    return coordenadaLista.length !== 0 ? coordenadaLista : [];
+  };
+
+  const handleChangeTipoDenuncia = (e: string) => {
+    handleChange("tipoDenunciaId", e);
+    const nombreFiscalizador = getNombreFiscalizador(e);
+    handleChange("nombreInspector", nombreFiscalizador);
   };
 
   return (
@@ -183,7 +357,7 @@ export function DatosDenunciaForm({
             </label>
             <Select
               value={formData.tipoDenunciaId}
-              onChange={(e) => handleChange("tipoDenunciaId", e.target.value)}
+              onChange={(e) => handleChangeTipoDenuncia(e.target.value)}
               className={fieldErrors.tipoDenunciaId ? "border-red-500" : ""}
               required
             >
@@ -205,12 +379,8 @@ export function DatosDenunciaForm({
             <label className="block text-sm font-medium mb-2">
               Fecha de Denuncia <span className="text-red-500">*</span>
             </label>
-            <Input
-              type="date"
-              value={formData.fechaDenuncia}
-              onChange={(e) => handleChange("fechaDenuncia", e.target.value)}
-              className={fieldErrors.fechaDenuncia ? "border-red-500" : ""}
-              required
+            <DatePicker
+              onDateChange={(e) => handleChange("fechaDenuncia", e)}
             />
             {fieldErrors.fechaDenuncia && (
               <p className="text-red-500 text-xs mt-1">
@@ -223,11 +393,8 @@ export function DatosDenunciaForm({
             <label className="block text-sm font-medium mb-2">
               Fecha de Audiencia
             </label>
-            <Input
-              type="date"
-              value={formData.fechaAudiencia}
-              onChange={(e) => handleChange("fechaAudiencia", e.target.value)}
-              className={fieldErrors.fechaAudiencia ? "border-red-500" : ""}
+            <DatePicker
+              onDateChange={(e) => handleChange("fechaAudiencia", e)}
             />
             {fieldErrors.fechaAudiencia && (
               <p className="text-red-500 text-xs mt-1">
@@ -281,7 +448,7 @@ export function DatosDenunciaForm({
             <Input
               type="text"
               value={formData.nombreInspector}
-              onChange={(e) => handleChange("nombreInspector", e.target.value)}
+              onChange={() => {}}
               placeholder="Ingrese el nombre del inspector"
               className={fieldErrors.nombreInspector ? "border-red-500" : ""}
             />
@@ -292,7 +459,7 @@ export function DatosDenunciaForm({
             )}
           </div>
 
-          <div>
+          <div className="block">
             <label className="block text-sm font-medium mb-2">Oficina</label>
             <Input
               type="text"
@@ -328,6 +495,131 @@ export function DatosDenunciaForm({
             )}
           </div>
 
+          <div className="col-span-1 md:col-span-2">
+            <label className="block text-sm font-medium mb-2">
+              Coordenadas del Establecimiento
+            </label>
+            <div className="col-span-2">
+              <div>
+                <label className="block text-sm font-small mb-2">
+                  Longitud
+                </label>
+                <Input
+                  type="text"
+                  value={coordenadaPoligono.longitud}
+                  onChange={(e) =>
+                    handleChangeCoordenadaPoligono("longitud", e.target.value)
+                  }
+                  placeholder="Ej: -33.4489"
+                  className={fieldErrors.longitud ? "border-red-500" : ""}
+                />
+                {fieldErrors.longitud && (
+                  <ErrorMessage mensaje={fieldErrors.longitud} />
+                )}
+              </div>
+              <div>
+                <div>
+                  <label className="block text-sm font-small mb-2">
+                    Latitud
+                  </label>
+                  <Input
+                    type="text"
+                    value={coordenadaPoligono.latitud}
+                    onChange={(e) =>
+                      handleChangeCoordenadaPoligono("latitud", e.target.value)
+                    }
+                    placeholder="Ej: -70.6693"
+                    className={fieldErrors.latitud ? "border-red-500" : ""}
+                  />
+                  {fieldErrors.latitud && (
+                    <p className="text-red-500 text-xs mt-1">
+                      <ErrorMessage mensaje={fieldErrors?.latitud} />
+                    </p>
+                  )}
+                </div>
+              </div>
+            </div>
+            {fieldErrors.coordenada && (
+              <p className="text-red-500 text-xs mt-1">
+                <ErrorMessage mensaje={fieldErrors?.coordenada} />
+              </p>
+            )}
+            <div className="flex justify-between">
+              {!isUpdatingCoordenada ? (
+                <Button onClick={handleAddCoordenadaPoligono} className="mt-2">
+                  Agregar
+                </Button>
+              ) : (
+                <Button onClick={handleUpdateCoordenada} className="mt-2">
+                  {" "}
+                  Actualizar{" "}
+                </Button>
+              )}
+              <Button onClick={resetCoordenadaPoligono} className="mt-2">
+                Limpiar
+              </Button>
+
+              <Button onClick={clearCoordenadaPoligonoList} className="mt-2">
+                Limpiar Lista
+              </Button>
+            </div>
+          </div>
+
+          <div className="col-span-1 md:col-span-2 border rounded-lg overflow-hidden">
+            <Table className="w-full">
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Longitud</TableHead>
+                  <TableHead>Latitud</TableHead>
+                  <TableHead className="text-right" colSpan={2}>
+                    Acciones
+                  </TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {coordenadasPoligonosList.length === 0 ? (
+                  <TableRow>
+                    <TableCell
+                      colSpan={4}
+                      className="text-center py-8 text-muted-foreground"
+                    >
+                      No hay coordenadas registradas. Haga clic en "Agregar"
+                      para comenzar.
+                    </TableCell>
+                  </TableRow>
+                ) : (
+                  coordenadasPoligonosList.map((coordenada, index) => (
+                    <TableRow key={index}>
+                      <TableCell>{coordenada.longitud}</TableCell>
+                      <TableCell>{coordenada.latitud}</TableCell>
+                      <TableCell className="text-right">
+                        <Button
+                          variant="secondary"
+                          size="sm"
+                          className="border border-rounded text-white hover:bg-secondary hover:text-white"
+                          onClick={() => onUpdateCoordenada(coordenada)}
+                        >
+                          <Trash className="h-4 w-4" />
+                          Modificar
+                        </Button>
+                      </TableCell>
+                      <TableCell className="text-right">
+                        <Button
+                          variant="destructive"
+                          size="sm"
+                          className="border border-rounded text-white hover:bg-destructive hover:text-white"
+                          onClick={() => onDeleteCoordenada(index)}
+                        >
+                          <Trash className="h-4 w-4" />
+                          Eliminar
+                        </Button>
+                      </TableCell>
+                    </TableRow>
+                  ))
+                )}
+              </TableBody>
+            </Table>
+          </div>
           <div>
             <label className="block text-sm font-medium mb-2">Estado</label>
             <select
@@ -383,6 +675,13 @@ export function DatosDenunciaForm({
             </>
           )}
         </Button>
+      </div>
+      <div>
+        <h2> Mapa </h2>
+        <MapComponent
+          coordenadas={formData.coordenadasLugarControlado}
+          coordenadasEstablecimiento={handleCoordenadasPoligonoMapa()}
+        />
       </div>
     </div>
   );

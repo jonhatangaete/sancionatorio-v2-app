@@ -65,6 +65,7 @@ interface ApiResponse<T> {
   data?: T;
   message?: string;
   error?: string;
+  errors?: any;
 }
 
 export async function createProcesoInfraccional(
@@ -244,6 +245,9 @@ export async function saveDenuncia(
       oficina: data.oficina || null,
       fechaDenuncia: data.fechaDenuncia,
       coordenadasLugarControlado: data.coordenadasLugarControlado || null,
+      coordenadasEstablecimiento: (
+        data.coordenadasEstablecimiento || []
+      ).toString(),
       fechaAudiencia: data.fechaAudiencia || null,
       activo: data.activo ?? true,
     };
@@ -344,7 +348,7 @@ export async function saveDenunciado(
     }
 
     if (!response.ok) {
-      const errorData = await response.json().catch(() => ({}));
+      const errorData = await response.json().catch(() => {});
       throw new Error(
         errorData.message || `HTTP error! status: ${response.status}`,
       );

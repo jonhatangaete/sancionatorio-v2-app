@@ -42,8 +42,7 @@ function InactivityHandler({
 
   // Handler para cerrar sesión - memoizado con useRef para evitar re-renders
   const handleLogout = useCallback(() => {
-
-      // Limpiar localStorage
+    // Limpiar localStorage
     localStorage.removeItem("auth_token");
 
     // Limpiar cookie
@@ -146,8 +145,7 @@ export default function RootLayout({
   // Cargar la configuración desde las variables de entorno del cliente
   useEffect(() => {
     // En el cliente, usar variables de entorno públicas de Next.js
-    const baseUrl =
-      process.env.NEXT_PUBLIC_API_BASE_URL;
+    const baseUrl = process.env.NEXT_PUBLIC_API_BASE_URL;
     setApiBaseUrl(baseUrl);
   }, []);
 
@@ -185,8 +183,7 @@ export default function RootLayout({
 
   // Handler para cerrar sesión (usado por el Layout)
   const handleLogout = useCallback(() => {
-
-      // Limpiar localStorage
+    // Limpiar localStorage
     localStorage.removeItem("auth_token");
 
     // Limpiar cookie
@@ -203,6 +200,13 @@ export default function RootLayout({
 
   return (
     <html lang="es">
+      <head>
+        <link
+          rel="stylesheet"
+          href="https://js.arcgis.com/4.18/esri/themes/light/main.css"
+        />
+        <script src="https://js.arcgis.com/4.18/"></script>
+      </head>
       <body
         className={`${geistSans.variable} ${geistMono.variable} antialiased`}
       >

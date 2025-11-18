@@ -15,7 +15,7 @@ export async function getTiposDenunciaActivos(): Promise<TiposDenunciaResponse> 
           Accept: "application/json",
         },
         cache: "no-store",
-      }
+      },
     );
 
     if (!response.ok) {
@@ -28,4 +28,21 @@ export async function getTiposDenunciaActivos(): Promise<TiposDenunciaResponse> 
     console.error("Error al obtener tipos de denuncia activos:", error);
     throw error;
   }
+}
+
+export function getNombreFiscalizador(id: string): string {
+  const ID_FUNCIONARIO_SAG = "2";
+  const nombresFiscalizador: any = {
+    "1": "Inspector Externo-Carabinero",
+    "2": "",
+    "3": "Inspector Externo-CONAF",
+  };
+  const isFiscalizadorExterno = nombresFiscalizador[id];
+
+  // Si no es de este tipo, mandar peticion a buscar al usuario logeado.
+  return isFiscalizadorExterno
+    ? id === ID_FUNCIONARIO_SAG
+      ? "Funcionario SAG"
+      : nombresFiscalizador[id]
+    : "";
 }
