@@ -3,6 +3,7 @@
 import { Suspense, useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useToast } from "@/global/components/ui/Toast";
+import { getUserContext } from "@/global/context/UserContext";
 
 export const dynamic = "force-dynamic";
 
@@ -11,7 +12,11 @@ function AuthSuccessInner() {
   const searchParams = useSearchParams();
   const { addToast } = useToast();
   const [isProcessing, setIsProcessing] = useState(true);
+  const { recargarUsuario: recargarUsuarioContexto } = getUserContext();
 
+  const recargarUsuario = async () => {
+    await recargarUsuarioContexto();
+  }
   useEffect(() => {
     const token = searchParams.get("token");
     const state = searchParams.get("state");
@@ -19,7 +24,7 @@ function AuthSuccessInner() {
     if (token) {
       // Guardar token en localStorage
       localStorage.setItem("auth_token", token);
-
+      recargarUsuario();
       // Guardar token en cookie (para middleware)
       const isProduction = window.location.protocol === "https:";
       document.cookie = `auth_token=${token}; path=/; max-age=7200; SameSite=Strict${
@@ -57,9 +62,7 @@ function AuthSuccessInner() {
       <div className="text-center space-y-4">
         <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary mx-auto"></div>
         <p className="text-lg font-medium">
-          {isProcessing
-            ? "Procesando autenticación..."
-            : "Redirigiendo..."}
+          {isProcessing ? "Procesando autenticación..." : "Redirigiendo..."}
         </p>
       </div>
     </div>
@@ -73,9 +76,7 @@ export default function AuthSuccessPage() {
         <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-50 to-indigo-100 dark:from-gray-900 dark:to-gray-800">
           <div className="text-center space-y-4">
             <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary mx-auto"></div>
-            <p className="text-lg font-medium">
-              Procesando autenticación...
-            </p>
+            <p className="text-lg font-medium">Procesando autenticación...</p>
           </div>
         </div>
       }

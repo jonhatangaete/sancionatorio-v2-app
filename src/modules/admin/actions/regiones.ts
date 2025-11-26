@@ -1,7 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
 
 // URL base para la API de regiones - petición directa a la API externa
-const API_BASE_REGIONES_URL = process.env.NEXT_PUBLIC_API_BASE_REGIONES_URL || process.env.API_REGIONES || 'https://desa-transversal-apiregionalizacion-v2.apps.nofxqh48.eastus.aroapp.io';
+const API_BASE_REGIONES_URL =
+  process.env.NEXT_PUBLIC_API_BASE_REGIONES_URL ||
+  process.env.API_REGIONES ||
+  "https://desa-transversal-apiregionalizacion-v2.apps.nofxqh48.eastus.aroapp.io";
 // Definición de tipos para Comuna
 export interface Comuna {
   codigoComuna: string;
@@ -137,6 +140,35 @@ export async function getRegiones(
     return result;
   } catch (error) {
     console.error("❌ Error al cargar regiones:", error);
+    throw error;
+  }
+}
+
+// Función para obtener las comunas de una región
+export async function getComunasByRegion(filters: any = {}): Promise<any> {
+  try {
+    const params: Record<string, any> = {};
+
+    if (filters.includeProvinciasWithComunas)
+      params.includeProvinciasWithComunas =
+        filters.includeProvinciasWithComunas;
+    if (filters.includeComunas) params.includeComunas = filters.includeComunas;
+
+    const url = buildApiUrl(`/api/v2/regiones/${filters.codigoRegion}`, params);
+    const response = await fetch(url, {
+      method: "GET",
+      headers: {
+        "Content-Type": "application/json",
+        Accept: "application/json",
+        "User-Agent": "RegionesClient/1.0",
+      },
+      cache: "no-store",
+      next: { revalidate: 0 },
+    });
+    const result = await handleApiResponse<RegionesResponse>(response);
+    return result;
+  } catch (error) {
+    console.error("❌ Error al cargar comunas:", error);
     throw error;
   }
 }

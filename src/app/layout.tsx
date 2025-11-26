@@ -10,6 +10,7 @@ import { ConfigProvider } from "@/global/context/ConfigContext";
 import { useEffect, useState, useCallback, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { useInactivityTimeout } from "@/global/hooks/useInactivityTimeout";
+import { UserProvider } from "@/global/context/UserContext";
 
 export const dynamic = "force-dynamic";
 
@@ -50,7 +51,9 @@ function InactivityHandler({
 
     // // Redirigir al login
     // router.push("/auth/login");
-    const apiUrl = process.env.NEXT_PUBLIC_API_BASE_URL || "https://desa-sag-sancionatoriov2-api.apps.nofxqh48.eastus.aroapp.io";
+    const apiUrl =
+      process.env.NEXT_PUBLIC_API_BASE_URL ||
+      "https://desa-sag-sancionatoriov2-api.apps.nofxqh48.eastus.aroapp.io";
     const frontendUrl = window.location.origin;
 
     // Redirigir al endpoint de logout con la URL de redirección
@@ -104,7 +107,7 @@ function InactivityHandler({
   // Advertencia a los 15 minutos, cierre a los 18 minutos
   useInactivityTimeout({
     warningTimeout: 2 * 60 * 1000, // 1 minuto para pruebas (15 minutos en producción)
-    timeout: 3 * 60 * 1000, // 3 minutos para pruebas (18 minutos adicionales)
+    timeout: 500 * 60 * 1000, // 3 minutos para pruebas (18 minutos adicionales)
     onWarning: handleWarning,
     onActivityAfterWarning: handleActivityAfterWarning,
     onTimeout: handleTimeout,
@@ -214,20 +217,22 @@ export default function RootLayout({
           <ThemeProvider>
             <ToastProvider>
               <InactivityHandler isAuthRoute={isAuthRoute}>
-                {isCheckingAuth && !isAuthRoute ? (
-                  <div className="min-h-screen flex items-center justify-center">
-                    <div className="text-center">
-                      <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-gray-900 dark:border-gray-100 mx-auto"></div>
-                      <p className="mt-4 text-gray-600 dark:text-gray-400">
-                        Verificando autenticación...
-                      </p>
+                <UserProvider>
+                  {isCheckingAuth && !isAuthRoute ? (
+                    <div className="min-h-screen flex items-center justify-center">
+                      <div className="text-center">
+                        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-gray-900 dark:border-gray-100 mx-auto"></div>
+                        <p className="mt-4 text-gray-600 dark:text-gray-400">
+                          Verificando autenticación...
+                        </p>
+                      </div>
                     </div>
-                  </div>
-                ) : isAuthRoute ? (
-                  children
-                ) : (
-                  <Layout onLogout={handleLogout}>{children}</Layout>
-                )}
+                  ) : isAuthRoute ? (
+                    children
+                  ) : (
+                    <Layout onLogout={handleLogout}>{children}</Layout>
+                  )}
+                </UserProvider>
               </InactivityHandler>
             </ToastProvider>
           </ThemeProvider>

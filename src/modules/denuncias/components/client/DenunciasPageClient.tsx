@@ -4,18 +4,14 @@ import React, { useState, useEffect } from "react";
 import { Button } from "@/global/components/ui/Button";
 import { useToast } from "@/global/components/ui/Toast";
 import { ProcesoInfraccionalPageClient } from "./ProcesoInfraccionalPageClient";
+import { RefreshCw } from "lucide-react";
+import EnDesarrolloPage from "@/app/en-desarrollo/page";
+import { useUserInfo } from "@/global/hooks/useUserInfo";
+import { getUserContext } from "@/global/context/UserContext";
 
 export function DenunciasPageClient() {
-  // const [roles, setRoles] = useState<Rol[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  // const [selectedRol, setSelectedRol] = useState<Rol | null>(null);
-  const [isFormOpen, setIsFormOpen] = useState(false);
-  const [isConfirmOpen, setIsConfirmOpen] = useState(false);
-  const [isPermisosOpen, setIsPermisosOpen] = useState(false);
-  // const [rolToDelete, setRolToDelete] = useState<Rol | null>(null);
-  // const [rolForPermisos, setRolForPermisos] = useState<Rol | null>(null);
-  const [actionLoading, setActionLoading] = useState<number | null>(null);
   const { addToast } = useToast();
 
   const [formView, setFormView] = useState<string>("denuncia");
@@ -23,6 +19,42 @@ export function DenunciasPageClient() {
   const handleFormView = (form: string) => {
     setFormView(form);
   };
+
+  const { user, loading: loadingUser } = getUserContext();
+
+  useEffect(() => {
+    setLoading(loadingUser);
+    if (!loadingUser && !user) {
+      // console.log("No hay usuario")
+      return;
+    }
+  }, [loadingUser, user]);
+
+  // useEffect(() => {
+  //   const fetchUsuario = async () => {
+  //     try {
+  //       console.log("loading:", loading);
+  //       setLoading(true);
+  //       setError(null);
+  //       console.log(user);
+  //     } catch (err) {
+  //       setError("Error de conexión al cargar los roles");
+  //       console.error("Error loading roles:", err);
+  //     } finally {
+  //       // setLoading(false);
+  //     }
+  //   };
+  //   fetchUsuario();
+  // }, []);
+
+  if (loading) {
+    return (
+      <div className="flex items-center justify-center p-8">
+        <RefreshCw className="h-6 w-6 animate-spin mr-2" />
+        <span>Cargando módulo de denuncias..</span>
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-6">
@@ -33,7 +65,7 @@ export function DenunciasPageClient() {
       </div>
       <div className="flex">
         <Button onClick={() => handleFormView("proceso_infraccional")}>
-          Proceso infraccional
+          Crear denuncia
         </Button>
       </div>
       <div className="flex gap-2 space-y-6 w-full">

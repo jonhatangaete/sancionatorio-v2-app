@@ -130,6 +130,20 @@ const sidebarItems: SidebarItem[] = [
     label: "Módulo de Denuncias",
     icon: <FileText className="w-4 h-4" />,
     href: "/denuncias",
+    children: [
+      {
+        id: "proceso-infraccional",
+        label: "Proceso Infraccional",
+        icon: <FileText className="w-4 h-4" />,
+        href: "/denuncias",
+      },
+      {
+        id: "proceso-abreviado",
+        label: "Proceso Abreviado",
+        icon: <FileText className="w-4 h-4" />,
+        href: "/en-desarrollo?module=proceso-abreviado",
+      },
+    ],
   },
   {
     id: "notificaciones",
@@ -199,7 +213,9 @@ export function Layout({ children }: LayoutProps) {
     setIsAuthenticated(false);
 
     // Llamar al endpoint de logout del backend
-    const apiUrl = process.env.NEXT_PUBLIC_API_BASE_URL ||  "https://desa-sag-sancionatoriov2-api.apps.nofxqh48.eastus.aroapp.io";
+    const apiUrl =
+      process.env.NEXT_PUBLIC_API_BASE_URL ||
+      "https://desa-sag-sancionatoriov2-api.apps.nofxqh48.eastus.aroapp.io";
     const frontendUrl = window.location.origin;
 
     // Redirigir al endpoint de logout con la URL de redirección

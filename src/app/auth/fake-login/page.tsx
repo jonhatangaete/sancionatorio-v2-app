@@ -6,6 +6,7 @@ import { Input } from "@/global/components/ui/Input";
 import { useToast } from "@/global/components/ui/Toast";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { getUserContext } from "@/global/context/UserContext";
 
 const API_BASE_URL =
   process.env.NEXT_PUBLIC_API_BASE_URL ||
@@ -16,6 +17,7 @@ export default function FakeLoginPage() {
   const router = useRouter();
   const [email, setEmail] = useState("");
   const [isLoading, setIsLoading] = useState(false);
+  const { recargarUsuario } = getUserContext();
 
   const handleLoginByEmail = async () => {
     try {
@@ -46,6 +48,7 @@ export default function FakeLoginPage() {
 
         // Guardar el token en localStorage (para uso en el cliente)
         localStorage.setItem("auth_token", token);
+        await recargarUsuario();
 
         // Guardar token en cookie (para uso en el middleware)
         // Nota: HttpOnly no se puede establecer desde JavaScript del cliente

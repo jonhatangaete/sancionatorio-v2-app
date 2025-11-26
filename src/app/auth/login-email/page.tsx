@@ -1,4 +1,3 @@
-
 "use client";
 
 import { Button } from "@/global/components/ui/Button";
@@ -7,32 +6,34 @@ import { Input } from "@/global/components/ui/Input";
 import { useToast } from "@/global/components/ui/Toast";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { getUserContext } from "@/global/context/UserContext";
 
 export default function LoginEmailPage() {
   const { addToast } = useToast();
   const router = useRouter();
   const [email, setEmail] = useState("");
   const [isLoading, setIsLoading] = useState(false);
+  const { recargarUsuario } = getUserContext();
 
   const handleLoginByEmail = async () => {
     try {
       if (!email) {
         addToast({
-          title: 'Error',
-          description: 'Por favor ingrese un email',
-          variant: 'destructive',
+          title: "Error",
+          description: "Por favor ingrese un email",
+          variant: "destructive",
         });
         return;
       }
 
       setIsLoading(true);
-      
+
       const apiUrl = process.env.NEXT_PUBLIC_API_URL;
-      
+
       const response = await fetch(`${apiUrl}/api/v1/auth/login-email`, {
-        method: 'POST',
+        method: "POST",
         headers: {
-          'Content-Type': 'application/json',
+          "Content-Type": "application/json",
         },
         body: JSON.stringify({ email }),
       });
@@ -41,40 +42,40 @@ export default function LoginEmailPage() {
 
       if (response.ok && data.success) {
         // Guardar el token en localStorage
-        localStorage.setItem('auth_token', data.data.token);
-        
+        localStorage.setItem("auth_token", data.data.token);
+        await recargarUsuario();
+
         addToast({
-          title: 'Éxito',
-          description: 'Sesión iniciada correctamente',
-          variant: 'default',
+          title: "Éxito",
+          description: "Sesión iniciada correctamente",
+          variant: "default",
         });
 
         // Redirigir al home
         setTimeout(() => {
-          router.push('/');
+          router.push("/");
         }, 1000);
       } else {
         addToast({
-          title: 'Error',
-          description: data.message || 'No se pudo iniciar sesión',
-          variant: 'destructive',
+          title: "Error",
+          description: data.message || "No se pudo iniciar sesión",
+          variant: "destructive",
         });
         setIsLoading(false);
       }
-      
     } catch (error) {
-      console.error('Error al iniciar sesión:', error);
+      console.error("Error al iniciar sesión:", error);
       addToast({
-        title: 'Error',
-        description: 'No se pudo conectar con el servidor',
-        variant: 'destructive',
+        title: "Error",
+        description: "No se pudo conectar con el servidor",
+        variant: "destructive",
       });
       setIsLoading(false);
     }
   };
 
   const handleKeyPress = (e: React.KeyboardEvent<HTMLInputElement>) => {
-    if (e.key === 'Enter') {
+    if (e.key === "Enter") {
       handleLoginByEmail();
     }
   };
@@ -85,9 +86,7 @@ export default function LoginEmailPage() {
         <div className="text-center space-y-6">
           <div className="space-y-2">
             <h1 className="text-3xl font-bold">Iniciar sesión por Email</h1>
-            <p className="text-muted-foreground">
-              Sistema Sancionatorio - SAG
-            </p>
+            <p className="text-muted-foreground">Sistema Sancionatorio - SAG</p>
           </div>
 
           <div className="space-y-4">
@@ -106,14 +105,14 @@ export default function LoginEmailPage() {
                 className="w-full"
               />
             </div>
-            
-            <Button 
+
+            <Button
               onClick={handleLoginByEmail}
               disabled={isLoading || !email}
               size="lg"
               className="w-full"
             >
-              {isLoading ? 'Iniciando sesión...' : 'Iniciar sesión'}
+              {isLoading ? "Iniciando sesión..." : "Iniciar sesión"}
             </Button>
           </div>
 

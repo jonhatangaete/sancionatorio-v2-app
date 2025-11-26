@@ -7,11 +7,13 @@ import "react-day-picker/style.css";
 interface DatePickerProps {
   selectedDate?: Date | null;
   onDateChange: (date: string | null) => void;
+  disabledDates: any;
 }
 
 export default function DatePicker({
   selectedDate,
   onDateChange,
+  disabledDates,
 }: DatePickerProps) {
   const [selected, setSelected] = React.useState<Date | undefined>(
     selectedDate || undefined,
@@ -37,7 +39,7 @@ export default function DatePicker({
         locale={es}
         selected={selected}
         onSelect={handleSelect}
-        disabled={{ after: currentDate }}
+        disabled={disabledDates}
         defaultMonth={currentDate}
         captionLayout="dropdown"
         fromYear={1990}

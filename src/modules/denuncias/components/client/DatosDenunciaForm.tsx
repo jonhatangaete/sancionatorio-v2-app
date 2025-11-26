@@ -7,16 +7,22 @@ import { Alert, AlertDescription } from "@/global/components/ui/Alert";
 import { Button } from "@/global/components/ui/Button";
 import { TipoDenuncia } from "@/global/interfaces/tipo_denuncia";
 import { DenunciaFormData } from "@/global/interfaces/denuncia_form_data";
-import {
-  getNombreFiscalizador,
-  getTiposDenunciaActivos,
-} from "../../actions/tipos_denuncia";
+import { getTiposDenunciaActivos } from "../../actions/tipos_denuncia";
 import {
   generateNumeroExpediente,
   saveDenuncia,
 } from "../../actions/proceso_infraccional";
 import { useProcesoInfraccional } from "@/global/context/ProcesoInfraccionalContext";
-import { Check, Loader2, Save, Trash } from "lucide-react";
+import {
+  Check,
+  Loader2,
+  Save,
+  Trash,
+  Pen,
+  Plus,
+  Edit,
+  Delete,
+} from "lucide-react";
 import DatePicker from "@/global/components/ui/DatePicker";
 import MapComponent from "@/global/components/maps/Maps";
 import ErrorMessage from "@/global/components/ui/ErrorMessage";
@@ -28,6 +34,9 @@ import {
   TableHeader,
   TableRow,
 } from "@/global/components/ui";
+import { getUserContext } from "@/global/context/UserContext";
+import { denunciaFormStore } from "@/stores/denuncia/denunciaFormStore";
+import { ObserverInput } from "@/global/components/ui/ObserverInput";
 
 interface DatosDenunciaFormProps {
   formData: DenunciaFormData;
@@ -78,6 +87,8 @@ export function DatosDenunciaForm({
     persistProcesoToSession,
   } = useProcesoInfraccional();
 
+  const { user } = getUserContext();
+
   useEffect(() => {
     fetchTiposDenuncia();
   }, []);
@@ -88,6 +99,23 @@ export function DatosDenunciaForm({
       onChange("numeroExpediente", numeroExpediente);
     }
   }, [numeroExpediente]);
+
+  useEffect(() => {
+    denunciaFormStore.initialize({
+      numeroExpediente2: "",
+    });
+  }, []);
+
+  const handleSubmitStore = () => {
+    const errors = denunciaFormStore.validateAll();
+    const tieneErrores = Object.values(errors).some((error) => error);
+    if (tieneErrores) {
+      alert("Hay errores en el formulario");
+      return;
+    }
+
+    console.log("DATA ENVIADA:", denunciaFormStore.getValues());
+  };
 
   const fetchTiposDenuncia = async () => {
     try {
@@ -299,6 +327,20 @@ export function DatosDenunciaForm({
     return coordenadaLista.length !== 0 ? coordenadaLista : [];
   };
 
+  const getNombreFiscalizador = (id: string): string => {
+    const { full_name } = user ?? {};
+    const nombresFiscalizador: any = {
+      "1": "Inspector Externo-Carabinero",
+      "2": full_name,
+      "3": "Inspector Externo-CONAF",
+    };
+
+    const isFiscalizadorExterno = nombresFiscalizador[id];
+
+    // Si no es de este tipo, mandar peticion a buscar al usuario logeado.
+    return isFiscalizadorExterno ?? "";
+  };
+
   const handleChangeTipoDenuncia = (e: string) => {
     handleChange("tipoDenunciaId", e);
     const nombreFiscalizador = getNombreFiscalizador(e);
@@ -327,6 +369,17 @@ export function DatosDenunciaForm({
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div>
+            <label className="block text-sm font-medium mb-2">
+              Número de Expediente <span className="text-red-500">*</span>
+            </label>
+            <ObserverInput
+              store={denunciaFormStore}
+              field="numeroExpediente2"
+              label="Número de expediente"
+              placeholder="Ingrese el número de expediente"
+            />
+            {/* <Button onClick={handleSubmitStore}>Enviar</Button> */}
+
             <label className="block text-sm font-medium mb-2">
               Número de Expediente <span className="text-red-500">*</span>
             </label>
@@ -546,20 +599,32 @@ export function DatosDenunciaForm({
             )}
             <div className="flex justify-between">
               {!isUpdatingCoordenada ? (
-                <Button onClick={handleAddCoordenadaPoligono} className="mt-2">
+                <Button
+                  onClick={handleAddCoordenadaPoligono}
+                  className="mt-2 bg-green-700 hover:bg-green-800"
+                >
                   Agregar
                 </Button>
               ) : (
-                <Button onClick={handleUpdateCoordenada} className="mt-2">
+                <Button
+                  onClick={handleUpdateCoordenada}
+                  className="mt-2 bg-amber-400 hover:bg-amber-500"
+                >
                   {" "}
                   Actualizar{" "}
                 </Button>
               )}
-              <Button onClick={resetCoordenadaPoligono} className="mt-2">
+              <Button
+                onClick={resetCoordenadaPoligono}
+                className="mt-2 bg-gray-300 hover:bg-gray-400 text-black"
+              >
                 Limpiar
               </Button>
 
-              <Button onClick={clearCoordenadaPoligonoList} className="mt-2">
+              <Button
+                onClick={clearCoordenadaPoligonoList}
+                className="mt-2 bg-slate-700 hover:bg-slate-900 text-white"
+              >
                 Limpiar Lista
               </Button>
             </div>
@@ -596,10 +661,10 @@ export function DatosDenunciaForm({
                         <Button
                           variant="secondary"
                           size="sm"
-                          className="border border-rounded text-white hover:bg-secondary hover:text-white"
+                          className="border border-rounded text-white bg-amber-400 hover:bg-amber-500 hover:text-white"
                           onClick={() => onUpdateCoordenada(coordenada)}
                         >
-                          <Trash className="h-4 w-4" />
+                          <Edit className="h-4 w-4" />
                           Modificar
                         </Button>
                       </TableCell>
@@ -607,7 +672,7 @@ export function DatosDenunciaForm({
                         <Button
                           variant="destructive"
                           size="sm"
-                          className="border border-rounded text-white hover:bg-destructive hover:text-white"
+                          className="border border-rounded text-white bg-red-600 hover:bg-red-700 hover:text-white"
                           onClick={() => onDeleteCoordenada(index)}
                         >
                           <Trash className="h-4 w-4" />

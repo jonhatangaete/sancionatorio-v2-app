@@ -2,6 +2,7 @@ import { TiposIdentificacionResponse } from "@/global/interfaces/tipos_identific
 import { TiposPersonaResponse } from "@/global/interfaces/tipos_persona_response";
 import { NacionalidadesResponse } from "@/global/interfaces/nacionalidades_response";
 import { CatalogosResponse } from "@/global/interfaces/catalogos_response";
+import { getRegiones } from "@/modules/admin/actions/regiones";
 
 const API_BASE_URL =
   process.env.NEXT_PUBLIC_API_BASE_URL ||
@@ -18,7 +19,7 @@ export async function getTiposIdentificacionActivos(): Promise<TiposIdentificaci
           Accept: "application/json",
         },
         cache: "no-store",
-      }
+      },
     );
 
     if (!response.ok) {
@@ -44,7 +45,7 @@ export async function getTiposPersonaActivos(): Promise<TiposPersonaResponse> {
           Accept: "application/json",
         },
         cache: "no-store",
-      }
+      },
     );
 
     if (!response.ok) {
@@ -62,7 +63,7 @@ export async function getTiposPersonaActivos(): Promise<TiposPersonaResponse> {
 export async function getNacionalidadesActivas(): Promise<NacionalidadesResponse> {
   try {
     const response = await fetch(
-      `${API_BASE_URL}/api/v1/nacionalidades?activo=true`,
+      `${API_BASE_URL}/api/v1/nacionalidades-selectores?activo=true`,
       {
         method: "GET",
         headers: {
@@ -70,7 +71,7 @@ export async function getNacionalidadesActivas(): Promise<NacionalidadesResponse
           Accept: "application/json",
         },
         cache: "no-store",
-      }
+      },
     );
 
     if (!response.ok) {
@@ -87,20 +88,25 @@ export async function getNacionalidadesActivas(): Promise<NacionalidadesResponse
 
 export async function getCatalogosFormularioDenunciado(): Promise<CatalogosResponse> {
   try {
-    const [tiposIdentResponse, tiposPersonaResponse, nacionalidadesResponse] =
+    const [tiposIdentResponse, tiposPersonaResponse, nacionalidadesResponse, regionesResponse] =
       await Promise.all([
         getTiposIdentificacionActivos(),
         getTiposPersonaActivos(),
         getNacionalidadesActivas(),
+        getRegiones()
       ]);
 
     return {
       tiposIdentificacion: tiposIdentResponse.data,
       tiposPersona: tiposPersonaResponse.data,
       nacionalidades: nacionalidadesResponse.data,
+      regiones: regionesResponse.data
     };
   } catch (error) {
-    console.error("Error al obtener catálogos del formulario de denunciado:", error);
+    console.error(
+      "Error al obtener catálogos del formulario de denunciado:",
+      error,
+    );
     throw error;
   }
 }

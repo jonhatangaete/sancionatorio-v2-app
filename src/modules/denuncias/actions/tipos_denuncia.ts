@@ -1,3 +1,4 @@
+import { getUserContext } from "@/global/context/UserContext";
 import { TiposDenunciaResponse } from "@/global/interfaces/tipos_denuncia_response";
 
 const API_BASE_URL =
@@ -28,21 +29,4 @@ export async function getTiposDenunciaActivos(): Promise<TiposDenunciaResponse> 
     console.error("Error al obtener tipos de denuncia activos:", error);
     throw error;
   }
-}
-
-export function getNombreFiscalizador(id: string): string {
-  const ID_FUNCIONARIO_SAG = "2";
-  const nombresFiscalizador: any = {
-    "1": "Inspector Externo-Carabinero",
-    "2": "",
-    "3": "Inspector Externo-CONAF",
-  };
-  const isFiscalizadorExterno = nombresFiscalizador[id];
-
-  // Si no es de este tipo, mandar peticion a buscar al usuario logeado.
-  return isFiscalizadorExterno
-    ? id === ID_FUNCIONARIO_SAG
-      ? "Funcionario SAG"
-      : nombresFiscalizador[id]
-    : "";
 }
