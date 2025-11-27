@@ -106,17 +106,6 @@ export function DatosDenunciaForm({
     });
   }, []);
 
-  const handleSubmitStore = () => {
-    const errors = denunciaFormStore.validateAll();
-    const tieneErrores = Object.values(errors).some((error) => error);
-    if (tieneErrores) {
-      alert("Hay errores en el formulario");
-      return;
-    }
-
-    console.log("DATA ENVIADA:", denunciaFormStore.getValues());
-  };
-
   const fetchTiposDenuncia = async () => {
     try {
       setLoading(true);

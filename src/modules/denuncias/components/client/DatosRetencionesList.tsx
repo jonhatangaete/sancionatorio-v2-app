@@ -12,12 +12,12 @@ import {
 import { DatosRetencionesForm } from "./DatosRetencionesForm";
 import { useState } from "react";
 import { RetencionFormData } from "@/global/interfaces/retencion_form_data";
-import { Trash } from "lucide-react";
+import { Edit, Trash } from "lucide-react";
 
 interface DatosRetencionesListProps {
   retenciones: RetencionFormData[];
   onAdd: (retencion: RetencionFormData) => void;
-  onUpdate: (index: number, retencion: RetencionFormData) => void;
+  onUpdate: (index: number | null, retencion: RetencionFormData | null) => void;
   onDelete: (index: number) => void;
 }
 
@@ -29,15 +29,35 @@ export function DatosRetencionesList({
 }: DatosRetencionesListProps) {
   const [isDatosRetencionesFormOpen, setIsDatosRetencionesFormOpen] =
     useState(false);
+  const [retencionToEdit, setRetencionToEdit] =
+    useState<RetencionFormData | null>(null);
+  const [indexRetencionToEdit, setIndexRetencionToEdit] = useState<number>(0);
 
   const handleOpenDatosRetencionesForm = () => {
     setIsDatosRetencionesFormOpen(true);
   };
 
   const handleAddRetencion = (retencion: RetencionFormData) => {
-    console.log("Adding retencion:", retencion);
     onAdd(retencion);
     setIsDatosRetencionesFormOpen(false);
+  };
+
+  const handleUpdateRetencion = (
+    retencion: RetencionFormData,
+    index: number,
+  ) => {
+    setRetencionToEdit(retencion);
+    setIndexRetencionToEdit(index);
+    setIsDatosRetencionesFormOpen(true);
+  };
+
+  const handleSaveUpdate = (retencion: RetencionFormData) => {
+    if (indexRetencionToEdit !== null) {
+      onUpdate(indexRetencionToEdit, retencion);
+      setIsDatosRetencionesFormOpen(false);
+      setRetencionToEdit(null);
+      setIndexRetencionToEdit(0);
+    }
   };
 
   return (
@@ -107,15 +127,25 @@ export function DatosRetencionesList({
                     </div>
                   </TableCell>
                   <TableCell className="text-right">
-                    <Button
-                      variant="destructive"
-                      size="sm"
-                      className="border border-rounded text-white hover:bg-destructive hover:text-white"
-                      onClick={() => onDelete(index)}
-                    >
-                      <Trash className="h-4 w-4" />
-                      Eliminar
-                    </Button>
+                    <div className="flex">
+                      <Button
+                        className="bg-amber-500 hover:bg-amber-600 text-white"
+                        size="sm"
+                        onClick={() => handleUpdateRetencion(retencion, index)}
+                      >
+                        <Edit className="h-4 w-4" />
+                        Modificar
+                      </Button>
+                      <Button
+                        variant="destructive"
+                        size="sm"
+                        className="border border-rounded text-white hover:bg-destructive hover:text-white"
+                        onClick={() => onDelete(index)}
+                      >
+                        <Trash className="h-4 w-4" />
+                        Eliminar
+                      </Button>
+                    </div>
                   </TableCell>
                 </TableRow>
               ))
@@ -126,8 +156,19 @@ export function DatosRetencionesList({
 
       <DatosRetencionesForm
         open={isDatosRetencionesFormOpen}
-        onClose={() => setIsDatosRetencionesFormOpen(false)}
+        onClose={() => {
+          setIsDatosRetencionesFormOpen(false);
+          setRetencionToEdit(null);
+          setIndexRetencionToEdit(0);
+        }}
+        onUpdate={handleSaveUpdate}
         onSuccess={handleAddRetencion}
+        retencion={retencionToEdit}
+        retencionIndex={indexRetencionToEdit}
+        onFormReset={() => {
+          setRetencionToEdit(null);
+          setIndexRetencionToEdit(0);
+        }}
       />
     </div>
   );

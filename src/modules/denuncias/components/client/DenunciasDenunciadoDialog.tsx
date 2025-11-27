@@ -41,8 +41,6 @@ export function DenunciasDenunciadoDialog({
         const data = await onSuccess();
         if (Array.isArray(data)) {
           setExpedientes(data);
-        } else {
-          console.log("Respuesta inesperada: ", data);
         }
       }
     };

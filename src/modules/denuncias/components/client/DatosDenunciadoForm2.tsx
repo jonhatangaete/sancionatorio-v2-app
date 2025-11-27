@@ -87,26 +87,35 @@ export function DatosDenunciadoForm() {
   }, []);
 
   useEffect(() => {
-    denunciadoFormStore.initialize({
-      tipoIdentificacionId: "",
-      identificacion: "",
-      tipoPersonaId: "",
-      nombre: "",
-      primerApellido: "",
-      segundoApellido: "",
-      domicilio: "",
-      telefono: "",
-      nacionalidadId: "",
-      correo: "",
-      region: "",
-      comuna: "",
-      representanteLegal: "",
-      rutRepresentanteLegal: "",
-      tipoIdentificacionExtranjeraId: "",
-      ambito: "",
-      materia: "",
-      submateria: "",
-    });
+    // Solo inicializar si no hay datos previos en el store
+    const denunciadoValues = denunciadoFormStore.getValues();
+    const hasData = Object.keys(denunciadoValues).length > 0 && 
+                    Object.values(denunciadoValues).some(value => 
+                      value !== "" && value !== null && value !== undefined
+                    );
+
+    if (!hasData) {
+      denunciadoFormStore.initialize({
+        tipoIdentificacionId: "",
+        identificacion: "",
+        tipoPersonaId: "",
+        nombre: "",
+        primerApellido: "",
+        segundoApellido: "",
+        domicilio: "",
+        telefono: "",
+        nacionalidadId: "",
+        correo: "",
+        region: "",
+        comuna: "",
+        representanteLegal: "",
+        rutRepresentanteLegal: "",
+        tipoIdentificacionExtranjeraId: "",
+        ambito: "",
+        materia: "",
+        submateria: "",
+      });
+    }
   }, []);
 
   const fetchCatalogos = async () => {
@@ -213,7 +222,10 @@ export function DatosDenunciadoForm() {
     setSaveError(null);
     console.log(denunciadoFormStore.getValues());
 
-    if (!denunciadoFormStore.validateAll()) {
+    const errors = denunciadoFormStore.validateAll();
+    const tieneErrores = Object.values(errors).some((error) => error);
+    
+    if (tieneErrores) {
       setSaveError("Por favor, complete todos los campos obligatorios");
       return;
     }
@@ -221,14 +233,7 @@ export function DatosDenunciadoForm() {
     setDenunciadoStatus("saving");
 
     try {
-      // const result = await saveDenunciado(
-      //   formData,
-      //   procesoId,
-      //   numeroExpediente,
-      //   denunciadoId,
-      // );
       const result = await saveDenunciado(
-        // formData,
         denunciadoFormStore.getValues(),
         procesoId,
         numeroExpediente,
@@ -689,7 +694,7 @@ export function DatosDenunciadoForm() {
               <>
                 <div>
                   <label className="block text-sm font-medium mb-2">
-                    Representante Legal
+                    Representante Legal <span className="text-red-500">*</span>
                   </label>
                   <ObserverInput
                     type="text"
@@ -708,7 +713,8 @@ export function DatosDenunciadoForm() {
 
                 <div>
                   <label className="block text-sm font-medium mb-2">
-                    RUT Representante Legal
+                    RUT Representante Legal{" "}
+                    <span className="text-red-500">*</span>
                   </label>
                   <ObserverInput
                     type="text"
@@ -732,7 +738,7 @@ export function DatosDenunciadoForm() {
 
       <div className="mt-6 w-full">
         <div>
-          <h2> 3.- Submaterias relacionadas</h2>
+          <h2> 2.1- Submaterias relacionadas</h2>
           <div>
             <label className="block text-sm font-medium mb-2">
               Ambito <span className="text-red-500">*</span>

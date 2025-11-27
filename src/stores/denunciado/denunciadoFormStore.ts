@@ -172,6 +172,18 @@ class DenunciadoFormStore {
         if (!value || value === "") return "La nacionalidad es obligatoria";
         return null;
       },
+      ambito: (value) => {
+        if (!value || value === "") return "El ámbito es obligatorio";
+        return null;
+      },
+      materia: (value) => {
+        if (!value || value === "") return "La materia es obligatoria";
+        return null;
+      },
+      submateria: (value) => {
+        if (!value || value === "") return "La submateria es obligatoria";
+        return null;
+      },
     };
 
     if (validators[field]) {

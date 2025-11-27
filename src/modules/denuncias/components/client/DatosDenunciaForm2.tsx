@@ -1,8 +1,6 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import { Input } from "@/global/components/ui/Input";
-import { Select } from "@/global/components/ui/Select";
 import { Alert, AlertDescription } from "@/global/components/ui/Alert";
 import { Button } from "@/global/components/ui/Button";
 import { TipoDenuncia } from "@/global/interfaces/tipo_denuncia";
@@ -103,24 +101,55 @@ export function DatosDenunciaForm() {
 
   // Sincronizar el número de expediente del contexto con el formulario
   useEffect(() => {
-    if (numeroExpediente && numeroExpediente !== denunciaFormStore.getValue("numeroExpediente")) {
+    if (
+      numeroExpediente &&
+      numeroExpediente !== denunciaFormStore.getValue("numeroExpediente")
+    ) {
       // onChange("numeroExpediente", numeroExpediente);
     }
   }, [numeroExpediente]);
 
   useEffect(() => {
-    denunciaFormStore.initialize({
-      numeroExpediente: "",
-      tipoDenunciaId: "",
-      numeroAdc: "",
-      numeroFiscalizacion: "",
-      nombreInspector: "",
-      oficina: "",
-      fechaDenuncia: "",
-      fechaAudiencia: "",
-      coordenadasLugarControlado: "",
-      coordenadasEstablecimiento: [],
-    });
+    // Solo inicializar si no hay datos previos en el store
+    const denunciaValues = denunciaFormStore.getValues();
+    const hasDataDenuncia =
+      Object.keys(denunciaValues).length > 0 &&
+      Object.values(denunciaValues).some(
+        (value) =>
+          value !== "" &&
+          value !== null &&
+          value !== undefined &&
+          (Array.isArray(value) ? value.length > 0 : true),
+      );
+
+    if (!hasDataDenuncia) {
+      denunciaFormStore.initialize({
+        numeroExpediente: "",
+        tipoDenunciaId: "",
+        numeroAdc: "",
+        numeroFiscalizacion: "",
+        nombreInspector: "",
+        oficina: "",
+        fechaDenuncia: "",
+        fechaAudiencia: "",
+        coordenadasLugarControlado: "",
+        coordenadasEstablecimiento: [],
+      });
+    }
+
+    const coordenadasValues = coordenadasFormStore.getValues();
+    const hasDataCoordenadas =
+      Object.keys(coordenadasValues).length > 0 &&
+      Object.values(coordenadasValues).some(
+        (value) => value !== "" && value !== null && value !== undefined,
+      );
+
+    if (!hasDataCoordenadas) {
+      coordenadasFormStore.initialize({
+        longitud: "",
+        latitud: "",
+      });
+    }
   }, []);
 
   const handleSubmitStore = () => {
@@ -152,7 +181,10 @@ export function DatosDenunciaForm() {
   };
 
   const handleAddCoordenadaPoligono = () => {
-    if (!coordenadasFormStore.validateAll()) {
+    const errors = coordenadasFormStore.validateAll();
+    const tieneErrores = Object.values(errors).some((error) => error);
+
+    if (tieneErrores) {
       return;
     }
 
@@ -167,7 +199,7 @@ export function DatosDenunciaForm() {
       nuevaListaCoordenadas,
     );
 
-    console.log(denunciaFormStore.getValues());
+    resetCoordenada();
   };
 
   const validateForm = (): boolean => {
@@ -317,14 +349,19 @@ export function DatosDenunciaForm() {
   };
 
   const handleCoordenadasPoligonoMapa = () => {
-    const coordenadaLista: any[] =
-      coordenadasPoligonosList.length === 0
+    const coordenadaLista: any[] = !denunciaFormStore.getValue(
+      "coordenadasEstablecimiento",
+    )
+      ? []
+      : denunciaFormStore.getValue("coordenadasEstablecimiento").length === 0
         ? []
-        : coordenadasPoligonosList.map((coordenada) => [
-            coordenada.longitud,
-            coordenada.latitud,
-          ]);
-    return coordenadaLista.length !== 0 ? coordenadaLista : [];
+        : denunciaFormStore
+            .getValue("coordenadasEstablecimiento")
+            .map((coordenada: any) => [
+              coordenada.longitud,
+              coordenada.latitud,
+            ]);
+    return coordenadaLista;
   };
 
   const getNombreFiscalizador = (id: string): string => {

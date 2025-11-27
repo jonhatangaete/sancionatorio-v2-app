@@ -2,18 +2,12 @@
 
 import React, { useState, useEffect } from "react";
 import { Button } from "@/global/components/ui/Button";
-import { useToast } from "@/global/components/ui/Toast";
 import { ProcesoInfraccionalPageClient } from "./ProcesoInfraccionalPageClient";
 import { RefreshCw } from "lucide-react";
-import EnDesarrolloPage from "@/app/en-desarrollo/page";
-import { useUserInfo } from "@/global/hooks/useUserInfo";
 import { getUserContext } from "@/global/context/UserContext";
 
 export function DenunciasPageClient() {
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-  const { addToast } = useToast();
-
   const [formView, setFormView] = useState<string>("denuncia");
 
   const handleFormView = (form: string) => {
@@ -25,27 +19,9 @@ export function DenunciasPageClient() {
   useEffect(() => {
     setLoading(loadingUser);
     if (!loadingUser && !user) {
-      // console.log("No hay usuario")
       return;
     }
   }, [loadingUser, user]);
-
-  // useEffect(() => {
-  //   const fetchUsuario = async () => {
-  //     try {
-  //       console.log("loading:", loading);
-  //       setLoading(true);
-  //       setError(null);
-  //       console.log(user);
-  //     } catch (err) {
-  //       setError("Error de conexión al cargar los roles");
-  //       console.error("Error loading roles:", err);
-  //     } finally {
-  //       // setLoading(false);
-  //     }
-  //   };
-  //   fetchUsuario();
-  // }, []);
 
   if (loading) {
     return (

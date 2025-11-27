@@ -174,13 +174,6 @@ export function DatosDenunciadoForm({
   };
 
   const handleSearchDenunciado = async () => {
-    // TODO: Implementar servicio de búsqueda de denunciado
-    // Este servicio debe:
-    // 1. Validar que haya una identificación ingresada
-    // 2. Llamar al endpoint de búsqueda del backend (cuando esté disponible)
-    // 3. Si encuentra resultados, prellenar el formulario con los datos
-    // 4. Si no encuentra, mostrar un mensaje o abrir el diálogo de búsqueda avanzada
-
     if (!formData.identificacion || formData.identificacion.trim() === "") {
       setSaveError(
         "Debe ingresar una identificación para realizar la búsqueda",
@@ -192,8 +185,6 @@ export function DatosDenunciadoForm({
     setSaveError(null);
 
     try {
-      // TODO: Reemplazar con la llamada real al servicio
-      // Ejemplo:
       const result = await searchDenunciasDenunciadoByIdentificacion(
         formData.identificacion,
       );
@@ -613,7 +604,6 @@ export function DatosDenunciadoForm({
         </Button>
       </div>
 
-      {/* Denuncias denunciado dialog */}
       <DenunciasDenunciadoDialog
         open={isDenunciasDenunciadoOpen}
         onClose={() => setIsDenunciasDenunciadoOpen(false)}

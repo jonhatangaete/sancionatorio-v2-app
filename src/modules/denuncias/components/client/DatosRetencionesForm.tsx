@@ -17,13 +17,21 @@ import {
 interface DatosRetencionesFormProps {
   open: boolean;
   onClose: () => void;
+  onUpdate: (retencion: RetencionFormData) => void;
   onSuccess: (retencion: RetencionFormData) => void;
+  retencion: RetencionFormData | null;
+  retencionIndex: number | null;
+  onFormReset?: () => void;
 }
 
 export function DatosRetencionesForm({
   open,
   onClose,
   onSuccess,
+  onUpdate,
+  retencion,
+  retencionIndex,
+  onFormReset,
 }: DatosRetencionesFormProps) {
   const [formData, setFormData] = useState<RetencionFormData>({
     ambito: "",
@@ -36,6 +44,16 @@ export function DatosRetencionesForm({
     cantidad: "",
     destinoObservaciones: "",
   });
+  const [isUpdating, setIsUpdating] = useState(false);
+
+  useEffect(() => {
+    if (retencion) {
+      setFormData(retencion);
+      setIsUpdating(true);
+    } else {
+      setIsUpdating(false);
+    }
+  }, [retencion, open]);
 
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [error, setError] = useState<string | null>(null);
@@ -44,12 +62,12 @@ export function DatosRetencionesForm({
   useEffect(() => {
     if (formData.ambito) {
       const materiasFiltradas = MATERIAS.filter(
-        (m) => m.ambito === formData.ambito
+        (m) => m.ambito === formData.ambito,
       );
       setMateriasDisponibles(materiasFiltradas);
-      
+
       const materiaActualValida = materiasFiltradas.find(
-        (m) => m.value === formData.materia
+        (m) => m.value === formData.materia,
       );
       if (!materiaActualValida && formData.materia) {
         setFormData((prev) => ({ ...prev, materia: "" }));
@@ -122,12 +140,27 @@ export function DatosRetencionesForm({
     }
 
     try {
-      console.log('Form data to submit:', formData);
       onSuccess(formData);
       handleReset();
     } catch (err) {
-      console.error("Error al guardar retención:", err);
       setError("Error al guardar los datos de retención");
+    }
+  };
+
+  const handleUpdate = async () => {
+    setError(null);
+
+    if (!validateForm()) {
+      setError("Por favor, corrija los errores en el formulario");
+      return;
+    }
+
+    try {
+      onUpdate(formData);
+      handleReset();
+      setIsUpdating(false);
+    } catch (err) {
+      setError("Error al actualizar los datos de retención");
     }
   };
 
@@ -145,10 +178,19 @@ export function DatosRetencionesForm({
     });
     setFieldErrors({});
     setError(null);
+    setIsUpdating(false);
+  };
+
+  const handleClose = () => {
+    handleReset();
+    if (onFormReset) {
+      onFormReset();
+    }
+    onClose();
   };
 
   return (
-    <Dialog open={open} onClose={onClose} maxWidth="4xl">
+    <Dialog open={open} onClose={handleClose} maxWidth="4xl">
       <div className="space-y-6">
         <div className="border-b pb-4">
           <h2 className="text-xl font-semibold">Formulario de Retenciones</h2>
@@ -284,7 +326,9 @@ export function DatosRetencionesForm({
               ))}
             </Select>
             {fieldErrors.atributo && (
-              <p className="text-red-500 text-xs mt-1">{fieldErrors.atributo}</p>
+              <p className="text-red-500 text-xs mt-1">
+                {fieldErrors.atributo}
+              </p>
             )}
           </div>
 
@@ -327,7 +371,9 @@ export function DatosRetencionesForm({
               step="0.01"
             />
             {fieldErrors.cantidad && (
-              <p className="text-red-500 text-xs mt-1">{fieldErrors.cantidad}</p>
+              <p className="text-red-500 text-xs mt-1">
+                {fieldErrors.cantidad}
+              </p>
             )}
           </div>
         </div>
@@ -359,13 +405,17 @@ export function DatosRetencionesForm({
         </div>
 
         <div className="flex justify-end gap-2 pt-4 border-t">
-          <Button variant="outline" onClick={onClose}>
+          <Button variant="outline" onClick={handleClose}>
             Cancelar
           </Button>
           <Button variant="secondary" onClick={handleReset}>
             Limpiar
           </Button>
-          <Button onClick={handleSubmit}>Guardar Retención</Button>
+          {isUpdating ? (
+            <Button onClick={handleUpdate}>Actualizar Retención</Button>
+          ) : (
+            <Button onClick={handleSubmit}>Guardar Retención</Button>
+          )}
         </div>
       </div>
     </Dialog>
