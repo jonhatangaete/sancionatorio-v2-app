@@ -1,7 +1,5 @@
 // Constante para la URL base de la API
-const API_BASE_URL =
-  process.env.NEXT_PUBLIC_API_BASE_URL ||
-  "https://desa-sag-sancionatoriov2-api.apps.nofxqh48.eastus.aroapp.io";
+const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL;
 
 // Definición de tipos para Permiso
 export interface Permiso {
@@ -268,7 +266,6 @@ export async function asignarPermisosARol(
   permisosData: { permisos: { permisoId: number; concedido: boolean }[] },
 ): Promise<PermisosRolResponse> {
   try {
-
     const response = await fetch(
       `${API_BASE_URL}/api/v1/roles/${rolId}/permisos`,
       {

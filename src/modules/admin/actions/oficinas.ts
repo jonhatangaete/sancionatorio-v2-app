@@ -1,6 +1,6 @@
 // URL base para la API de oficinas (API externa que requiere VPN)
-const OFICINAS_API_BASE = process.env.NEXT_PUBLIC_OFICINAS_API_URL || process.env.OFICINAS_API_URL || 'https://desa-transversal-apiusuario.apps.nofxqh48.eastus.aroapp.io';
-
+const OFICINAS_API_BASE =
+  process.env.NEXT_PUBLIC_OFICINAS_API_URL || process.env.OFICINAS_API_URL;
 export interface ZonaCobertura {
   codigoRegion: number;
   codigoComuna: number;

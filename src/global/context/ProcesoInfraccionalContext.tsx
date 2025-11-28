@@ -196,7 +196,7 @@ export function useProcesoInfraccional() {
   const context = useContext(ProcesoInfraccionalContext);
   if (context === undefined) {
     throw new Error(
-      "useProcesoInfraccional must be used within a ProcesoInfraccionalProvider",
+      "useProcesoInfraccional debe ser usado en proveedor de contexto de ProcesoInfraccional, por favor por favor verifique que el componente que lo usa esta dentro de un ProcesoInfraccionalProvider",
     );
   }
   return context;

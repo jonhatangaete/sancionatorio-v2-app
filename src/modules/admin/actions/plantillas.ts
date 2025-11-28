@@ -1,7 +1,4 @@
-
-const API_BASE_URL =
-  process.env.NEXT_PUBLIC_API_BASE_URL ||
-  "https://desa-sag-sancionatoriov2-api.apps.nofxqh48.eastus.aroapp.io";
+const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL;
 
 export interface Plantilla {
   id: number;
@@ -49,7 +46,7 @@ export interface PlantillasFilters {
 
 // Obtener todas las plantillas con paginación
 export async function getPlantillas(
-  filters?: PlantillasFilters
+  filters?: PlantillasFilters,
 ): Promise<PlantillasResponse> {
   try {
     const params = new URLSearchParams();
@@ -88,7 +85,7 @@ export async function getPlantillas(
     if (!response.ok) {
       const errorData = await response.json();
       throw new Error(
-        errorData.message || `HTTP error! status: ${response.status}`
+        errorData.message || `HTTP error! status: ${response.status}`,
       );
     }
 
@@ -117,7 +114,7 @@ export async function getPlantillasActivas(): Promise<{
     if (!response.ok) {
       const errorData = await response.json();
       throw new Error(
-        errorData.message || `HTTP error! status: ${response.status}`
+        errorData.message || `HTTP error! status: ${response.status}`,
       );
     }
 
@@ -136,8 +133,8 @@ export async function getPlantillasActivas(): Promise<{
 export function normalizarNombrePlantilla(nombre: string): string {
   return nombre
     .trim() // Eliminar espacios al inicio y final
-    .replace(/\s+/g, '_') // Reemplazar uno o más espacios con guión bajo
-    .replace(/[^\wáéíóúüñÁÉÍÓÚÜÑ\-_.]/g, '') // Mantener letras con tildes y ñ
+    .replace(/\s+/g, "_") // Reemplazar uno o más espacios con guión bajo
+    .replace(/[^\wáéíóúüñÁÉÍÓÚÜÑ\-_.]/g, "") // Mantener letras con tildes y ñ
     .toLowerCase(); // Convertir a minúsculas para consistencia
 }
 
@@ -145,7 +142,7 @@ export function normalizarNombrePlantilla(nombre: string): string {
 export async function downloadPlantilla(
   plantillaId: number,
   plantillaNombre: string,
-  formato: "pdf" | "docx"
+  formato: "pdf" | "docx",
 ): Promise<void> {
   try {
     const url = `${API_BASE_URL}/api/v1/plantillas/${plantillaId}/generate?formato=${formato}`;
@@ -160,7 +157,7 @@ export async function downloadPlantilla(
     if (!response.ok) {
       const errorData = await response.json();
       throw new Error(
-        errorData.message || `HTTP error! status: ${response.status}`
+        errorData.message || `HTTP error! status: ${response.status}`,
       );
     }
 
@@ -176,7 +173,7 @@ export async function downloadPlantilla(
 
     if (contentDisposition) {
       const matches = /filename[^;=\n]*=((['"]).*?\2|[^;\n]*)/.exec(
-        contentDisposition
+        contentDisposition,
       );
       if (matches != null && matches[1]) {
         filename = matches[1].replace(/['"]/g, "");

@@ -10,7 +10,6 @@ export function useUserInfo() {
 
   const getTokenLocalStorage = () => {
     const llaveAuthTokenLocalStorage = "auth_token";
-    console.log("Token:", localStorage.getItem("auth_token"));
     return localStorage.getItem(llaveAuthTokenLocalStorage) ?? "";
   };
 

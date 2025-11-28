@@ -19,6 +19,8 @@ const geistSans = Geist({
   subsets: ["latin"],
 });
 
+const URL_BASE_ARCGIS = process.env.URL_BASE_ARCGIS;
+
 const geistMono = Geist_Mono({
   variable: "--font-geist-mono",
   subsets: ["latin"],
@@ -51,9 +53,7 @@ function InactivityHandler({
 
     // // Redirigir al login
     // router.push("/auth/login");
-    const apiUrl =
-      process.env.NEXT_PUBLIC_API_BASE_URL ||
-      "https://desa-sag-sancionatoriov2-api.apps.nofxqh48.eastus.aroapp.io";
+    const apiUrl = process.env.NEXT_PUBLIC_API_BASE_URL;
     const frontendUrl = window.location.origin;
 
     // Redirigir al endpoint de logout con la URL de redirección
@@ -65,7 +65,6 @@ function InactivityHandler({
     if (!isAuthRouteRef.current) {
       const toastId = `inactivity-warning-${Date.now()}`;
       warningToastIdRef.current = toastId;
-      console.log("[Layout] Mostrando advertencia de inactividad");
       addToast({
         id: toastId,
         title: "⚠️ Advertencia de inactividad",
@@ -86,14 +85,12 @@ function InactivityHandler({
         toastElement.remove();
       }
       warningToastIdRef.current = null;
-      console.log("[Layout] Advertencia eliminada por actividad");
     }
   }, []);
 
   // Handler para timeout - usar useRef para evitar dependencias
   const handleTimeout = useCallback(() => {
     if (!isAuthRouteRef.current) {
-      console.log("[Layout] Sesión cerrada por inactividad");
       addToast({
         title: "Sesión cerrada",
         description: "Tu sesión se cerró por inactividad.",
@@ -106,8 +103,8 @@ function InactivityHandler({
   // Configurar timeout de inactividad
   // Advertencia a los 15 minutos, cierre a los 18 minutos
   useInactivityTimeout({
-    warningTimeout: 2 * 60 * 1000, // 1 minuto para pruebas (15 minutos en producción)
-    timeout: 500 * 60 * 1000, // 3 minutos para pruebas (18 minutos adicionales)
+    warningTimeout: 15 * 60 * 1000, // 1 minuto para pruebas (15 minutos en producción)
+    timeout: 18 * 60 * 1000, // 3 minutos para pruebas (18 minutos adicionales)
     onWarning: handleWarning,
     onActivityAfterWarning: handleActivityAfterWarning,
     onTimeout: handleTimeout,
@@ -177,7 +174,6 @@ export default function RootLayout({
       ?.split("=")[1];
 
     if (!token && !cookieToken) {
-      console.log("[Layout] No hay token, redirigiendo a login");
       router.push("/auth/login");
     } else {
       setIsCheckingAuth(false);
@@ -193,7 +189,6 @@ export default function RootLayout({
     document.cookie = "auth_token=; path=/; max-age=0";
 
     // // Redirigir al login
-    // router.push("/auth/login");
     const apiUrl = process.env.NEXT_PUBLIC_API_BASE_URL;
     const frontendUrl = window.location.origin;
 
@@ -206,9 +201,9 @@ export default function RootLayout({
       <head>
         <link
           rel="stylesheet"
-          href="https://js.arcgis.com/4.18/esri/themes/light/main.css"
+          href={`${URL_BASE_ARCGIS}/esri/themes/light/main.css`}
         />
-        <script src="https://js.arcgis.com/4.18/"></script>
+        <script src={`${URL_BASE_ARCGIS}/`}></script>
       </head>
       <body
         className={`${geistSans.variable} ${geistMono.variable} antialiased`}

@@ -29,7 +29,7 @@ export function MapComponent({
           await mapView.goTo({ center: [lon, lat], zoom: 8 });
         }
       } catch (err) {
-        if (!canceled) console.warn("goTo cancelado o mapa destruido");
+        if (!canceled) return;
       }
     })();
 
@@ -77,7 +77,7 @@ export function MapComponent({
         setMapView(view);
         addPoint(ubicacion[0], ubicacion[1]);
       } catch (error) {
-        console.error("Error al inicializar el mapa:", error);
+        return;
       }
     };
 
@@ -143,9 +143,7 @@ export function MapComponent({
       link.href = imageUrl;
       link.download = `Captura_Mapa_${id}.png`;
       link.click();
-    } catch (error) {
-      console.error("Error al tomar la captura de pantalla:", error);
-    }
+    } catch (error) {}
   };
 
   const addPoint = (lon: number, lat: number) => {

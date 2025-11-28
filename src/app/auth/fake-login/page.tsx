@@ -8,9 +8,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { getUserContext } from "@/global/context/UserContext";
 
-const API_BASE_URL =
-  process.env.NEXT_PUBLIC_API_BASE_URL ||
-  "https://desa-sag-sancionatoriov2-api.apps.nofxqh48.eastus.aroapp.io";
+const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL;
 
 export default function FakeLoginPage() {
   const { addToast } = useToast();
@@ -40,7 +38,6 @@ export default function FakeLoginPage() {
         body: JSON.stringify({ email }),
       });
 
-      console.log("Response:", response);
       const data = await response.json();
 
       if (response.ok) {

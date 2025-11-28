@@ -155,7 +155,6 @@ export function DatosDenunciaForm() {
   const handleSubmitStore = () => {
     const errors = denunciaFormStore.validateAll();
     const tieneErrores = Object.values(errors).some((error) => error);
-    console.log("DATA ENVIADA:", denunciaFormStore.getValues());
     if (tieneErrores) {
       alert("Hay errores en el formulario");
       return;
@@ -168,7 +167,6 @@ export function DatosDenunciaForm() {
       const result = await getTiposDenunciaActivos();
       setTiposDenuncia(result.data);
     } catch (err) {
-      console.error("Error al cargar tipos de denuncia:", err);
       setError("Error al cargar los tipos de denuncia");
     } finally {
       setLoading(false);
@@ -177,7 +175,6 @@ export function DatosDenunciaForm() {
 
   const handleDateChange = (store: any, field: string, value: any) => {
     store.setValue(field, value);
-    console.log(store.getValues());
   };
 
   const handleAddCoordenadaPoligono = () => {
@@ -225,7 +222,6 @@ export function DatosDenunciaForm() {
     setSaveError(null);
     const errors = denunciaFormStore.validateAll();
     const tieneErrores = Object.values(errors).some((error) => error);
-    console.log("DATA ENVIADA:", denunciaFormStore.getValues());
     if (tieneErrores) {
       setSaveError("Por favor, complete todos los campos obligatorios");
       return;
@@ -309,8 +305,6 @@ export function DatosDenunciaForm() {
   ) => {
     setIsUpdatingCoordenada(true);
     setIndexCoordenadaEditar(index);
-    console.log(indexCoordenadaEditar);
-    console.log(index);
     coordenadasFormStore.initialize(coordenada);
   };
 

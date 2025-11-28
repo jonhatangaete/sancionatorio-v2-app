@@ -89,10 +89,11 @@ export function DatosDenunciadoForm() {
   useEffect(() => {
     // Solo inicializar si no hay datos previos en el store
     const denunciadoValues = denunciadoFormStore.getValues();
-    const hasData = Object.keys(denunciadoValues).length > 0 && 
-                    Object.values(denunciadoValues).some(value => 
-                      value !== "" && value !== null && value !== undefined
-                    );
+    const hasData =
+      Object.keys(denunciadoValues).length > 0 &&
+      Object.values(denunciadoValues).some(
+        (value) => value !== "" && value !== null && value !== undefined,
+      );
 
     if (!hasData) {
       denunciadoFormStore.initialize({
@@ -127,7 +128,6 @@ export function DatosDenunciadoForm() {
       setNacionalidades(catalogos.nacionalidades);
       setRegiones(catalogos.regiones);
     } catch (err) {
-      console.error("Error al cargar los catálogos:", err);
       setError("Error al cargar los datos del formulario");
     } finally {
       setLoading(false);
@@ -145,7 +145,7 @@ export function DatosDenunciadoForm() {
         setComunas(response.comunas);
       }
     } catch (error) {
-      console.error("Error al cargar comunas:", error);
+      return;
     }
   };
 
@@ -220,11 +220,10 @@ export function DatosDenunciadoForm() {
 
   const handleSaveDenunciado = async () => {
     setSaveError(null);
-    console.log(denunciadoFormStore.getValues());
 
     const errors = denunciadoFormStore.validateAll();
     const tieneErrores = Object.values(errors).some((error) => error);
-    
+
     if (tieneErrores) {
       setSaveError("Por favor, complete todos los campos obligatorios");
       return;
@@ -256,7 +255,6 @@ export function DatosDenunciadoForm() {
         persistProcesoToSession();
       }
     } catch (err) {
-      console.error("Error al guardar denunciado:", err);
       setSaveError(
         err instanceof Error ? err.message : "Error desconocido al guardar",
       );
@@ -294,9 +292,6 @@ export function DatosDenunciadoForm() {
       );
       if (result.success && result.data) {
         // Prellenar formulario con los datos encontrados
-        // onChange("nombre", result.data.nombre);
-        // onChange("primerApellido", result.data.primerApellido);
-        // ... otros campos
         setIsDenunciasDenunciadoOpen(true);
         setDenunciasDenunciado(result.data);
       }
@@ -304,7 +299,6 @@ export function DatosDenunciadoForm() {
       // Temporalmente abre el diálogo hasta que se implemente el servicio
       setIsDenunciasDenunciadoOpen(true);
     } catch (err) {
-      console.error("Error al buscar denunciado:", err);
       setSaveError(
         err instanceof Error ? err.message : "Error al buscar denunciado",
       );

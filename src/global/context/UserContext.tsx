@@ -37,6 +37,8 @@ export const UserProvider = ({ children }: { children: ReactNode }) => {
 export const getUserContext = () => {
   const context = useContext(UserContext);
   if (!context)
-    throw new Error("getUserContext debe usarse dentro de un UserProvider");
+    throw new Error(
+      "getUserContext debe usarse dentro de un proveedor de contexto de User, por favor verifique que el componente que lo usa esta dentro de un UserProvider",
+    );
   return context;
 };

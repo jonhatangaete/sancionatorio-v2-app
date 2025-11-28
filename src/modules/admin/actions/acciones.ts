@@ -1,9 +1,5 @@
-
 // Constante para la URL base de la API
-const API_BASE_URL =
-  process.env.NEXT_PUBLIC_API_BASE_URL ||
-  "https://desa-sag-sancionatoriov2-api.apps.nofxqh48.eastus.aroapp.io";
-
+const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL;
 // Definición de tipos para Accion
 export interface Accion {
   id: number;
@@ -22,15 +18,12 @@ export interface AccionesActivasResponse {
 // Obtener acciones activas para formularios
 export async function getAccionesActivas(): Promise<AccionesActivasResponse> {
   try {
-    const response = await fetch(
-      `${API_BASE_URL}/api/v1/acciones/activas`,
-      {
-        method: "GET",
-        headers: {
-          "Content-Type": "application/json",
-        },
+    const response = await fetch(`${API_BASE_URL}/api/v1/acciones/activas`, {
+      method: "GET",
+      headers: {
+        "Content-Type": "application/json",
       },
-    );
+    });
 
     if (!response.ok) {
       throw new Error(`HTTP error! status: ${response.status}`);

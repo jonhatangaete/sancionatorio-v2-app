@@ -1,6 +1,4 @@
-const API_BASE_URL =
-  process.env.NEXT_PUBLIC_API_BASE_URL ||
-  "https://desa-sag-sancionatoriov2-api.apps.nofxqh48.eastus.aroapp.io";
+const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL;
 
 function getAuthToken(): string | null {
   if (typeof window === "undefined") return null;
@@ -14,7 +12,7 @@ interface FetchOptions extends RequestInit {
 
 export async function apiClient(
   endpoint: string,
-  options: FetchOptions = {}
+  options: FetchOptions = {},
 ): Promise<Response> {
   const { skipAuth = false, headers = {}, ...restOptions } = options;
 
@@ -31,8 +29,8 @@ export async function apiClient(
     }
   }
 
-  const url = endpoint.startsWith("http") 
-    ? endpoint 
+  const url = endpoint.startsWith("http")
+    ? endpoint
     : `${API_BASE_URL}${endpoint}`;
 
   return fetch(url, {

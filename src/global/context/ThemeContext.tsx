@@ -39,6 +39,6 @@ export const ThemeProvider = ({ children }: { children: ReactNode }) => {
 
 export const useTheme = () => {
   const context = useContext(ThemeContext);
-  if (!context) throw new Error('useTheme debe usarse dentro de un ThemeProvider');
+  if (!context) throw new Error('useTheme debe usarse dentro de un proveedor de contexto de Theme, por favor verifique que el componente que lo usa esta dentro de un ThemeProvider');
   return context;
 };

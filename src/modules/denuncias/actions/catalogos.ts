@@ -4,9 +4,7 @@ import { NacionalidadesResponse } from "@/global/interfaces/nacionalidades_respo
 import { CatalogosResponse } from "@/global/interfaces/catalogos_response";
 import { getRegiones } from "@/modules/admin/actions/regiones";
 
-const API_BASE_URL =
-  process.env.NEXT_PUBLIC_API_BASE_URL ||
-  "https://desa-sag-sancionatoriov2-api.apps.nofxqh48.eastus.aroapp.io";
+const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL;
 
 export async function getTiposIdentificacionActivos(): Promise<TiposIdentificacionResponse> {
   try {
@@ -88,19 +86,23 @@ export async function getNacionalidadesActivas(): Promise<NacionalidadesResponse
 
 export async function getCatalogosFormularioDenunciado(): Promise<CatalogosResponse> {
   try {
-    const [tiposIdentResponse, tiposPersonaResponse, nacionalidadesResponse, regionesResponse] =
-      await Promise.all([
-        getTiposIdentificacionActivos(),
-        getTiposPersonaActivos(),
-        getNacionalidadesActivas(),
-        getRegiones()
-      ]);
+    const [
+      tiposIdentResponse,
+      tiposPersonaResponse,
+      nacionalidadesResponse,
+      regionesResponse,
+    ] = await Promise.all([
+      getTiposIdentificacionActivos(),
+      getTiposPersonaActivos(),
+      getNacionalidadesActivas(),
+      getRegiones(),
+    ]);
 
     return {
       tiposIdentificacion: tiposIdentResponse.data,
       tiposPersona: tiposPersonaResponse.data,
       nacionalidades: nacionalidadesResponse.data,
-      regiones: regionesResponse.data
+      regiones: regionesResponse.data,
     };
   } catch (error) {
     console.error(

@@ -28,7 +28,9 @@ export function ConfigProvider({
 export function useConfig() {
   const context = useContext(ConfigContext);
   if (!context) {
-    throw new Error("useConfig must be used within a ConfigProvider");
+    throw new Error(
+      "useConfig debe usarse dentro de un proveedor de contexto de Config, por favor por favor verifique que el componente que lo usa esta dentro de un ConfigProvider",
+    );
   }
   return context;
 }

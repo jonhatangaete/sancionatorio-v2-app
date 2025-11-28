@@ -1,13 +1,11 @@
 import { loadModules } from "esri-loader";
 
 // Configuración de prueba para build
-const URLS = {
-  url_arcgis: "https://js.arcgis.com/4.18/init.js",
-};
+const URL_ARCGIS = process.env.NEXT_PUBLIC_URL_ARCGIS;
 
 export async function loadEsriModules(modules: string[]): Promise<any[]> {
   return loadModules(modules, {
-    url: URLS.url_arcgis,
+    url: URL_ARCGIS,
   });
 }
 

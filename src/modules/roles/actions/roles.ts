@@ -32,9 +32,7 @@ export interface RolesFilters {
 }
 
 // Constante para la URL base de la API
-const API_BASE_URL =
-  process.env.NEXT_PUBLIC_API_BASE_URL ||
-  "https://desa-sag-sancionatoriov2-api.apps.nofxqh48.eastus.aroapp.io";
+const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL;
 
 // Obtener lista de roles con paginación y filtros
 export async function getRoles(
@@ -53,7 +51,6 @@ export async function getRoles(
       params.append("sort", filters.sort);
 
     const url = `${API_BASE_URL}/api/v1/roles${params.toString() ? `?${params.toString()}` : ""}`;
-
 
     const response = await fetch(url, {
       method: "GET",

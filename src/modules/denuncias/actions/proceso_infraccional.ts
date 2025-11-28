@@ -97,7 +97,6 @@ export async function createProcesoInfraccional(
       message: "Proceso creado exitosamente",
     };
   } catch (error) {
-    console.error("Error al crear proceso infraccional:", error);
     return {
       success: false,
       error:
@@ -131,7 +130,6 @@ export async function unlockNumeroExpediente(
       message: "Número de expediente desbloqueado exitosamente",
     };
   } catch (error) {
-    console.error("Error al desbloquear número de expediente:", error);
     return {
       success: false,
       error:
@@ -164,7 +162,6 @@ export async function generateNumeroExpediente(
       message: "Numero expediente generado exitosamente",
     };
   } catch (error: any) {
-    console.log("Error al generar numero expediente:", error);
     return {
       success: false,
       error:
@@ -200,7 +197,6 @@ export async function searchDenunciasDenunciadoByIdentificacion(
       message: "Denuncias del denunciado encontradas exitosamente",
     };
   } catch (error: any) {
-    console.log("Error al buscar denuncias del denunciado:", error);
     return {
       success: false,
       error:
@@ -279,7 +275,6 @@ export async function saveDenuncia(
       message: "Denuncia guardada exitosamente",
     };
   } catch (error) {
-    console.error("Error al guardar denuncia:", error);
     return {
       success: false,
       error:
@@ -360,7 +355,6 @@ export async function saveDenunciado(
       message: "Denunciado guardado exitosamente",
     };
   } catch (error) {
-    console.error("Error al guardar denunciado:", error);
     return {
       success: false,
       error:
@@ -389,7 +383,6 @@ export async function getProcesoInfraccional(
       data: result.data,
     };
   } catch (error) {
-    console.error("Error al obtener proceso infraccional:", error);
     return {
       success: false,
       error: error instanceof Error ? error.message : "Error desconocido",
@@ -438,9 +431,7 @@ export async function loadProceso(
           denuncia = denunciaResult.data[0];
         }
       }
-    } catch (error) {
-      console.warn("No se pudo cargar la denuncia:", error);
-    }
+    } catch (error) {}
 
     try {
       const denunciadoResponse = await apiClient(
@@ -456,9 +447,7 @@ export async function loadProceso(
           denunciado = denunciadoResult.data[0];
         }
       }
-    } catch (error) {
-      console.warn("No se pudo cargar el denunciado:", error);
-    }
+    } catch (error) {}
 
     return {
       success: true,
@@ -470,7 +459,6 @@ export async function loadProceso(
       message: "Proceso cargado exitosamente",
     };
   } catch (error) {
-    console.error("Error al cargar proceso completo:", error);
     return {
       success: false,
       error:

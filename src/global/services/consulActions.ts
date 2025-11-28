@@ -215,7 +215,6 @@ export async function getConsulConfig(env: string) {
         }
 
         const configKey = `${env}/${appName}/config`;
-        console.log(`🔍 Buscando configuración en: ${configKey}`);
         const valueStr = await getKVValue(configKey);
 
         if (!valueStr) {
@@ -271,7 +270,6 @@ export async function getConfig() {
         const config = await getConsulConfig(env);
         return config;
     } catch (error) {
-        console.error("❌ Error getting config:", error);
         throw error;
     }
 }
@@ -281,18 +279,21 @@ export async function getConfigValue(key: string) {
         const valueStr = await getKVValue(key);
 
         if (!valueStr) {
-            console.warn(`⚠️ No value found for key: ${key}`);
+            console.warn(`⚠️ No se encontro valor para la llave: ${key}`);
             return null;
         }
 
         try {
             return JSON.parse(valueStr);
         } catch (error) {
-            console.error(`❌ Error parsing JSON for key ${key}:`, error);
+            console.error(
+                `❌ Error parseando el vaor para la llave ${key}:`,
+                error,
+            );
             return null;
         }
     } catch (error) {
-        console.error(`❌ Error getting value for key ${key}:`, error);
+        console.error(`❌ Error obteniendo el valor ${key}:`, error);
         return null;
     }
 }
@@ -307,7 +308,7 @@ export async function setEnvironmentVariables() {
             // Verificar si tenemos la configuración
             if (!config) {
                 console.error(
-                    "❌ No configuration available to set environment variables",
+                    "❌ No hay configuracion disponible para establecer las variables de entorno",
                 );
                 throw new Error(
                     "No configuration available to set environment variables",
@@ -339,7 +340,7 @@ export async function setEnvironmentVariables() {
 
         return true;
     } catch (error) {
-        console.error("❌ Error setting environment variables:", error);
+        console.error("❌ Error estableciendo las variables de entorno", error);
         throw error;
     }
 }
@@ -365,7 +366,6 @@ export async function registerService(serviceDetails: {
             body: JSON.stringify(serviceDetails),
         });
     } catch (error) {
-        console.error("❌ Error registering service:", error);
         throw error;
     }
 }
@@ -376,7 +376,6 @@ export async function deregisterService(serviceId: string) {
             method: "PUT",
         });
     } catch (error) {
-        console.error("❌ Error deregistering service:", error);
         throw error;
     }
 }

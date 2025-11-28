@@ -218,13 +218,11 @@ export function ProcesoInfraccionalPageClient() {
   }, [numeroExpediente]);
 
   const handleAddRetencion = (retencion: RetencionFormData) => {
-    console.log("handleAddRetencion called with:", retencion);
     setProcesoData((prev) => {
       const updatedData = {
         ...prev,
         retenciones: [...prev.retenciones, retencion],
       };
-      console.log("Updated proceso data:", updatedData);
       return updatedData;
     });
   };

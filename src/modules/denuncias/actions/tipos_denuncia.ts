@@ -1,9 +1,7 @@
 import { getUserContext } from "@/global/context/UserContext";
 import { TiposDenunciaResponse } from "@/global/interfaces/tipos_denuncia_response";
 
-const API_BASE_URL =
-  process.env.NEXT_PUBLIC_API_BASE_URL ||
-  "https://desa-sag-sancionatoriov2-api.apps.nofxqh48.eastus.aroapp.io";
+const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL;
 
 export async function getTiposDenunciaActivos(): Promise<TiposDenunciaResponse> {
   try {
