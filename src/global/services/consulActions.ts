@@ -1,6 +1,5 @@
 "use server";
 
-import { validateEnvironmentVariables as validateEnvVars } from "@/global/services/envValidator";
 import { mapConsulToEnvVariables } from "@/global/services/envMapping";
 
 // Declaración de tipo global para RequestInit
