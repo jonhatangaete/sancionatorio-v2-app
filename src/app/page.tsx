@@ -18,6 +18,7 @@ import {
   getActiveHomeScreen,
   getHomeScreens,
 } from "@/modules/admin/actions/home-screens";
+import { initializeConsulOnce } from "@/global/lib/consulInit";
 
 const stats = [
   {
@@ -79,6 +80,7 @@ export default function Home() {
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
   const [screenData, setScreenData] = useState<any>(null);
+  
 
   useEffect(() => {
     const checkAuthentication = async () => {
@@ -109,6 +111,8 @@ export default function Home() {
 
     checkAuthentication();
   }, [router]);
+
+
 
   // Mostrar loading mientras verifica autenticación
   if (isLoading) {

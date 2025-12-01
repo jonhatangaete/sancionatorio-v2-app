@@ -11,6 +11,7 @@ import { useEffect, useState, useCallback, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { useInactivityTimeout } from "@/global/hooks/useInactivityTimeout";
 import { UserProvider } from "@/global/context/UserContext";
+import { initializeConsulOnce } from "@/global/lib/consulInit";
 
 export const dynamic = "force-dynamic";
 

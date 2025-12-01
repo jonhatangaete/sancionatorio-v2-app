@@ -7,14 +7,16 @@ import { useToast } from "@/global/components/ui/Toast";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { getUserContext } from "@/global/context/UserContext";
+import { useEnvHeader } from "@/global/hooks/useEnvHeader";
 
-const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL;
 
 export default function FakeLoginPage() {
+    const { data, loading, error, refetch } = useEnvHeader();
+const API_BASE_URL = data?.envToObtain;
   const { addToast } = useToast();
   const router = useRouter();
   const [email, setEmail] = useState("");
-  const [isLoading, setIsLoading] = useState(false);
+  const [estaCargando, setEstaCargando] = useState(false);
   const { recargarUsuario } = getUserContext();
 
   const handleLoginByEmail = async () => {
@@ -28,7 +30,7 @@ export default function FakeLoginPage() {
         return;
       }
 
-      setIsLoading(true);
+      setEstaCargando(true);
 
       const response = await fetch(`${API_BASE_URL}/api/v1/auth/login-email`, {
         method: "POST",
@@ -61,7 +63,7 @@ export default function FakeLoginPage() {
           description: data.message || "No se pudo iniciar sesión",
           variant: "destructive",
         });
-        setIsLoading(false);
+        setEstaCargando(false);
       }
     } catch (error) {
       console.error("Error al iniciar sesión:", error);
@@ -70,7 +72,7 @@ export default function FakeLoginPage() {
         description: "No se pudo conectar con el servidor",
         variant: "destructive",
       });
-      setIsLoading(false);
+      setEstaCargando(false);
     }
   };
 
@@ -101,18 +103,18 @@ export default function FakeLoginPage() {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 onKeyPress={handleKeyPress}
-                disabled={isLoading}
+                disabled={estaCargando}
                 className="w-full"
               />
             </div>
 
             <Button
               onClick={handleLoginByEmail}
-              disabled={isLoading || !email}
+              disabled={estaCargando || !email}
               size="lg"
               className="w-full"
             >
-              {isLoading ? "Iniciando sesión..." : "Iniciar sesión"}
+              {estaCargando ? "Iniciando sesión..." : "Iniciar sesión"}
             </Button>
           </div>
 
