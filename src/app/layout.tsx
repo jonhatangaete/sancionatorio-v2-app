@@ -26,6 +26,7 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
+
 function InactivityHandler({
   children,
   isAuthRoute,
@@ -195,6 +196,8 @@ export default function RootLayout({
     // Redirigir al endpoint de logout con la URL de redirección
     window.location.href = `${apiUrl}/api/v1/auth/logout?redirect_uri=${encodeURIComponent(frontendUrl)}`;
   }, [router]);
+
+  
 
   return (
     <html lang="es">

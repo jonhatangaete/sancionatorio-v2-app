@@ -6,6 +6,7 @@ import { Card, CardContent } from "@/global/components/ui/Card";
 import { Button } from "@/global/components/ui/Button";
 import { ExternalLink, Calendar } from "lucide-react";
 import { HomeScreen } from "@/modules/admin/actions/home-screens";
+import { useEnvHeader } from "@/global/hooks/useEnvHeader";
 
 interface HomeScreenDisplayProps {
   screenData: HomeScreen | null;
@@ -13,20 +14,21 @@ interface HomeScreenDisplayProps {
 
 export function HomeScreenDisplay({ screenData }: HomeScreenDisplayProps) {
   const [homeScreen, setHomeScreen] = useState<HomeScreen | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [cargando, setCargando] = useState(true);
+    const { data, loading, error, refetch } = useEnvHeader();
 
   useEffect(() => {
     // Simula una carga asíncrona (puedes quitarlo si no es necesario)
     const timer = setTimeout(() => {
       setHomeScreen(screenData);
-      setLoading(false);
+      setCargando(false);
     }, 100);
 
     return () => clearTimeout(timer);
   }, [screenData]); // ✅ Agrega screenData como dependencia
 
 
-  if (loading) {
+  if (cargando) {
     return (
       <div className="animate-pulse space-y-6">
         <div className="h-64 bg-gray-200 dark:bg-gray-700 rounded-lg"></div>

@@ -4,19 +4,42 @@ import { Button } from "@/global/components/ui/Button";
 import { Card } from "@/global/components/ui/Card";
 import { useToast } from "@/global/components/ui/Toast";
 import { useState } from "react";
+import { useEnvHeader } from "@/global/hooks/useEnvHeader";
 
-const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL;
+
+// const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL;
 
 export default function LoginPage() {
+  const { data, loading, error, refetch } = useEnvHeader();
+
+  console.log(data?.envToObtain);
+
+  if (loading) {
+    return <div>Cargando configuración del entorno...</div>;
+  }
+
+  // if (error) {
+  //   return (
+  //     <div className="text-red-500">
+  //       Error: {error}
+  //       <button 
+  //         onClick={refetch}
+  //         className="ml-2 px-2 py-1 bg-blue-500 text-white rounded"
+  //       >
+  //         Reintentar
+  //       </button>
+  //     </div>
+  //   );
+  // }
   const { addToast } = useToast();
-  const [isLoading, setIsLoading] = useState(false);
+  // const [isLoading, setIsLoading] = useState(false);
 
   const handleLogin = async () => {
     try {
-      setIsLoading(true);
+      // setIsLoading(true);
 
       // Redirigir al endpoint de login
-      window.location.href = `${API_BASE_URL}/api/v1/auth/login`;
+      window.location.href = `${data?.envToObtain}/api/v1/auth/login`;
     } catch (error) {
       console.error("Error al iniciar sesión:", error);
       addToast({
@@ -24,7 +47,7 @@ export default function LoginPage() {
         description: "No se pudo iniciar sesión. Por favor intente nuevamente.",
         variant: "destructive",
       });
-      setIsLoading(false);
+      // setIsLoading(false);
     }
   };
 
@@ -46,11 +69,11 @@ export default function LoginPage() {
 
             <Button
               onClick={handleLogin}
-              disabled={isLoading}
+              disabled={loading}
               size="lg"
               className="w-full"
             >
-              {isLoading ? "Redirigiendo..." : "Iniciar sesión"}
+              {loading ? "Redirigiendo..." : "Iniciar sesión"}
             </Button>
           </div>
 

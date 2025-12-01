@@ -1,4 +1,6 @@
-const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL;
+import { useEnvHeader } from "@/global/hooks/useEnvHeader";
+const { data, loading, error, refetch } = useEnvHeader();
+const API_BASE_URL = data?.envToObtain;
 
 export interface HomeScreen {
   id: number;
