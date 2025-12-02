@@ -585,9 +585,9 @@ export async function deregisterService(serviceId: string) {
     };
 
 // Función principal
-export async function getEnvHeader(): Promise<EnvHeader> {
+export async function getEnvHeader(env: string | null): Promise<EnvHeader> {
     try {
-        const envToObtain = await getEnvValue("API_BASE_URL");
+        const envToObtain = await getEnvValue(env ? env :"API_BASE_URL");
 
         return {
             envToObtain

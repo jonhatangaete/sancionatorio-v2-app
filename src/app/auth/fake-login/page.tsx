@@ -11,7 +11,7 @@ import { useEnvHeader } from "@/global/hooks/useEnvHeader";
 
 
 export default function FakeLoginPage() {
-    const { data, loading, error, refetch } = useEnvHeader();
+    const { data, loading, error, refetch } = useEnvHeader("API_BASE_URL");
 const API_BASE_URL = data?.envToObtain;
   const { addToast } = useToast();
   const router = useRouter();

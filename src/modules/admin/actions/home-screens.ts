@@ -1,6 +1,10 @@
-import { useEnvHeader } from "@/global/hooks/useEnvHeader";
-// const { data, loading, error, refetch } = useEnvHeader();
-const API_BASE_URL = "data?.envToObtain";
+// actions/envActions.ts
+'use server';
+
+import { getEnvHeader } from '@/global/services/consulActions';
+import { revalidatePath } from 'next/cache';
+
+const API_BASE_URL = '';
 
 export interface HomeScreen {
   id: number;
@@ -75,8 +79,8 @@ export async function getHomeScreens(
   filters?: HomeScreensFilters,
 ): Promise<HomeScreensResponse> {
   try {
+     const consul = await getEnvHeader('API_BASE_URL');
     const params = new URLSearchParams();
-
     if (filters?.nombrePantalla) {
       params.append("nombrePantalla", filters.nombrePantalla);
     }
@@ -93,7 +97,7 @@ export async function getHomeScreens(
       params.append("sort", filters.sort);
     }
 
-    const url = `${API_BASE_URL}/api/v1/home-screens${params.toString() ? `?${params.toString()}` : ""}`;
+    const url = `${consul?.envToObtain}/api/v1/home-screens${params.toString() ? `?${params.toString()}` : ""}`;
 
     const response = await fetch(url, {
       method: "GET",
@@ -133,7 +137,8 @@ export async function getActiveHomeScreen(): Promise<{
   success: boolean;
 }> {
   try {
-    const response = await fetch(`${API_BASE_URL}/api/v1/home-screens/active`, {
+     const consul = await getEnvHeader('API_BASE_URL');
+    const response = await fetch(`${consul.envToObtain}/api/v1/home-screens/active`, {
       method: "GET",
       headers: {
         "Content-Type": "application/json",

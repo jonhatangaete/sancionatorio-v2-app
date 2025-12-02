@@ -10,7 +10,7 @@ import { useEnvHeader } from "@/global/hooks/useEnvHeader";
 // const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL;
 
 export default function LoginPage() {
-  const { data, loading, error, refetch } = useEnvHeader();
+  const { data, loading, error, refetch } = useEnvHeader("API_BASE_URL");
 
   console.log(data?.envToObtain);
 

@@ -17,10 +17,12 @@ export const config = {
 export async function middleware(request: NextRequest) {
   // Inicializar Consul al inicio del middleware si no se ha hecho
   try {
+     console.log('app/middleware')
     await initializeConsulOnce();
   } catch (error) {
     console.error("Error inicializando Consul:", error);
   }
+  console.log('Middleware ejecutándose para:', request.nextUrl.pathname)
 
   const { pathname } = request.nextUrl;
 

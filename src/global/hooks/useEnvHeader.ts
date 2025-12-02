@@ -11,7 +11,7 @@ export type UseEnvHeaderReturn = {
   refetch: () => Promise<void>;
 };
 
-export function useEnvHeader(): UseEnvHeaderReturn {
+export function useEnvHeader(env: string | null): UseEnvHeaderReturn {
   const [data, setData] = useState<EnvHeader | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -20,7 +20,7 @@ export function useEnvHeader(): UseEnvHeaderReturn {
     try {
       setLoading(true);
       setError(null);
-      const result = await getEnvHeader();
+      const result = await getEnvHeader(env);
       setData(result);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Error desconocido');
