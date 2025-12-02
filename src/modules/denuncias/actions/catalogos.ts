@@ -35,14 +35,17 @@ export async function getTiposIdentificacionActivos(): Promise<TiposIdentificaci
 export async function getTiposPersonaActivos(): Promise<TiposPersonaResponse> {
   try {
     const consul = await getEnvHeader("API_BASE_URL");
-    const response = await fetch(`${consul}/api/v1/tipos-persona-activos`, {
-      method: "GET",
-      headers: {
-        "Content-Type": "application/json",
-        Accept: "application/json",
+    const response = await fetch(
+      `${consul?.envToObtain}/api/v1/tipos-persona-activos`,
+      {
+        method: "GET",
+        headers: {
+          "Content-Type": "application/json",
+          Accept: "application/json",
+        },
+        cache: "no-store",
       },
-      cache: "no-store",
-    });
+    );
 
     if (!response.ok) {
       throw new Error(`HTTP error! status: ${response.status}`);
