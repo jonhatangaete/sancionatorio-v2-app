@@ -3,6 +3,7 @@
 import { Button } from "@/global/components/ui/Button";
 import { Card } from "@/global/components/ui/Card";
 import { useToast } from "@/global/components/ui/Toast";
+import { useEnvHeader } from "@/global/hooks/useEnvHeader";
 import { useState } from "react";
 
 export default function LoginPage() {
@@ -15,7 +16,7 @@ export default function LoginPage() {
       setIsLoading(true);
 
       // Redirigir al endpoint de login
-      window.location.href = `${API_BASE_URL}/api/v1/auth/login`;
+      window.location.href = `${data?.envToObtain}/api/v1/auth/login`;
     } catch (error) {
       console.error("Error al iniciar sesión:", error);
       addToast({
