@@ -5,11 +5,10 @@ import { Card } from "@/global/components/ui/Card";
 import { useToast } from "@/global/components/ui/Toast";
 import { useState } from "react";
 
-const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL;
-
 export default function LoginPage() {
   const { addToast } = useToast();
   const [isLoading, setIsLoading] = useState(false);
+  const { data, loading, error, refetch } = useEnvHeader("API_BASE_URL");
 
   const handleLogin = async () => {
     try {

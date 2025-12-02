@@ -1,3 +1,5 @@
+import { getEnvHeader } from "@/global/services/consulActions";
+
 // Definición de tipos para Rol
 export interface Rol {
   id: number;
@@ -31,9 +33,6 @@ export interface RolesFilters {
   sort?: string;
 }
 
-// Constante para la URL base de la API
-const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL;
-
 // Obtener lista de roles con paginación y filtros
 export async function getRoles(
   filters: RolesFilters = {},
@@ -50,7 +49,8 @@ export async function getRoles(
     if (filters.sort && typeof filters.sort === "string")
       params.append("sort", filters.sort);
 
-    const url = `${API_BASE_URL}/api/v1/roles${params.toString() ? `?${params.toString()}` : ""}`;
+    const consul = await getEnvHeader("API_BASE_URL");
+    const url = `${consul?.envToObtain}/api/v1/roles${params.toString() ? `?${params.toString()}` : ""}`;
 
     const response = await fetch(url, {
       method: "GET",
@@ -89,8 +89,8 @@ export async function createRol(rolData: {
     if (rolData.nombre.length > 150) {
       throw new Error("El nombre del rol no puede exceder los 150 caracteres.");
     }
-
-    const response = await fetch(`${API_BASE_URL}/api/v1/roles`, {
+    const consul = await getEnvHeader("API_BASE_URL");
+    const response = await fetch(`${consul?.envToObtain}/api/v1/roles`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
@@ -123,8 +123,8 @@ export async function updateRol(
     if (rolData.nombre && rolData.nombre.length > 150) {
       throw new Error("El nombre del rol no puede exceder los 150 caracteres.");
     }
-
-    const response = await fetch(`${API_BASE_URL}/api/v1/roles/${id}`, {
+    const consul = await getEnvHeader("API_BASE_URL");
+    const response = await fetch(`${consul?.envToObtain}/api/v1/roles/${id}`, {
       method: "PUT",
       headers: {
         "Content-Type": "application/json",
@@ -152,7 +152,8 @@ export async function deleteRol(
   id: number,
 ): Promise<{ data: Rol; message: string; success: boolean }> {
   try {
-    const response = await fetch(`${API_BASE_URL}/api/v1/roles/${id}`, {
+    const consul = await getEnvHeader("API_BASE_URL");
+    const response = await fetch(`${consul?.envToObtain}/api/v1/roles/${id}`, {
       method: "DELETE",
       headers: {
         "Content-Type": "application/json",
@@ -177,7 +178,8 @@ export async function getRol(
   id: number,
 ): Promise<{ data: Rol; message: string; success: boolean }> {
   try {
-    const response = await fetch(`${API_BASE_URL}/api/v1/roles/${id}`, {
+    const consul = await getEnvHeader("API_BASE_URL");
+    const response = await fetch(`${consul?.envToObtain}/api/v1/roles/${id}`, {
       method: "GET",
       headers: {
         "Content-Type": "application/json",

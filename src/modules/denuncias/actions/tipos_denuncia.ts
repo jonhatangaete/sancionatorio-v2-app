@@ -1,12 +1,12 @@
 import { getUserContext } from "@/global/context/UserContext";
 import { TiposDenunciaResponse } from "@/global/interfaces/tipos_denuncia_response";
-
-const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL;
+import { getEnvHeader } from "@/global/services/consulActions";
 
 export async function getTiposDenunciaActivos(): Promise<TiposDenunciaResponse> {
   try {
+    const consul = await getEnvHeader("API_BASE_URL");
     const response = await fetch(
-      `${API_BASE_URL}/api/v1/tipos-denuncia-activos`,
+      `${consul.envToObtain}/api/v1/tipos-denuncia-activos`,
       {
         method: "GET",
         headers: {

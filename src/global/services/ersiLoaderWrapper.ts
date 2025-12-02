@@ -1,11 +1,10 @@
 import { loadModules } from "esri-loader";
-
-// Configuración de prueba para build
-const URL_ARCGIS = process.env.NEXT_PUBLIC_URL_ARCGIS;
+import { getEnvHeader } from "./consulActions";
 
 export async function loadEsriModules(modules: string[]): Promise<any[]> {
+  const consul = await getEnvHeader("URL_ARCGIS");
   return loadModules(modules, {
-    url: URL_ARCGIS,
+    url: consul?.envToObtain ? consul?.envToObtain : "",
   });
 }
 

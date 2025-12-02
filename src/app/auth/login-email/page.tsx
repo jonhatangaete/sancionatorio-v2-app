@@ -7,6 +7,7 @@ import { useToast } from "@/global/components/ui/Toast";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { getUserContext } from "@/global/context/UserContext";
+import { useEnvHeader } from "@/global/hooks/useEnvHeader";
 
 export default function LoginEmailPage() {
   const { addToast } = useToast();
@@ -14,6 +15,7 @@ export default function LoginEmailPage() {
   const [email, setEmail] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const { recargarUsuario } = getUserContext();
+  const { data: dataAPI } = useEnvHeader("API_BASE_URL");
 
   const handleLoginByEmail = async () => {
     try {
@@ -28,7 +30,7 @@ export default function LoginEmailPage() {
 
       setIsLoading(true);
 
-      const apiUrl = process.env.NEXT_PUBLIC_API_URL;
+      const apiUrl = dataAPI?.envToObtain;
 
       const response = await fetch(`${apiUrl}/api/v1/auth/login-email`, {
         method: "POST",

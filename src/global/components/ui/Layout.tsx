@@ -35,6 +35,7 @@ import {
 } from "./Collapsible";
 import { useTheme } from "@/global/context/ThemeContext";
 import { getUserProfile } from "@/modules/auth/actions/auth";
+import { useEnvHeader } from "@/global/hooks/useEnvHeader";
 
 interface SidebarItem {
   id: string;
@@ -178,6 +179,7 @@ export function Layout({ children }: LayoutProps) {
   const pathname = usePathname();
   const router = useRouter();
   const { theme, toggleTheme } = useTheme();
+  const { data } = useEnvHeader("API_BASE_URL");
 
   // Actualizar currentPath cuando cambie la ruta
   useEffect(() => {
@@ -213,7 +215,7 @@ export function Layout({ children }: LayoutProps) {
     setIsAuthenticated(false);
 
     // Llamar al endpoint de logout del backend
-    const apiUrl = process.env.NEXT_PUBLIC_API_BASE_URL;
+    const apiUrl = data?.envToObtain;
     const frontendUrl = window.location.origin;
 
     // Redirigir al endpoint de logout con la URL de redirección

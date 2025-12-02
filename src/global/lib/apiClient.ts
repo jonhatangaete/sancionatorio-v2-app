@@ -1,4 +1,4 @@
-const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL;
+import { getEnvHeader } from "../services/consulActions";
 
 function getAuthToken(): string | null {
   if (typeof window === "undefined") return null;
@@ -28,10 +28,10 @@ export async function apiClient(
       defaultHeaders.Authorization = `Bearer ${token}`;
     }
   }
-
+  const consul = await getEnvHeader("API_BASE_URL");
   const url = endpoint.startsWith("http")
     ? endpoint
-    : `${API_BASE_URL}${endpoint}`;
+    : `${consul?.envToObtain}${endpoint}`;
 
   return fetch(url, {
     ...restOptions,
@@ -39,5 +39,3 @@ export async function apiClient(
     cache: "no-store",
   });
 }
-
-export { API_BASE_URL };

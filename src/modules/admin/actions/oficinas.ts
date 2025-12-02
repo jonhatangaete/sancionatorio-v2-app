@@ -1,6 +1,7 @@
 // URL base para la API de oficinas (API externa que requiere VPN)
-const OFICINAS_API_BASE =
-  process.env.NEXT_PUBLIC_OFICINAS_API_URL || process.env.OFICINAS_API_URL;
+
+import { getEnvHeader } from "@/global/services/consulActions";
+
 export interface ZonaCobertura {
   codigoRegion: number;
   codigoComuna: number;
@@ -113,8 +114,8 @@ export async function getOficinas(
     if (filters.codigoRegion)
       params.append("codigoRegion", filters.codigoRegion.toString());
     if (filters.slug) params.append("slug", filters.slug);
-
-    const url = `${OFICINAS_API_BASE}/api/v1/organizacion/oficinas?${params.toString()}`;
+    const consul = await getEnvHeader("OFICINAS_API_URL");
+    const url = `${consul?.envToObtain}/api/v1/organizacion/oficinas?${params.toString()}`;
 
     const response = await fetch(url, {
       method: "GET",
@@ -143,8 +144,12 @@ export async function getOficinas(
   }
 }
 
-function buildApiUrl(endpoint: string, params?: Record<string, any>): string {
-  const url = new URL(`${API_BASE_URL}${endpoint}`);
+async function buildApiUrl(
+  endpoint: string,
+  params?: Record<string, any>,
+): Promise<string> {
+  const consul = await getEnvHeader("API_BASE_URL");
+  const url = new URL(`${consul?.envToObtain}${endpoint}`);
 
   if (params) {
     Object.entries(params).forEach(([key, value]) => {

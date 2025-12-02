@@ -17,11 +17,13 @@ import {
 import { ThemeSwitch } from "../ThemeSwitch";
 import { Button } from "./Button";
 import { useRouter } from "next/navigation";
+import { useEnvHeader } from "@/global/hooks/useEnvHeader";
 
 export function Navbar() {
   const [isOpen, setIsOpen] = useState(false);
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const router = useRouter();
+  const { data, loading, error } = useEnvHeader("API_BASE_URL");
 
   useEffect(() => {
     // Verificar si hay un token de autenticación
@@ -39,7 +41,7 @@ export function Navbar() {
     setIsAuthenticated(false);
 
     // Llamar al endpoint de logout del backend
-    const apiUrl = process.env.NEXT_PUBLIC_API_BASE_URL;
+    const apiUrl = data?.envToObtain;
     const frontendUrl = window.location.origin;
 
     // Redirigir al endpoint de logout con la URL de redirección

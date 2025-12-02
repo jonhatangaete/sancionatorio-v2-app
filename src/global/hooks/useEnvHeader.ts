@@ -1,8 +1,8 @@
 // hooks/useEnvHeader.ts
-'use client';
+"use client";
 
-import { useState, useEffect } from 'react';
-import { getEnvHeader, type EnvHeader } from '@/global/services/consulActions';
+import { useState, useEffect } from "react";
+import { getEnvHeader, type EnvHeader } from "@/global/services/consulActions";
 
 export type UseEnvHeaderReturn = {
   data: EnvHeader | null;
@@ -23,7 +23,7 @@ export function useEnvHeader(env: string | null): UseEnvHeaderReturn {
       const result = await getEnvHeader(env);
       setData(result);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Error desconocido');
+      setError(err instanceof Error ? err.message : "Error desconocido");
     } finally {
       setLoading(false);
     }
@@ -37,6 +37,6 @@ export function useEnvHeader(env: string | null): UseEnvHeaderReturn {
     data,
     loading,
     error,
-    refetch: fetchEnvHeader
+    refetch: fetchEnvHeader,
   };
 }

@@ -1,4 +1,7 @@
-const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL;
+import { getEnvHeader } from "@/global/services/consulActions";
+
+const consul = await getEnvHeader("API_BASE_URL");
+const API_BASE_URL = consul?.envToObtain;
 
 export interface Plantilla {
   id: number;

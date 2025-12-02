@@ -11,6 +11,9 @@ import { useEffect, useState, useCallback, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { useInactivityTimeout } from "@/global/hooks/useInactivityTimeout";
 import { UserProvider } from "@/global/context/UserContext";
+import { initializeConsulOnce } from "@/global/lib/consulInit";
+import { useEnvHeader } from "@/global/hooks/useEnvHeader";
+import { getEnvHeader } from "@/global/services/consulActions";
 
 export const dynamic = "force-dynamic";
 
@@ -18,8 +21,6 @@ const geistSans = Geist({
   variable: "--font-geist-sans",
   subsets: ["latin"],
 });
-
-const URL_BASE_ARCGIS = process.env.URL_BASE_ARCGIS;
 
 const geistMono = Geist_Mono({
   variable: "--font-geist-mono",
@@ -53,7 +54,7 @@ function InactivityHandler({
 
     // // Redirigir al login
     // router.push("/auth/login");
-    const apiUrl = process.env.NEXT_PUBLIC_API_BASE_URL;
+    const apiUrl = getEnvHeader("API_BASE_URL");
     const frontendUrl = window.location.origin;
 
     // Redirigir al endpoint de logout con la URL de redirección
@@ -140,14 +141,26 @@ export default function RootLayout({
   const pathname = usePathname();
   const router = useRouter();
   const [apiBaseUrl, setApiBaseUrl] = useState<string>("");
+  const [arcgis, setArcgis] = useState<string | null | undefined>("");
   const [isCheckingAuth, setIsCheckingAuth] = useState(true);
+  const { data } = useEnvHeader("API_BASE_URL");
 
   // Cargar la configuración desde las variables de entorno del cliente
+  // Corregir el useEffect
   useEffect(() => {
-    // En el cliente, usar variables de entorno públicas de Next.js
-    const baseUrl = process.env.NEXT_PUBLIC_API_BASE_URL;
-    setApiBaseUrl(baseUrl);
-  }, []);
+    const loadConfig = async () => {
+      try {
+        // En el cliente, usar variables de entorno públicas de Next.js
+        const consul = await getEnvHeader("URL_BASE_ARCGIS");
+        const baseUrl = data?.envToObtain ? data?.envToObtain : "";
+        setApiBaseUrl(baseUrl);
+        setArcgis(consul?.envToObtain);
+      } catch (error) {
+        console.error("Error cargando configuración:", error);
+      }
+    };
+    loadConfig();
+  }, []); // Array de dependencias vacío para ejecutar solo una vez
 
   // Rutas que no necesitan el Layout completo (sidebar, navbar, etc.)
   const authRoutes = [
@@ -189,7 +202,7 @@ export default function RootLayout({
     document.cookie = "auth_token=; path=/; max-age=0";
 
     // // Redirigir al login
-    const apiUrl = process.env.NEXT_PUBLIC_API_BASE_URL;
+    const apiUrl = data?.envToObtain;
     const frontendUrl = window.location.origin;
 
     // Redirigir al endpoint de logout con la URL de redirección
@@ -199,11 +212,8 @@ export default function RootLayout({
   return (
     <html lang="es">
       <head>
-        <link
-          rel="stylesheet"
-          href={`${URL_BASE_ARCGIS}/esri/themes/light/main.css`}
-        />
-        <script src={`${URL_BASE_ARCGIS}/`}></script>
+        <link rel="stylesheet" href={`${arcgis}/esri/themes/light/main.css`} />
+        <script src={`${arcgis}/`}></script>
       </head>
       <body
         className={`${geistSans.variable} ${geistMono.variable} antialiased`}

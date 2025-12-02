@@ -1,8 +1,9 @@
+import { getEnvHeader } from "@/global/services/consulActions";
 import { NextRequest, NextResponse } from "next/server";
 
 // URL base para la API de regiones - petición directa a la API externa
-const API_BASE_REGIONES_URL =
-  process.env.NEXT_PUBLIC_API_BASE_REGIONES_URL || process.env.API_REGIONES;
+const consul = await getEnvHeader("API_BASE_REGIONES_URL");
+const API_BASE_REGIONES_URL = consul?.envToObtain;
 
 // Definición de tipos para Comuna
 export interface Comuna {

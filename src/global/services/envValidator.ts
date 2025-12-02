@@ -5,7 +5,6 @@ export const REQUIRED_ENV_VARIABLES = [
     "CONSUL_PROMISIFY",
     "CONSUL_ACL_TOKEN",
     "NODE_ENV",
-    "url",
 ];
 
 export function validateEnvironmentVariables(): void {
@@ -14,8 +13,12 @@ export function validateEnvironmentVariables(): void {
     );
 
     if (missingVariables.length > 0) {
+        console.error(
+            "❌ Missing required environment variables:",
+            missingVariables.join(", "),
+        );
         throw new Error(
-            `Variables de entorno requeridas no encontradas: ${missingVariables.join(", ")}`,
+            `Missing required environment variables: ${missingVariables.join(", ")}`,
         );
     }
 }

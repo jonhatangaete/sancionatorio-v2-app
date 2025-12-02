@@ -1,5 +1,4 @@
-// Constante para la URL base de la API
-const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL;
+import { getEnvHeader } from "@/global/services/consulActions";
 
 // Definición de tipos para Permiso
 export interface Permiso {
@@ -78,8 +77,8 @@ export async function getPermisos(
     if (filters.activo !== undefined)
       params.append("activo", filters.activo.toString());
     if (filters.sort) params.append("sort", filters.sort);
-
-    const url = `${API_BASE_URL}/api/v1/permisos${params.toString() ? `?${params.toString()}` : ""}`;
+    const consul = await getEnvHeader("API_BASE_URL");
+    const url = `${consul?.envToObtain}/api/v1/permisos${params.toString() ? `?${params.toString()}` : ""}`;
 
     const response = await fetch(url, {
       method: "GET",
@@ -110,7 +109,8 @@ export async function createPermiso(permisoData: {
   activo?: boolean;
 }): Promise<{ data: Permiso; message: string; success: boolean }> {
   try {
-    const response = await fetch(`${API_BASE_URL}/api/v1/permisos`, {
+    const consul = await getEnvHeader("API_BASE_URL");
+    const response = await fetch(`${consul}/api/v1/permisos`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
@@ -143,13 +143,17 @@ export async function updatePermiso(
   },
 ): Promise<{ data: Permiso; message: string; success: boolean }> {
   try {
-    const response = await fetch(`${API_BASE_URL}/api/v1/permisos/${id}`, {
-      method: "PUT",
-      headers: {
-        "Content-Type": "application/json",
+    const consul = await getEnvHeader("API_BASE_URL");
+    const response = await fetch(
+      `${consul?.envToObtain}/api/v1/permisos/${id}`,
+      {
+        method: "PUT",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(permisoData),
       },
-      body: JSON.stringify(permisoData),
-    });
+    );
 
     if (!response.ok) {
       throw new Error(`HTTP error! status: ${response.status}`);
@@ -168,12 +172,16 @@ export async function deactivatePermiso(
   id: number,
 ): Promise<{ data: Permiso; message: string; success: boolean }> {
   try {
-    const response = await fetch(`${API_BASE_URL}/api/v1/permisos/${id}`, {
-      method: "DELETE",
-      headers: {
-        "Content-Type": "application/json",
+    const consul = await getEnvHeader("API_BASE_URL");
+    const response = await fetch(
+      `${consul?.envToObtain}/api/v1/permisos/${id}`,
+      {
+        method: "DELETE",
+        headers: {
+          "Content-Type": "application/json",
+        },
       },
-    });
+    );
 
     if (!response.ok) {
       throw new Error(`HTTP error! status: ${response.status}`);
@@ -192,12 +200,16 @@ export async function getPermiso(
   id: number,
 ): Promise<{ data: Permiso; message: string; success: boolean }> {
   try {
-    const response = await fetch(`${API_BASE_URL}/api/v1/permisos/${id}`, {
-      method: "GET",
-      headers: {
-        "Content-Type": "application/json",
+    const consul = await getEnvHeader("API_BASE_URL");
+    const response = await fetch(
+      `${consul?.envToObtain}/api/v1/permisos/${id}`,
+      {
+        method: "GET",
+        headers: {
+          "Content-Type": "application/json",
+        },
       },
-    });
+    );
 
     if (!response.ok) {
       throw new Error(`HTTP error! status: ${response.status}`);
@@ -214,12 +226,16 @@ export async function getPermiso(
 // Obtener permisos agrupados por módulo
 export async function getPermisosPorModulo(): Promise<PermisosPorModuloResponse> {
   try {
-    const response = await fetch(`${API_BASE_URL}/api/v1/permisos/modulos`, {
-      method: "GET",
-      headers: {
-        "Content-Type": "application/json",
+    const consul = await getEnvHeader("API_BASE_URL");
+    const response = await fetch(
+      `${consul?.envToObtain}/api/v1/permisos/modulos`,
+      {
+        method: "GET",
+        headers: {
+          "Content-Type": "application/json",
+        },
       },
-    });
+    );
 
     if (!response.ok) {
       throw new Error(`HTTP error! status: ${response.status}`);
@@ -238,8 +254,9 @@ export async function getPermisosDeRol(
   rolId: number,
 ): Promise<PermisosRolResponse> {
   try {
+    const consul = await getEnvHeader("API_BASE_URL");
     const response = await fetch(
-      `${API_BASE_URL}/api/v1/roles/${rolId}/permisos`,
+      `${consul?.envToObtain}/api/v1/roles/${rolId}/permisos`,
       {
         method: "GET",
         headers: {
@@ -266,8 +283,9 @@ export async function asignarPermisosARol(
   permisosData: { permisos: { permisoId: number; concedido: boolean }[] },
 ): Promise<PermisosRolResponse> {
   try {
+    const consul = await getEnvHeader("API_BASE_URL");
     const response = await fetch(
-      `${API_BASE_URL}/api/v1/roles/${rolId}/permisos`,
+      `${consul?.envToObtain}/api/v1/roles/${rolId}/permisos`,
       {
         method: "POST",
         headers: {

@@ -1,5 +1,8 @@
+import { getEnvHeader } from "@/global/services/consulActions";
+
 // Constante para la URL base de la API
-const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL;
+const consul = await getEnvHeader("API_BASE_URL");
+const API_BASE_URL = consul?.envToObtain;
 
 // Definición de tipos para Modulo
 export interface Modulo {

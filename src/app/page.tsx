@@ -18,6 +18,7 @@ import {
   getActiveHomeScreen,
   getHomeScreens,
 } from "@/modules/admin/actions/home-screens";
+import { initializeConsulOnce } from "@/global/lib/consulInit";
 
 const stats = [
   {
