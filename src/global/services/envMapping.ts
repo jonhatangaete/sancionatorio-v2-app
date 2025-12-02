@@ -11,7 +11,6 @@ export const envMappings: EnvMapping[] = [
   { key: "OFICINAS_API_URL", consulKey: "apiBaseOficinasUrl" },
   { key: "NEXT_PUBLIC_API_BASE_REGIONES_URL", consulKey: "apiBaseRegionesUrl" },
   { key: "NEXT_PUBLIC_OFICINAS_API_URL", consulKey: "apiBaseOficinasUrl" },
-  { key: "URL_BASE_ARCGIS", consulKey: "urlBaseARCGIS" },
 ];
 
 export function mapConsulToEnvVariables(

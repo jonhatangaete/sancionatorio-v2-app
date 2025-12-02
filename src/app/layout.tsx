@@ -11,9 +11,6 @@ import { useEffect, useState, useCallback, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { useInactivityTimeout } from "@/global/hooks/useInactivityTimeout";
 import { UserProvider } from "@/global/context/UserContext";
-import { initializeConsulOnce } from "@/global/lib/consulInit";
-import { useEnvHeader } from "@/global/hooks/useEnvHeader";
-import { getEnvHeader } from "@/global/services/consulActions";
 
 export const dynamic = "force-dynamic";
 
@@ -21,16 +18,13 @@ const geistSans = Geist({
   variable: "--font-geist-sans",
   subsets: ["latin"],
 });
-const URL_BASE_ARCGIS = process.env.URL_BASE_ARCGIS;
 
+const URL_BASE_ARCGIS = process.env.URL_BASE_ARCGIS;
 
 const geistMono = Geist_Mono({
   variable: "--font-geist-mono",
   subsets: ["latin"],
 });
-
-
-
 
 function InactivityHandler({
   children,
@@ -146,28 +140,14 @@ export default function RootLayout({
   const pathname = usePathname();
   const router = useRouter();
   const [apiBaseUrl, setApiBaseUrl] = useState<string>("");
-  const [arcgis, setArcgis] = useState<string | null | undefined>("");
   const [isCheckingAuth, setIsCheckingAuth] = useState(true);
-  
-  
-  // Cargar la configuración desde las variables de entorno del cliente
-// Corregir el useEffect
-useEffect(() => {
-  const loadConfig = async () => {
-    try {
-      // En el cliente, usar variables de entorno públicas de Next.js
-      const consul = await getEnvHeader('URL_BASE_ARCGIS');
-      const baseUrl = process.env.NEXT_PUBLIC_API_BASE_URL;
-      
-      setApiBaseUrl(baseUrl);
-      setArcgis(consul?.envToObtain);
-    } catch (error) {
-      console.error('Error cargando configuración:', error);
-    }
-  };
 
-  loadConfig();
-}, []); // Array de dependencias vacío para ejecutar solo una vez
+  // Cargar la configuración desde las variables de entorno del cliente
+  useEffect(() => {
+    // En el cliente, usar variables de entorno públicas de Next.js
+    const baseUrl = process.env.NEXT_PUBLIC_API_BASE_URL;
+    setApiBaseUrl(baseUrl);
+  }, []);
 
   // Rutas que no necesitan el Layout completo (sidebar, navbar, etc.)
   const authRoutes = [
@@ -216,16 +196,14 @@ useEffect(() => {
     window.location.href = `${apiUrl}/api/v1/auth/logout?redirect_uri=${encodeURIComponent(frontendUrl)}`;
   }, [router]);
 
-  
-
   return (
     <html lang="es">
       <head>
         <link
           rel="stylesheet"
-          href={`${arcgis}/esri/themes/light/main.css`}
+          href={`${URL_BASE_ARCGIS}/esri/themes/light/main.css`}
         />
-        <script src={`${arcgis}/`}></script>
+        <script src={`${URL_BASE_ARCGIS}/`}></script>
       </head>
       <body
         className={`${geistSans.variable} ${geistMono.variable} antialiased`}

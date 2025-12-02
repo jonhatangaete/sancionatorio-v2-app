@@ -1,7 +1,4 @@
-"use server";
-
-import { getEnvHeader } from "@/global/services/consulActions";
-const API_BASE_URL = '';
+const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL;
 
 interface UserProfile {
   id: number;
@@ -20,9 +17,7 @@ export async function getUserProfile(
   token: string,
 ): Promise<UserProfile | null> {
   try {
-     const consul = await getEnvHeader('API_BASE_URL');
-     console.log(consul?.envToObtain)
-    const response = await fetch(`${consul?.envToObtain}/api/v1/auth/miusuario`, {
+    const response = await fetch(`${API_BASE_URL}/api/v1/auth/miusuario`, {
       headers: {
         Authorization: `Bearer ${token}`,
       },
