@@ -2,7 +2,7 @@ import { getEnvHeader } from "@/global/services/consulActions";
 import { NextRequest, NextResponse } from "next/server";
 
 // URL base para la API de regiones - petición directa a la API externa
-const consul = await getEnvHeader("API_BASE_REGIONES_URL");
+const consul = await getEnvHeader("API_REGIONES");
 const API_BASE_REGIONES_URL = consul?.envToObtain;
 
 // Definición de tipos para Comuna
@@ -86,7 +86,6 @@ async function handleApiResponse<T>(response: Response): Promise<T> {
 
   if (!contentType || !contentType.includes("application/json")) {
     const text = await response.text();
-    console.error("Respuesta no JSON:", text);
     throw new Error(
       `Error del servidor: ${response.status} - ${response.statusText}`,
     );
@@ -95,8 +94,6 @@ async function handleApiResponse<T>(response: Response): Promise<T> {
   const data = await response.json();
 
   if (!response.ok) {
-    console.error("Error de API:", data);
-
     if (data.errors && Array.isArray(data.errors)) {
       const errorMessages = data.errors
         .map((error: any) => error.message || error)
@@ -147,7 +144,6 @@ export async function getRegiones(
 
     return result;
   } catch (error) {
-    console.error("❌ Error al cargar regiones:", error);
     throw error;
   }
 }
@@ -162,7 +158,12 @@ export async function getComunasByRegion(filters: any = {}): Promise<any> {
         filters.includeProvinciasWithComunas;
     if (filters.includeComunas) params.includeComunas = filters.includeComunas;
 
-    const url = buildApiUrl(`/api/v2/regiones/${filters.codigoRegion}`, params);
+    const consul = await getEnvHeader("API_REGIONES");
+    const url = buildApiUrl(
+      `/api/v2/regiones/${filters.codigoRegion}`,
+      params,
+      consul?.envToObtain,
+    );
     const response = await fetch(url, {
       method: "GET",
       headers: {
