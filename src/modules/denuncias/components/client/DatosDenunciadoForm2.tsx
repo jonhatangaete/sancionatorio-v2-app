@@ -116,6 +116,26 @@ export function DatosDenunciadoForm() {
         materia: "",
         submateria: "",
       });
+    } else {
+      // Si hay datos previos, recargar las listas dependientes
+      const region = denunciadoFormStore.getValue("region");
+      if (region && region !== "") {
+        fetchComunas();
+      }
+
+      const ambito = denunciadoFormStore.getValue("ambito");
+      if (ambito && ambito !== "") {
+        const materiasFiltradas = MATERIAS.filter((m) => m.ambito === ambito);
+        setMateriasDisponibles(materiasFiltradas);
+
+        const materia = denunciadoFormStore.getValue("materia");
+        if (materia && materia !== "") {
+          const submateriasFiltradas = SUBMATERIAS.filter(
+            (m) => m.materia === materia,
+          );
+          setSubmateriasDisponibles(submateriasFiltradas);
+        }
+      }
     }
   }, []);
 
@@ -200,6 +220,7 @@ export function DatosDenunciadoForm() {
 
     if (tieneErrores) {
       setSaveError("Por favor, complete todos los campos obligatorios");
+      setDenunciadoStatus("idle");
       return;
     }
 
@@ -224,7 +245,6 @@ export function DatosDenunciadoForm() {
         }
 
         setDenunciadoId(result.data.id);
-        // setDenunciadoData(formData);
         setDenunciadoStatus("saved");
         persistProcesoToSession();
       }

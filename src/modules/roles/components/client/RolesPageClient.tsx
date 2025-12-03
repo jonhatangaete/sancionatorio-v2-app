@@ -97,7 +97,6 @@ export function RolesPageClient() {
       }
     } catch (err) {
       setError("Error de conexión al cargar los roles");
-      console.error("Error loading roles:", err);
     } finally {
       setLoading(false);
     }
@@ -140,7 +139,6 @@ export function RolesPageClient() {
       setIsFormOpen(false);
       await loadRoles();
     } catch (err) {
-      console.error("Error saving rol:", err);
     } finally {
       setActionLoading(null);
     }
@@ -164,8 +162,6 @@ export function RolesPageClient() {
       setIsConfirmOpen(false);
       setRolToDelete(null);
     } catch (err) {
-      console.error("Error deleting rol:", err);
-
       // Mostrar mensaje de error
       addToast({
         title: "Error al eliminar",

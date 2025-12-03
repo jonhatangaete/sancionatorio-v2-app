@@ -211,6 +211,7 @@ export function DatosDenunciaForm() {
     const tieneErrores = Object.values(errors).some((error) => error);
     if (tieneErrores) {
       setSaveError("Por favor, complete todos los campos obligatorios");
+      setDenunciaStatus("idle");
       return;
     }
 

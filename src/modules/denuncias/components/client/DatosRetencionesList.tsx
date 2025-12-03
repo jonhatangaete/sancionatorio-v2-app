@@ -1,6 +1,8 @@
 "use client";
 
 import {
+  Alert,
+  AlertDescription,
   Button,
   Table,
   TableHeader,
@@ -12,13 +14,14 @@ import {
 import { DatosRetencionesForm } from "./DatosRetencionesForm";
 import { useState } from "react";
 import { RetencionFormData } from "@/global/interfaces/retencion_form_data";
-import { Edit, Trash } from "lucide-react";
+import { Check, Edit, Trash } from "lucide-react";
 
 interface DatosRetencionesListProps {
   retenciones: RetencionFormData[];
   onAdd: (retencion: RetencionFormData) => void;
   onUpdate: (index: number | null, retencion: RetencionFormData | null) => void;
   onDelete: (index: number) => void;
+  retencionesStatus?: "idle" | "saving" | "saved" | "error";
 }
 
 export function DatosRetencionesList({
@@ -26,6 +29,7 @@ export function DatosRetencionesList({
   onAdd,
   onUpdate,
   onDelete,
+  retencionesStatus = "idle",
 }: DatosRetencionesListProps) {
   const [isDatosRetencionesFormOpen, setIsDatosRetencionesFormOpen] =
     useState(false);
@@ -153,6 +157,15 @@ export function DatosRetencionesList({
           </TableBody>
         </Table>
       </div>
+
+      {retencionesStatus === "saved" && (
+        <Alert className="mt-4 bg-green-50 border-green-200 dark:bg-green-900/20 dark:border-green-800">
+          <Check className="h-4 w-4 text-green-600 dark:text-green-400" />
+          <AlertDescription className="text-green-800 dark:text-green-200">
+            Proceso guardado exitosamente
+          </AlertDescription>
+        </Alert>
+      )}
 
       <DatosRetencionesForm
         open={isDatosRetencionesFormOpen}

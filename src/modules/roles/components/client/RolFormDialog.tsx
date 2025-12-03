@@ -1,26 +1,37 @@
-'use client';
+"use client";
 
-import React, { useState, useEffect } from 'react';
-import { Dialog } from '@/global/components/ui/Dialog';
-import { Button } from '@/global/components/ui/Button';
-import { Input } from '@/global/components/ui/Input';
-import { Checkbox } from '@/global/components/ui/Checkbox';
-import { Rol, createRol, updateRol } from '../../actions/roles';
-import { useToast } from '@/global/components/ui/Toast';
+import React, { useState, useEffect } from "react";
+import { Dialog } from "@/global/components/ui/Dialog";
+import { Button } from "@/global/components/ui/Button";
+import { Input } from "@/global/components/ui/Input";
+import { Checkbox } from "@/global/components/ui/Checkbox";
+import { Rol, createRol, updateRol } from "../../actions/roles";
+import { useToast } from "@/global/components/ui/Toast";
 
 interface RolFormDialogProps {
   open: boolean;
   onClose: () => void;
-  onSubmit: (data: { nombre: string; descripcion: string; activo: boolean }) => Promise<void>;
+  onSubmit: (data: {
+    nombre: string;
+    descripcion: string;
+    activo: boolean;
+  }) => Promise<void>;
   rol?: Rol | null;
   isLoading?: boolean;
   onSave: () => void; // Se agregó onSave para recargar la lista
 }
 
-export function RolFormDialog({ open, onClose, onSubmit, rol, isLoading = false, onSave }: RolFormDialogProps) {
+export function RolFormDialog({
+  open,
+  onClose,
+  onSubmit,
+  rol,
+  isLoading = false,
+  onSave,
+}: RolFormDialogProps) {
   const [formData, setFormData] = useState({
-    nombre: '',
-    descripcion: '',
+    nombre: "",
+    descripcion: "",
     activo: true,
   });
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -32,13 +43,13 @@ export function RolFormDialog({ open, onClose, onSubmit, rol, isLoading = false,
       if (rol) {
         setFormData({
           nombre: rol.nombre,
-          descripcion: rol.descripcion || '',
+          descripcion: rol.descripcion || "",
           activo: rol.activo,
         });
       } else {
         setFormData({
-          nombre: '',
-          descripcion: '',
+          nombre: "",
+          descripcion: "",
           activo: true,
         });
       }
@@ -50,15 +61,15 @@ export function RolFormDialog({ open, onClose, onSubmit, rol, isLoading = false,
     const newErrors: Record<string, string> = {};
 
     if (!formData.nombre.trim()) {
-      newErrors.nombre = 'El nombre es requerido';
+      newErrors.nombre = "El nombre es requerido";
     } else if (formData.nombre.length < 2) {
-      newErrors.nombre = 'El nombre debe tener al menos 2 caracteres';
+      newErrors.nombre = "El nombre debe tener al menos 2 caracteres";
     } else if (formData.nombre.length > 150) {
-      newErrors.nombre = 'El nombre no puede exceder 150 caracteres';
+      newErrors.nombre = "El nombre no puede exceder 150 caracteres";
     }
 
     if (formData.descripcion && formData.descripcion.length > 150) {
-      newErrors.descripcion = 'La descripción no puede exceder 150 caracteres';
+      newErrors.descripcion = "La descripción no puede exceder 150 caracteres";
     }
 
     setErrors(newErrors);
@@ -76,35 +87,36 @@ export function RolFormDialog({ open, onClose, onSubmit, rol, isLoading = false,
 
     try {
       await onSubmit(formData);
-      
+
       addToast({
-        title: rol ? 'Rol actualizado' : 'Rol creado',
-        description: rol ? 'El rol ha sido actualizado exitosamente' : 'El rol ha sido creado exitosamente',
-        variant: 'success'
+        title: rol ? "Rol actualizado" : "Rol creado",
+        description: rol
+          ? "El rol ha sido actualizado exitosamente"
+          : "El rol ha sido creado exitosamente",
+        variant: "success",
       });
 
       onClose();
     } catch (error) {
-      console.error('Error submitting form:', error);
       addToast({
-        title: 'Error',
-        description: 'Ocurrió un error al guardar el rol',
-        variant: 'destructive'
+        title: "Error",
+        description: "Ocurrió un error al guardar el rol",
+        variant: "destructive",
       });
     }
   };
 
   const handleInputChange = (field: string, value: string | boolean) => {
-    setFormData(prev => ({
+    setFormData((prev) => ({
       ...prev,
-      [field]: value
+      [field]: value,
     }));
 
     // Limpiar error del campo cuando el usuario empieza a escribir
     if (errors[field]) {
-      setErrors(prev => ({
+      setErrors((prev) => ({
         ...prev,
-        [field]: ''
+        [field]: "",
       }));
     }
   };
@@ -113,7 +125,7 @@ export function RolFormDialog({ open, onClose, onSubmit, rol, isLoading = false,
     <Dialog
       open={open}
       onClose={onClose}
-      title={rol ? 'Editar Rol' : 'Crear Nuevo Rol'}
+      title={rol ? "Editar Rol" : "Crear Nuevo Rol"}
       maxWidth="md"
       className="overflow-hidden"
     >
@@ -128,8 +140,8 @@ export function RolFormDialog({ open, onClose, onSubmit, rol, isLoading = false,
             type="text"
             placeholder="Ingrese el nombre del rol (máximo 150 caracteres)"
             value={formData.nombre}
-            onChange={(e) => handleInputChange('nombre', e.target.value)}
-            className={errors.nombre ? 'border-red-500' : ''}
+            onChange={(e) => handleInputChange("nombre", e.target.value)}
+            className={errors.nombre ? "border-red-500" : ""}
             disabled={isLoading}
             maxLength={150}
           />
@@ -140,16 +152,19 @@ export function RolFormDialog({ open, onClose, onSubmit, rol, isLoading = false,
 
         {/* Campo Descripción */}
         <div>
-          <label htmlFor="descripcion" className="block text-sm font-medium mb-2">
+          <label
+            htmlFor="descripcion"
+            className="block text-sm font-medium mb-2"
+          >
             Descripción
           </label>
           <textarea
             id="descripcion"
             placeholder="Ingrese una descripción del rol (opcional, máximo 150 caracteres)"
             value={formData.descripcion}
-            onChange={(e) => handleInputChange('descripcion', e.target.value)}
+            onChange={(e) => handleInputChange("descripcion", e.target.value)}
             className={`flex min-h-[80px] w-full rounded-lg border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 ${
-              errors.descripcion ? 'border-red-500' : ''
+              errors.descripcion ? "border-red-500" : ""
             }`}
             disabled={isLoading}
             rows={3}
@@ -165,10 +180,15 @@ export function RolFormDialog({ open, onClose, onSubmit, rol, isLoading = false,
           <Checkbox
             id="activo"
             checked={formData.activo}
-            onCheckedChange={(checked) => handleInputChange('activo', checked === true)}
+            onCheckedChange={(checked) =>
+              handleInputChange("activo", checked === true)
+            }
             disabled={isLoading}
           />
-          <label htmlFor="activo" className="text-sm font-medium cursor-pointer">
+          <label
+            htmlFor="activo"
+            className="text-sm font-medium cursor-pointer"
+          >
             Rol activo
           </label>
         </div>
@@ -183,11 +203,8 @@ export function RolFormDialog({ open, onClose, onSubmit, rol, isLoading = false,
           >
             Cancelar
           </Button>
-          <Button
-            type="submit"
-            disabled={isLoading}
-          >
-            {isLoading ? 'Guardando...' : (rol ? 'Actualizar' : 'Crear')}
+          <Button type="submit" disabled={isLoading}>
+            {isLoading ? "Guardando..." : rol ? "Actualizar" : "Crear"}
           </Button>
         </div>
       </form>

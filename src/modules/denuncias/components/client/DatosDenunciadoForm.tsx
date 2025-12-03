@@ -75,7 +75,6 @@ export function DatosDenunciadoForm({
       setTiposPersona(catalogos.tiposPersona);
       setNacionalidades(catalogos.nacionalidades);
     } catch (err) {
-      console.error("Error al cargar los catálogos:", err);
       setError("Error al cargar los datos del formulario");
     } finally {
       setLoading(false);
@@ -165,7 +164,6 @@ export function DatosDenunciadoForm({
         persistProcesoToSession();
       }
     } catch (err) {
-      console.error("Error al guardar denunciado:", err);
       setSaveError(
         err instanceof Error ? err.message : "Error desconocido al guardar",
       );
@@ -200,7 +198,6 @@ export function DatosDenunciadoForm({
       // Temporalmente abre el diálogo hasta que se implemente el servicio
       setIsDenunciasDenunciadoOpen(true);
     } catch (err) {
-      console.error("Error al buscar denunciado:", err);
       setSaveError(
         err instanceof Error ? err.message : "Error al buscar denunciado",
       );

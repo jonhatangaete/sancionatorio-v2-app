@@ -31,10 +31,6 @@ export async function getUserProfile(
     );
 
     if (!response.ok) {
-      console.error(
-        "Error al obtener perfil del usuario:",
-        response.statusText,
-      );
       return null;
     }
 
@@ -46,7 +42,6 @@ export async function getUserProfile(
 
     return null;
   } catch (error) {
-    console.error("Error al obtener perfil del usuario:", error);
     return null;
   }
 }

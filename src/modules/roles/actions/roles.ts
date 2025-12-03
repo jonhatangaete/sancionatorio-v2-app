@@ -73,7 +73,6 @@ export async function getRoles(
       success: true,
     };
   } catch (error) {
-    console.error("Error fetching roles:", error);
     throw error;
   }
 }
@@ -108,7 +107,6 @@ export async function createRol(rolData: {
     const data = await response.json();
     return data;
   } catch (error) {
-    console.error("Error creating rol:", error);
     throw error;
   }
 }
@@ -142,7 +140,6 @@ export async function updateRol(
     const data = await response.json();
     return data;
   } catch (error) {
-    console.error("Error updating rol:", error);
     throw error;
   }
 }
@@ -168,7 +165,6 @@ export async function deleteRol(
     const data = await response.json();
     return data;
   } catch (error) {
-    console.error("Error deleting rol:", error);
     throw error;
   }
 }
@@ -196,7 +192,6 @@ export async function getRol(
     const data = await response.json();
     return data;
   } catch (error) {
-    console.error("Error fetching rol:", error);
     throw error;
   }
 }

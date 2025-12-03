@@ -109,7 +109,6 @@ export function PermisosRolDialog({
       setModulosAbiertos(modulosAbiertosPorDefecto);
     } catch (err) {
       setError("Error al cargar los permisos");
-      console.error("Error loading permisos:", err);
     } finally {
       setLoading(false);
     }
@@ -172,19 +171,18 @@ export function PermisosRolDialog({
       addToast({
         title: "Permisos actualizados",
         description: "Los permisos del rol se han guardado correctamente.",
-        variant: "success"
+        variant: "success",
       });
 
       await cargarPermisos();
       onSuccess();
       onClose(); // Cerrar el modal después de guardar
     } catch (err) {
-      console.error("Error saving permisos:", err);
       setError("Error al guardar los permisos");
       addToast({
         title: "Error al guardar permisos",
         description: "Hubo un problema al guardar los permisos del rol.",
-        variant: "destructive"
+        variant: "destructive",
       });
     } finally {
       setSaving(false);
@@ -235,7 +233,8 @@ export function PermisosRolDialog({
           {rol && !rol.activo && (
             <div className="mt-2 p-2 bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-200 dark:border-yellow-800 rounded">
               <p className="text-sm text-yellow-800 dark:text-yellow-200">
-                <strong>Rol inactivo:</strong> Los permisos se muestran solo para consulta. No se pueden realizar modificaciones.
+                <strong>Rol inactivo:</strong> Los permisos se muestran solo
+                para consulta. No se pueden realizar modificaciones.
               </p>
             </div>
           )}
@@ -316,16 +315,19 @@ export function PermisosRolDialog({
                             />
                             <div className="flex-1 min-w-0">
                               <div className="flex items-start gap-2 flex-wrap">
-                                <span 
-                                  className="font-medium break-words text-sm leading-tight cursor-help" 
+                                <span
+                                  className="font-medium break-words text-sm leading-tight cursor-help"
                                   title={permiso.nombre}
                                 >
-                                  {permiso.nombre.length > 35 
-                                    ? `${permiso.nombre.substring(0, 35)}...` 
-                                    : permiso.nombre
-                                  }
+                                  {permiso.nombre.length > 35
+                                    ? `${permiso.nombre.substring(0, 35)}...`
+                                    : permiso.nombre}
                                 </span>
-                                <Badge variant="outline" size="sm" className="flex-shrink-0">
+                                <Badge
+                                  variant="outline"
+                                  size="sm"
+                                  className="flex-shrink-0"
+                                >
                                   {permiso.accion}
                                 </Badge>
                               </div>

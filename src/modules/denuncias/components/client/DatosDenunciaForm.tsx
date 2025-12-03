@@ -112,7 +112,6 @@ export function DatosDenunciaForm({
       const result = await getTiposDenunciaActivos();
       setTiposDenuncia(result.data);
     } catch (err) {
-      console.error("Error al cargar tipos de denuncia:", err);
       setError("Error al cargar los tipos de denuncia");
     } finally {
       setLoading(false);
@@ -228,7 +227,6 @@ export function DatosDenunciaForm({
         persistProcesoToSession();
       }
     } catch (err) {
-      console.error("Error al guardar denuncia:", err);
       setSaveError(
         err instanceof Error ? err.message : "Error desconocido al guardar",
       );

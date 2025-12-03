@@ -42,6 +42,9 @@ export function ProcesoInfraccionalPageClient() {
   const [isSaving, setIsSaving] = useState(false);
   const [saveSuccess, setSaveSuccess] = useState(false);
   const [isLoadingProceso, setIsLoadingProceso] = useState(true);
+  const [retencionesStatus, setRetencionesStatus] = useState<
+    "idle" | "saving" | "saved" | "error"
+  >("idle");
 
   const handleFormView = (form: string) => {
     setFormView(form);
@@ -65,6 +68,7 @@ export function ProcesoInfraccionalPageClient() {
 
         if (tieneErrores) {
           setIsSaving(false);
+          setDenunciaStatus("error");
           return;
         }
 
@@ -114,6 +118,7 @@ export function ProcesoInfraccionalPageClient() {
 
         if (tieneErrores) {
           setIsSaving(false);
+          setDenunciadoStatus("error");
           return;
         }
 
@@ -157,9 +162,21 @@ export function ProcesoInfraccionalPageClient() {
           setSaveSuccess(false);
           setFormView("retenciones");
         }, 800);
+      } else if (formView === "retenciones") {
+        // Simulación de guardado de retenciones
+        setRetencionesStatus("saving");
+
+        // Simular un delay de guardado
+        await new Promise((resolve) => setTimeout(resolve, 800));
+
+        setRetencionesStatus("saved");
+        setSaveSuccess(true);
+
+        setTimeout(() => {
+          setSaveSuccess(false);
+        }, 2000);
       }
     } catch (error) {
-      console.error("Error al guardar:", error);
       const errorMsg =
         error instanceof Error ? error.message : "Error desconocido";
 
@@ -197,11 +214,6 @@ export function ProcesoInfraccionalPageClient() {
         if (resultado.success && resultado.data?.rol) {
           setNumeroExpediente(resultado.data.rol);
           setValue("numeroExpediente", resultado.data.rol);
-        } else {
-          console.error(
-            "Error al generar número de expediente:",
-            resultado.error,
-          );
         }
       }
     };
@@ -267,6 +279,16 @@ export function ProcesoInfraccionalPageClient() {
       return <Circle className="h-4 w-4 text-gray-400 ml-2" />;
     }
 
+    if (tab === "retenciones") {
+      if (retencionesStatus === "saving") {
+        return <Loader2 className="h-4 w-4 animate-spin ml-2" />;
+      }
+      if (retencionesStatus === "saved") {
+        return <Check className="h-4 w-4 text-green-600 ml-2" />;
+      }
+      return <Circle className="h-4 w-4 text-gray-400 ml-2" />;
+    }
+
     return <Circle className="h-4 w-4 text-gray-400 ml-2" />;
   };
 
@@ -315,6 +337,7 @@ export function ProcesoInfraccionalPageClient() {
             onAdd={handleAddRetencion}
             onUpdate={handleUpdateRetencion}
             onDelete={handleDeleteRetencion}
+            retencionesStatus={retencionesStatus}
           />
         )}
       </div>

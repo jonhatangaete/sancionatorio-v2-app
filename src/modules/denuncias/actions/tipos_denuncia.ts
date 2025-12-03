@@ -24,7 +24,6 @@ export async function getTiposDenunciaActivos(): Promise<TiposDenunciaResponse> 
     const result = await response.json();
     return result;
   } catch (error) {
-    console.error("Error al obtener tipos de denuncia activos:", error);
     throw error;
   }
 }
