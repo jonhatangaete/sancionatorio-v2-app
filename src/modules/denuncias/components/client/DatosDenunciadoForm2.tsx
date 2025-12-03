@@ -165,32 +165,6 @@ export function DatosDenunciadoForm() {
     }
   };
 
-  // const validateForm = (): boolean => {
-  //   const errors: Record<string, string> = {};
-
-  //   if (
-  //     !formData.tipoIdentificacionId ||
-  //     formData.tipoIdentificacionId === ""
-  //   ) {
-  //     errors.tipoIdentificacionId = "El tipo de identificación es obligatorio";
-  //   }
-
-  //   if (!formData.identificacion || formData.identificacion.trim() === "") {
-  //     errors.identificacion = "La identificación es obligatoria";
-  //   }
-
-  //   if (!formData.tipoPersonaId || formData.tipoPersonaId === "") {
-  //     errors.tipoPersonaId = "El tipo de persona es obligatorio";
-  //   }
-
-  //   if (!formData.nombre || formData.nombre.trim() === "") {
-  //     errors.nombre = "El nombre es obligatorio";
-  //   }
-
-  //   setFieldErrors(errors);
-  //   return Object.keys(errors).length === 0;
-  // };
-
   const handleErrorValidationBackend = (response: any) => {
     const errorsBackend: Record<string, string> = {};
     if (response.success) {
@@ -287,7 +261,6 @@ export function DatosDenunciadoForm() {
       // TODO: Reemplazar con la llamada real al servicio
       // Ejemplo:
       const result = await searchDenunciasDenunciadoByIdentificacion(
-        // formData.identificacion,
         denunciadoFormStore.getValue("identificacion"),
       );
       if (result.success && result.data) {

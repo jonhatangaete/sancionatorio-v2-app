@@ -59,8 +59,15 @@ export interface RegionesResponse {
 }
 
 // Función para construir URL con parámetros
-function buildApiUrl(endpoint: string, params?: Record<string, any>): string {
-  const url = new URL(`${API_BASE_REGIONES_URL}${endpoint}`);
+function buildApiUrl(
+  endpoint: string,
+  params?: Record<string, any>,
+  envUrl?: string | null,
+): string {
+  let url: URL;
+  envUrl
+    ? (url = new URL(`${envUrl}${endpoint}`))
+    : (url = new URL(`${API_BASE_REGIONES_URL}${endpoint}`));
 
   if (params) {
     Object.entries(params).forEach(([key, value]) => {
@@ -122,7 +129,8 @@ export async function getRegiones(
       params.includeProvinciasWithComunas =
         filters.includeProvinciasWithComunas;
 
-    const url = buildApiUrl("/api/v2/regiones", params);
+    const consul = await getEnvHeader("API_REGIONES");
+    const url = buildApiUrl("/api/v2/regiones", params, consul?.envToObtain);
 
     const response = await fetch(url, {
       method: "GET",

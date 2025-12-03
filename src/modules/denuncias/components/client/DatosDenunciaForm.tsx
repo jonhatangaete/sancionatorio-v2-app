@@ -367,7 +367,6 @@ export function DatosDenunciaForm({
               label="Número de expediente"
               placeholder="Ingrese el número de expediente"
             />
-            {/* <Button onClick={handleSubmitStore}>Enviar</Button> */}
 
             <label className="block text-sm font-medium mb-2">
               Número de Expediente <span className="text-red-500">*</span>

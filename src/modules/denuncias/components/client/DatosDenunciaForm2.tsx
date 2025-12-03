@@ -105,7 +105,6 @@ export function DatosDenunciaForm() {
       numeroExpediente &&
       numeroExpediente !== denunciaFormStore.getValue("numeroExpediente")
     ) {
-      // onChange("numeroExpediente", numeroExpediente);
     }
   }, [numeroExpediente]);
 
@@ -202,18 +201,6 @@ export function DatosDenunciaForm() {
   const validateForm = (): boolean => {
     const errors: Record<string, string> = {};
 
-    // if (!formData.numeroExpediente) {
-    //   errors.numeroExpediente = "El número de expediente es obligatorio";
-    // }
-
-    // if (!formData.tipoDenunciaId || formData.tipoDenunciaId === "") {
-    //   errors.tipoDenunciaId = "El tipo de denuncia es obligatorio";
-    // }
-
-    // if (!formData.fechaDenuncia || formData.fechaDenuncia === "") {
-    //   errors.fechaDenuncia = "La fecha de denuncia es obligatoria";
-    // }
-
     setFieldErrors(errors);
     return Object.keys(errors).length === 0;
   };
@@ -230,22 +217,6 @@ export function DatosDenunciaForm() {
     setDenunciaStatus("saving");
 
     try {
-      // let formDataAux = { ...formData };
-      // formDataAux.coordenadasEstablecimiento = coordenadasPoligonosList;
-      // const result = await saveDenuncia(formDataAux, procesoId, denunciaId);
-
-      // if (!result.success) {
-      //   throw new Error(result.error || "Error al guardar la denuncia");
-      // }
-
-      // if (result.data) {
-      //   if (!procesoId && result.data.procesoInfraccionalId) {
-      //     setProcesoId(result.data.procesoInfraccionalId);
-      //   }
-
-      //   setDenunciaId(result.data.id);
-      // setDenunciaData(formData);
-
       const result = await saveDenuncia(
         denunciaFormStore.getValues(),
         procesoId,
@@ -267,7 +238,6 @@ export function DatosDenunciaForm() {
       setDenunciaStatus("saved");
       persistProcesoToSession();
     } catch (err) {
-      console.error("Error al guardar denuncia:", err);
       setSaveError(
         err instanceof Error ? err.message : "Error desconocido al guardar",
       );
@@ -314,6 +284,18 @@ export function DatosDenunciaForm() {
       latitud: "",
     });
   };
+
+  // Limpiar el store de coordenadas cuando el componente se desmonta
+  useEffect(() => {
+    return () => {
+      coordenadasFormStore.initialize({
+        longitud: "",
+        latitud: "",
+      });
+      setIsUpdatingCoordenada(false);
+      setIndexCoordenadaEditar(null);
+    };
+  }, []);
 
   const clearCoordenadaPoligonoList = () => {
     denunciaFormStore.setValue("coordenadasEstablecimiento", []);
