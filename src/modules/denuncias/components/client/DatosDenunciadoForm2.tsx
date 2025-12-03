@@ -117,7 +117,19 @@ export function DatosDenunciadoForm() {
         submateria: "",
       });
     } else {
-      // Si hay datos previos, recargar las listas dependientes
+      // Si hay datos previos, recargar las listas dependientes y estados
+      const tipoPersonaId = denunciadoFormStore.getValue("tipoPersonaId");
+      const idTipoPersonaJuridica = "2";
+      if (tipoPersonaId === idTipoPersonaJuridica) {
+        setIsPersonaJuridica(true);
+      }
+
+      const tipoIdentificacionId = denunciadoFormStore.getValue("tipoIdentificacionId");
+      const identificacionOtro = "2";
+      if (tipoIdentificacionId === identificacionOtro) {
+        setIsIdentificacionExtranjera(true);
+      }
+
       const region = denunciadoFormStore.getValue("region");
       if (region && region !== "") {
         fetchComunas();
@@ -200,16 +212,12 @@ export function DatosDenunciadoForm() {
 
   const handleChangeTipoIdentificacion = (value: string) => {
     const identificacionOtro = "2";
-    denunciadoFormStore.getValue("tipoIdentificacionId") === identificacionOtro
-      ? setIsIdentificacionExtranjera(true)
-      : setIsIdentificacionExtranjera(false);
+    setIsIdentificacionExtranjera(value === identificacionOtro);
   };
 
   const handleChangeTipoPersona = (value: string) => {
     const idTipoPersonaJuridica = "2";
-    denunciadoFormStore.getValue("tipoPersonaId") === idTipoPersonaJuridica
-      ? setIsPersonaJuridica(true)
-      : setIsPersonaJuridica(false);
+    setIsPersonaJuridica(value === idTipoPersonaJuridica);
   };
 
   const handleSaveDenunciado = async () => {
