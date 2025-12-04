@@ -357,7 +357,7 @@ export function ProcesoInfraccionalPageClient() {
             </Button>
           )}
           {formView === "retenciones" && (
-            <Button variant="default" onClick={handleNext} disabled={isSaving}>
+            <Button variant="default" disabled={true}>
               {isSaving
                 ? "Guardando..."
                 : saveSuccess
