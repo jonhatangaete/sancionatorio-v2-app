@@ -8,6 +8,7 @@ declare global {
     interface RequestInit {
         // eslint-disable-next-line no-undef
         headers?: HeadersInit;
+        params?: URLSearchParams;
     }
 }
 

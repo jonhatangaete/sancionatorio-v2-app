@@ -88,3 +88,4 @@ export { Input } from "./Input";
 export { Select } from "./Select";
 export { Button } from "./Button";
 export { DataTable } from "./DataTables";
+export { Alert, AlertDescription, AlertTitle } from "./Alert";

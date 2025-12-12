@@ -139,8 +139,9 @@ export async function getActiveHomeScreen(): Promise<{
 }> {
   try {
     const consul = await getEnvHeader("API_BASE_URL");
+    const url = consul?.envToObtain ?? process.env.API_BASE_URL;
     const response = await fetch(
-      `${consul.envToObtain}/api/v1/home-screens/active`,
+      `${url}/api/v1/home-screens/active`,
       {
         method: "GET",
         headers: {

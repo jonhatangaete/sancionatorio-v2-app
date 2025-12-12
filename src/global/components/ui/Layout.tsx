@@ -56,7 +56,7 @@ const sidebarItems: SidebarItem[] = [
     id: "usuarios-sag",
     label: "Módulo de usuarios SAG",
     icon: <Users className="w-4 h-4" />,
-    href: "/en-desarrollo?module=usuarios-sag",
+    href: "/usuarios-SAG",
   },
   {
     id: "roles",
