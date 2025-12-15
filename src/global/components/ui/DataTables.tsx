@@ -205,7 +205,7 @@ export function DataTable<T>({
           <p className="text-sm font-medium">Filas por página</p>
           <Select
             value={pageSize.toString()}
-            onChange={(value) => handlePageSizeChange(Number(value))}
+            onChange={(e) => handlePageSizeChange(Number(e.target.value))}
             options={pageSizeOptions.map((size) => ({
               value: size.toString(),
               label: size.toString(),

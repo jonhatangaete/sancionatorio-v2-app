@@ -81,6 +81,10 @@ export function UsuariosSAGPageClient() {
     page: 1,
     limit: 10,
     details: true,
+    email: searchEmail,
+    nombre: searchNombre,
+    rut: searchRut,
+    oficinaUUID: searchOficinaUUID,
   });
 
   // Paginación
@@ -115,9 +119,7 @@ export function UsuariosSAGPageClient() {
   const loadUsers = async () => {
     try {
       setLoading(true);
-      console.log("Loading users with filters:", filters); // Log added for debugging
       const response = await getUsers(filters);
-      console.log("Users loaded successfully:", response.data); // Log added for debugging
       setUsers(response.data);
       setPagination({
         currentPage: response.meta.currentPage,
@@ -177,14 +179,14 @@ export function UsuariosSAGPageClient() {
   };
 
   const handleSearch = () => {
-    setFilters((prev) => ({
-      ...prev,
+    setFilters({
+      ...filters,
       email: searchEmail.trim() || undefined,
       nombre: searchNombre.trim() || undefined,
       rut: searchRut.trim() || undefined,
       page: 1,
-      oficinaUUID: undefined,
-    }));
+      oficinaUUID: searchOficinaUUID.trim() || undefined,
+    })
 
     loadUsers();
   };
@@ -453,16 +455,22 @@ export function UsuariosSAGPageClient() {
       hideOn: ["xs", "sm"],
       cell: (user) => (
         <div className="space-y-1">
-          {user.roles?.slice(0, 2).map((role) => (
-            <Badge key={perfil.id} variant="secondary" className="text-xs">
-              {perfil.nombre}
+          { user.roles && user.roles.length === 0 ? (
+            <Badge variant="secondary" className="text-xs">
+              Sin roles
             </Badge>
-          ))}
-          {user.perfiles && user.perfiles.length > 2 && (
-            <Badge variant="outline" className="text-xs">
-              +{user.perfiles.length - 2} más
-            </Badge>
-          )}
+          ) : ( user.roles?.slice(0, 2).map((role) => (
+              <Badge key={role.id} variant="secondary" className="text-xs">
+                {role.nombre}
+              </Badge>
+            )))}
+            {user.roles && user.roles.length > 2 && (
+              <Badge variant="outline" className="text-xs">
+                +{user.roles.length - 2} más
+              </Badge>
+            )}
+          
+          
         </div>
       ),
     },
@@ -594,10 +602,10 @@ export function UsuariosSAGPageClient() {
             /> */}
             <Select
               value={filters.rolId?.toString() || ""}
-              onChange={(value) =>
+              onChange={(e) =>
                 handleFilterChange(
                   "rolId",
-                  value ? parseInt(value) : undefined,
+                  e.target.value ? parseInt(e.target.value) : undefined,
                 )
               }
               options={[
@@ -611,8 +619,8 @@ export function UsuariosSAGPageClient() {
 
             <Select
               value={filters.region || ""}
-              onChange={(value) =>
-                handleFilterChange("region", value || undefined)
+              onChange={(e) =>
+                handleFilterChange("region", e.target.value || undefined)
               }
               options={[
                 { value: "", label: "Todas las regiones" },
@@ -625,8 +633,8 @@ export function UsuariosSAGPageClient() {
 
             <Select
               value={filters.oficinaUUID || ""}
-              onChange={(value) =>
-                handleFilterChange("oficinaUUID", value || undefined)
+              onChange={(e) =>
+                handleFilterChange("oficinaUUID", e.target.value || undefined)
               }
               options={[
                 { value: "", label: "Todas las oficinas" },
@@ -641,15 +649,10 @@ export function UsuariosSAGPageClient() {
               value={
                 filters.active === undefined ? "all" : filters.active.toString()
               }
-              onChange={(value) => {
-                console.log("🔄 Changing active filter to:", value);
-                console.log(
-                  "🔄 Current filters.active before change:",
-                  filters.active,
-                );
+              onChange={(e) => {
                 handleFilterChange(
                   "active",
-                  value === "all" ? undefined : value === "true",
+                  e.target.value === "all" ? undefined : e.target.value === "true",
                 );
               }}
               options={[
