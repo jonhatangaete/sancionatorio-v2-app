@@ -119,7 +119,9 @@ export function UsuariosSAGPageClient() {
   const loadUsers = async () => {
     try {
       setLoading(true);
+      console.log(filters)
       const response = await getUsers(filters);
+      console.log("Users loaded successfully:", response); // Log added for debugging
       setUsers(response.data);
       setPagination({
         currentPage: response.meta.currentPage,

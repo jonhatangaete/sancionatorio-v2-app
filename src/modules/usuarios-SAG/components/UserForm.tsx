@@ -107,16 +107,19 @@ export default function UserForm({ user, isOpen, onClose, onSubmit }: UserFormPr
 
   useEffect(() => {
     if (isOpen) {
+      setSelectedRoleIds([]);
       try {
         setLoading(true);
+        loadRoles();
         loadRegions();
         loadOficinas();
         //   loadProfiles();
         
         if (user) {
           getUserByEmail(user.email);
-          
           loadRolesFuncionario(user.personaId ?? 0);
+          
+          console.log(user.roles)
           
           setFormData({
             email: user.email ,
@@ -132,7 +135,6 @@ export default function UserForm({ user, isOpen, onClose, onSubmit }: UserFormPr
         } else {
           resetForm();
         }
-        loadRoles();
       }  catch (error) {
         console.error("Error loading data:", error);
       } finally {
@@ -164,6 +166,10 @@ export default function UserForm({ user, isOpen, onClose, onSubmit }: UserFormPr
       rolesIds: [],
       active: true,
     });
+    setRolesFuncionario([]);
+    setOficinasFuncionario([]);
+    setSelectedRoleIds([]);
+    setUserFormated(null);
     setErrors({});
   };
 
@@ -203,10 +209,14 @@ export default function UserForm({ user, isOpen, onClose, onSubmit }: UserFormPr
         setRolesFuncionario(response);
         const rolesIds = response.map((role: any) => role.id);
         setSelectedRoleIds(rolesIds);
-        setFormData(prev => ({
-          ...prev,
+        // setFormData(prev => ({
+        //   ...prev,
+        //   rolesIds: rolesIds
+        // }))
+        setFormData({
+          ...formData,
           rolesIds: rolesIds
-        }))
+        })
       }
     } catch (error) {
       console.error("Error loading roles funcionario:", error); // Log added for debugging
@@ -648,10 +658,18 @@ export default function UserForm({ user, isOpen, onClose, onSubmit }: UserFormPr
             <div className="space-y-4">
               <h3 className="text-lg font-medium text-gray-900">Roles * (Seleccionar al menos uno)</h3>
 
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
-                {roles.map((rol) => {
-                  const isChecked = selectedRoleIds.includes(rol.id);
-                  return (
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 border border-gray-200 rounded-md p-3">
+                {
+                  loading ? (
+                      <div className="flex items-center ml-2">
+                        <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-blue-600"></div>
+                        <span className="ml-2 text-sm text-gray-600">Buscando roles...</span>
+                      </div>
+                    ) : (
+                      roles.map((rol) => {
+
+                        const isChecked = selectedRoleIds.includes(rol.id);
+                        return (
                     <div
                       key={rol.id}
                       className="flex items-center space-x-3 p-3 border rounded-lg hover:bg-gray-50 hover:text-gray-500"
@@ -666,7 +684,9 @@ export default function UserForm({ user, isOpen, onClose, onSubmit }: UserFormPr
                       </div>
                     </div>
                   )
-                })}
+                })
+              )
+            }
 
 
   
