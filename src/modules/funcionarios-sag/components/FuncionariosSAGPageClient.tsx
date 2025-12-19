@@ -182,6 +182,7 @@ export function FuncionariosSAGPageClient() {
       details: true,
       paginate: true,
     })
+    handleSearch()
   }
 
 
@@ -270,7 +271,6 @@ export function FuncionariosSAGPageClient() {
           <p className="font-medium">
             {user.persona?.nombres} {user.persona?.apellido1} {user.persona?.apellido2}
           </p>
-          <p className="text-sm text-gray-500">{user.persona?.email}</p>
         </div>
       ),
     },
