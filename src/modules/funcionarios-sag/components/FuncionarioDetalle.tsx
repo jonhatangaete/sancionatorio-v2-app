@@ -79,7 +79,7 @@ export default function FuncionarioDetalle({ email }: UserDetailProps) {
           numeroDocumento: primerDocumento.numeroDocumento,
           tipoDocumento: primerDocumento.tipoDocumento?.tipoDocumento || 
                         primerDocumento.documentoIdentidadTipo?.tipoDocumento || 
-                        "Tipo no especificado"
+                        "Identificación",
         });
         setDocumentoEncontrado(true);
       } else {
