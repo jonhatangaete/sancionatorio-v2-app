@@ -29,7 +29,7 @@ interface Documento {
 
 const documentoDefault = {
   numeroDocumento: "No encontrado",
-  tipoDocumento: "No encontrado"
+  tipoDocumento: "Identificación"
 }
 
 export default function FuncionarioDetalle({ email }: UserDetailProps) {
