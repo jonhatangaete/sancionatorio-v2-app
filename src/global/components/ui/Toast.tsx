@@ -15,6 +15,8 @@ const toastVariants = cva(
           "border-red-500 bg-red-50 text-red-800 dark:border-red-400 dark:bg-red-900/20 dark:text-red-300",
         success:
           "border-green-500 bg-green-50 text-green-800 dark:border-green-400 dark:bg-green-900/20 dark:text-green-300",
+        alert:
+          "border-yellow-500 bg-yellow-50 text-yellow-800 dark:border-yellow-400 dark:bg-yellow-900/20 dark:text-yellow-300",
       },
     },
     defaultVariants: {
@@ -29,7 +31,7 @@ interface Toast {
   title?: string;
   description?: string;
   action?: React.ReactNode;
-  variant?: "default" | "destructive" | "success";
+  variant?: "default" | "destructive" | "success" | "alert";
 }
 
 // Context para manejar toasts

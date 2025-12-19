@@ -11,7 +11,7 @@ import ConfirmationDialog from "@/global/components/ui/ConfirmationDialog";
 import {
   QueryParams,
 } from "../types";
-
+import { useToast } from "@/global/components/ui/Toast";
 
 import {
   Plus,
@@ -32,6 +32,7 @@ import { getOficinas } from "../actions/oficinas";
 
 export function FuncionariosSAGPageClient() {
   const router = useRouter();
+  const { addToast } = useToast();
   const [users, setUsers] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [selectedUsers, setSelectedUsers] = useState<number[]>([]);
@@ -42,6 +43,7 @@ export function FuncionariosSAGPageClient() {
   const [cargandoRegiones, setCargandoRegiones] = useState(false);
   const [loadingUsers, setLoadingUsers] = useState<Set<number>>(new Set());
   const [oficinas, setOficinas] = useState<any[]>([]);
+  const isFiltroHabilitado = false; // Cambiar a false para deshabilitar el filtro de oficina
   const [confirmDialog, setConfirmDialog] = useState<{
     isOpen: boolean;
     title: string;
@@ -86,6 +88,13 @@ export function FuncionariosSAGPageClient() {
   }>({ action: "" });
 
 
+  useEffect(() => {
+    addToast({
+        title: "Aviso",
+        description: "Los filtros por RUT y oficina están deshabilitados temporalmente.",
+        variant: "alert",
+    });
+  }, [])
   useEffect(() => {
     loadUsers();
     loadRegions();
@@ -138,7 +147,11 @@ export function FuncionariosSAGPageClient() {
   };
 
   useEffect(() => {
+    
     if (filters.codigoRegion) {
+      if (!isFiltroHabilitado) {
+        return;
+      }
       setOficinas([])
       loadOficinas();
     }
@@ -400,7 +413,7 @@ export function FuncionariosSAGPageClient() {
           <h1 className="text-2xl font-bold" style={{ color: "#004925" }}>
             Gestión de Usuarios
           </h1>
-          <p className="text-gray-600">Administra los usuarios del sistema</p>
+          <p className="text-gray-600 dark:text-gray-400">Administra los usuarios del sistema</p>
         </div>
 
       </div>
@@ -409,6 +422,7 @@ export function FuncionariosSAGPageClient() {
       <div className="bg-white dark:bg-gray-800 rounded-lg shadow p-4 border space-y-4">
         <div className="flex flex-col gap-4">
           {/* Search Filters Row */}
+
           <div className="flex flex-col md:flex-row gap-2">
             <Input
               placeholder="Buscar por nombre..."
@@ -441,6 +455,7 @@ export function FuncionariosSAGPageClient() {
               onChange={(e) => handleFilterChange("rut", e.target.value)}
               onKeyPress={(e) => e.key === "Enter" && handleSearch()}
               className="flex-1"
+              disabled={true}
             />
             <Input
               placeholder="Buscar por email..."
@@ -464,7 +479,7 @@ export function FuncionariosSAGPageClient() {
                 ? <option value="">Cargando regiones...</option> 
                 : <option value="">Todas las regiones</option>}
                 {regions.map((region) => (
-                  <option key={region.codigoRegion} value={region.codigoRegion}>
+                  <option key={region.codigoRegion} value={parseInt(region.codigoRegion)}>
                     {region.nombreRegion} ({region.abreviaturaRegion})
                   </option>
                 ))}
@@ -475,10 +490,10 @@ export function FuncionariosSAGPageClient() {
               onChange={(e) =>
                 handleFilterChange("oficinaUUID", e.target.value || undefined)
               }
-              disabled={cargandoOficinas}
+              disabled={true}
             >
-                {cargandoOficinas 
-                ? <option value="">Cargando oficinas...</option> 
+                {isFiltroHabilitado  // cambiar por cargandoOficinas para habilitar el filtro 
+                ? <option value="">Todas las oficinas...</option> // cambiar texto por cargando oficinas 
                 : <option value="">Todas las oficinas</option>}
                 {oficinas.map((oficina) => (
                   <option key={oficina.uuid} value={oficina.uuid}>
@@ -487,6 +502,7 @@ export function FuncionariosSAGPageClient() {
                 ))}
             </Select>
           </div>
+        <p className="text-red-500 text-xs italic">Filtros RUT y Oficina sectorial deshabilitados temporalmente.</p>
 
           <div className="flex items-end justify-end gap-2">
             <Button onClick={handleResetFilters} variant="outline" className="shrink-0" disabled={cargandoRegiones || cargandoOficinas || loading}>

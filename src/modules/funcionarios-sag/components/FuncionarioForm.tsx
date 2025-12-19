@@ -66,7 +66,6 @@ export default function FuncionarioForm({
       try {
         setLoading(true);
         if (user) {
-          loadFuncionario();
           loadRolesFuncionario(user.personaId);
 
           setFormData({
@@ -189,13 +188,6 @@ export default function FuncionarioForm({
 
     // Campos requeridos
     if (!formData.email) newErrors.email = "Email requerido";
-    if (!formData.fullName) newErrors.nombre = "Nombre requerido";
-    if (!formData.firstSurname)
-      newErrors.primerApellido = "Primer apellido requerido";
-    if (!formData.secondSurname)
-      newErrors.segundoApellido = "Segundo apellido requerido";
-
-
     // Validaciones específicas
     Object.keys(formData).forEach((key) => {
       const value = formData[key as keyof CreateUserSAGRequest] as string;
@@ -299,60 +291,17 @@ export default function FuncionarioForm({
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div className="grid grid-cols-1 gap-4">
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1 dark:text-gray-400">
-                    Nombre *
+                    Nombre 
                   </label>
-                  <Input
-                    value={formData.fullName}
-                    onChange={(e) =>
-                      handleInputChange("fullName", e.target.value)
-                    }
-                    placeholder="Nombre"
-                    className={errors.nombre ? "border-red-500" : ""}
-                  />
-                  {errors.nombre && (
-                    <p className="text-red-500 text-sm mt-1">{errors.nombre}</p>
-                  )}
-                </div>
-
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1 dark:text-gray-400">
-                    Primer Apellido *
-                  </label>
-                  <Input
-                    value={formData.firstSurname}
-                    onChange={(e) =>
-                      handleInputChange("firstSurname", e.target.value)
-                    }
-                    placeholder="Primer apellido"
-                    className={errors.primerApellido ? "border-red-500" : ""}
-                  />
-                  {errors.primerApellido && (
-                    <p className="text-red-500 text-sm mt-1">
-                      {errors.primerApellido}
+                  <div 
+                    className="flex items-center border border-gray-200 rounded-md px-3 bg-white dark:bg-black dark:border-gray-700">
+                    <p className="text-sm text-gray-900 dark:text-gray-300 py-2">
+                    {user?.persona?.nombres || '-'} {user?.persona?.apellido1 || ''} {user?.persona?.apellido2  || ''}
                     </p>
-                  )}
-                </div>
-
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1 dark:text-gray-400">
-                    Segundo Apellido *
-                  </label>
-                  <Input
-                    value={formData.secondSurname ?? ""}
-                    onChange={(e) =>
-                      handleInputChange("secondSurname", e.target.value)
-                    }
-                    placeholder="Segundo apellido"
-                    className={errors.segundoApellido ? "border-red-500" : ""}
-                  />
-                  {errors.segundoApellido && (
-                    <p className="text-red-500 text-sm mt-1">
-                      {errors.segundoApellido}
-                    </p>
-                  )}
+                  </div>                
                 </div>
               </div>
             </div>

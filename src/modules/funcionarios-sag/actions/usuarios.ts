@@ -44,7 +44,6 @@ export async function getFuncionariosSAG(filters: any): Promise<any> {
         if (filters.oficinaUUID) params.set('oficina', filters.oficinaUUID)
         const consul = await getEnvHeader("API_BASE_URL");
         const url = consul?.envToObtain ?? process.env.API_BASE_URL;
-        console.log(process.env.API_BASE_URL)
         const response = await fetch(`${url}/api/v1/funcionarios/sag-api?${params.toString()}`, {
             method: "GET",
             headers: {
@@ -67,8 +66,6 @@ export async function getRolesFuncionarioDB(personaId: number): Promise<any> {
   try {
     const consul = await getEnvHeader("API_BASE_URL");
     const url = consul?.envToObtain ?? process.env.API_BASE_URL ?? "";
-    //   return fetchApi<any>(url, `/api/v1/funcionarios/roles-funcionario?personaId=${personaId}`)
-
     const params = new URLSearchParams();
     if (personaId) params.set('personaId', personaId.toString())
 
@@ -139,7 +136,6 @@ export async function updateUser(
   ): Promise<any> {
     const consul = await getEnvHeader('API_BASE_URL')
     const url = consul?.envToObtain ?? process.env.API_BASE_URL ?? ""
-    console.log("Updating user with ID:", id);
     const response = await fetch(`${url}/api/v1/funcionario/${id}`, {
       method: "PUT",
       headers: {
@@ -147,7 +143,6 @@ export async function updateUser(
       },
       body: JSON.stringify(data),
     });
-    
     return response.json();
   }
 
@@ -155,8 +150,6 @@ export async function createUser(data: any): Promise<any> {
     const consul = await getEnvHeader("API_BASE_URL");
     const url = consul?.envToObtain ?? process.env.API_BASE_URL ?? "";
 
-    console.log("URL: ", url)
-    console.log("Data: ", data)
     const payload = {
         email: data
     }
@@ -169,7 +162,6 @@ export async function createUser(data: any): Promise<any> {
         body: JSON.stringify(payload),
     });
 
-    console.log("Response: ", response)
     
     return response.json();
 }
