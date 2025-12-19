@@ -6,7 +6,7 @@ import { Button } from "@/global/components/ui/Button";
 import { Badge } from "@/global/components/ui/Badge";
 import { Card } from "@/global/components/ui/Card";
 import { User } from "../types";
-// import userService from "../services/userService";
+
 import {
   ArrowLeft,
   Mail,
@@ -36,17 +36,11 @@ export default function UserDetail({ userId }: UserDetailProps) {
     try {
       setLoading(true);
       const usuarioEncontrado = await getFuncionarioById(userId);
-
-      console.log("usuarioEncontrado", usuarioEncontrado)
       if (usuarioEncontrado) {
         usuarioEncontrado ? setUser(usuarioEncontrado) : setUser(null);
         const userData = await getFuncionarioByEmailUnformatted(usuarioEncontrado.email ?? "");
-        console.log("userData", userData)
         userData ? setUser(userData.data) : setUser(null);
       }
-
-      
-
     } catch (error) {
       console.error("Error loading user:", error);
     } finally {
@@ -179,67 +173,7 @@ export default function UserDetail({ userId }: UserDetailProps) {
               })
             }
             </div>
-
-
-          {/* {user.oficinaSectorial && (
-            <div className="space-y-2">
-              <label className="text-sm font-medium text-gray-500">
-                Oficina Sectorial
-              </label>
-              <p className="text-base">{user.oficinaSectorial}</p>
-            </div>
-          )} */}
-
-          {/* {user.numeroResolucion && (
-            <div className="space-y-2">
-              <label className="text-sm font-medium text-gray-500 flex items-center gap-2">
-                <FileText className="h-4 w-4" />
-                Número de Resolución
-              </label>
-              <p className="text-base">{user.numeroResolucion}</p>
-            </div>
-          )}
-
-          {user.calidadJuridica && (
-            <div className="space-y-2">
-              <label className="text-sm font-medium text-gray-500 flex items-center gap-2">
-                <Briefcase className="h-4 w-4" />
-                Calidad Jurídica
-              </label>
-              <p className="text-base capitalize">{user.calidadJuridica}</p>
-            </div>
-          )}
-
-          {user.estamento && (
-            <div className="space-y-2">
-              <label className="text-sm font-medium text-gray-500">
-                Estamento
-              </label>
-              <p className="text-base capitalize">{user.estamento}</p>
-            </div>
-          )}
-
-          {user.otrosFunciones && (
-            <div className="space-y-2">
-              <label className="text-sm font-medium text-gray-500">
-                Otras Funciones
-              </label>
-              <p className="text-base capitalize">
-                {user.otrosFunciones.replace(/,/g, ", ")}
-              </p>
-            </div>
-          )} */}
         </div>
-
-        {/* {user.capacitaciones && (
-          <div className="mt-6 space-y-2">
-            <label className="text-sm font-medium text-gray-500 flex items-center gap-2">
-              <GraduationCap className="h-4 w-4" />
-              Capacitaciones
-            </label>
-            <p className="text-base">{user.capacitaciones}</p>
-          </div>
-        )} */}
       </Card>
 
       {/* Perfiles */}

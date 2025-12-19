@@ -20,8 +20,6 @@ import {
 } from "../types";
 import { createUser, formatRut, getFuncionarioByEmail, getRegions, getRoles, getRolesFuncionario, getRolesFuncionarioDB, updateUser, validateRut } from "../actions/usuarios";
 import { getOficinas } from "../actions/oficinas";
-// import { profileService } from "../../perfiles/services/profileService";
-
 interface UserFormProps {
   user?: UserSAG;
   isOpen: boolean;
@@ -56,48 +54,10 @@ export default function UserForm({ user, isOpen, onClose, onSubmit }: UserFormPr
 
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [loading, setLoading] = useState(false);
-  // const [regions, setRegions] = useState<Region[]>([]);
-  const [regions, setRegions] = useState<Region[]>([
-    {
-            "codigoRegion": "01",
-            "nombreRegion": "Tarapacá",
-            "abreviaturaRegion": "TPCA",
-            "latitud": -20.09900500598907,
-            "longitud": -69.49871502451182
-        },
-        {
-            "codigoRegion": "02",
-            "nombreRegion": "Antofagasta",
-            "abreviaturaRegion": "ANTOF",
-            "latitud": -22.99149159101627,
-            "longitud": -69.23510960078976
-        },
-  ]);
+  const [regions, setRegions] = useState<Region[]>([]);
   const [userFormated, setUserFormated] = useState<UserSAGByEmail | null>(null);
   const [oficinasFuncionario, setOficinasFuncionario] = useState<any[]>([]);
-  // const [oficinas, setOficinas ] = useState<any[]>([]);
-  const [oficinas, setOficinas ] = useState<any[]>([
-    {
-            "uuid": "2ef40db3-69e8-437e-8ba6-2ba76b836e12",
-            "nombre": "Dirección Nacional",
-            "descripcion": null,
-            "activo": true,
-            "createdAt": "2024-10-31 16:16:09.554",
-            "updatedAt": "2025-10-14 16:05:48.938",
-            "deletedAt": null,
-            "slug": "direccion-nacional"
-        },
-        {
-            "uuid": "31878483-283f-4ae8-b7df-46af0b2e9410",
-            "nombre": "Oficina Nivel Central",
-            "descripcion": null,
-            "activo": true,
-            "createdAt": "2024-10-31 16:16:09.620",
-            "updatedAt": "2025-10-14 16:05:49.147",
-            "deletedAt": null,
-            "slug": "oficina-nivel-central"
-        },
-  ]);
+  const [oficinas, setOficinas ] = useState<any[]>([]);
   const [rolesFuncionario, setRolesFuncionario] = useState<any[]>([]);
   const [profiles, setProfiles] = useState<Profile[]>([]);
   const [roles, setRoles] = useState<Role[]>([]);
@@ -113,7 +73,6 @@ export default function UserForm({ user, isOpen, onClose, onSubmit }: UserFormPr
         loadRoles();
         loadRegions();
         loadOficinas();
-        //   loadProfiles();
         
         if (user) {
           getUserByEmail(user.email);
@@ -209,10 +168,6 @@ export default function UserForm({ user, isOpen, onClose, onSubmit }: UserFormPr
         setRolesFuncionario(response);
         const rolesIds = response.map((role: any) => role.id);
         setSelectedRoleIds(rolesIds);
-        // setFormData(prev => ({
-        //   ...prev,
-        //   rolesIds: rolesIds
-        // }))
         setFormData({
           ...formData,
           rolesIds: rolesIds
@@ -222,17 +177,6 @@ export default function UserForm({ user, isOpen, onClose, onSubmit }: UserFormPr
       console.error("Error loading roles funcionario:", error); // Log added for debugging
     }
   }
-
-
-
-//   const loadProfiles = async () => {
-//     try {
-//       const response = await profileService.getProfiles({ activo: true });
-//       setProfiles(response.data);
-//     } catch (error) {
-//       console.error("Error loading profiles:", error);
-//     }
-//   };
 
   const validateField = (name: string, value: string): string => {
     switch (name) {
@@ -281,15 +225,6 @@ export default function UserForm({ user, isOpen, onClose, onSubmit }: UserFormPr
       }));
     }
   };
-
-  // const handleProfileToggle = (profileId: number) => {
-  //   setFormData(prev => ({
-  //     ...prev,
-  //     perfilIds: prev.perfilIds.includes(profileId)
-  //       ? prev.perfilIds.filter(id => id !== profileId)
-  //       : [...prev.perfilIds, profileId]
-  //   }));
-  // };
 
   const handleRoleToggle = (roleId: number) => {
     setFormData(prev => ({
@@ -358,10 +293,8 @@ export default function UserForm({ user, isOpen, onClose, onSubmit }: UserFormPr
     if (!formData.fullName) newErrors.nombre = 'Nombre requerido';
     if (!formData.firstSurname) newErrors.primerApellido = 'Primer apellido requerido';
     if (!formData.secondSurname) newErrors.segundoApellido = 'Segundo apellido requerido';
-    // if (formData.perfilIds.length === 0) newErrors.perfilIds = 'Debe seleccionar al menos un perfil';
 
     console.log(newErrors)
-    // if (formData.rolesIds.length === 0) newErrors.rolesIds = 'Debe seleccionar al menos un rol';
 
     // Validaciones específicas
     Object.keys(formData).forEach(key => {
@@ -484,29 +417,6 @@ export default function UserForm({ user, isOpen, onClose, onSubmit }: UserFormPr
 
                 </div>
 
-                {/* <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">
-                    RUT *
-                  </label>
-                  <Input
-                    value={formData.rut}
-                    onChange={(e) => handleInputChange('rut', e.target.value)}
-                    placeholder="12.345.678-9"
-                    className={errors.rut ? 'border-red-500' : ''}
-                  />
-                  {errors.rut && <p className="text-red-500 text-sm mt-1">{errors.rut}</p>}
-                </div> */}
-
-                {/* <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">
-                    ID Fiscalizador
-                  </label>
-                  <Input
-                    value={formData.idFiscalizador}
-                    onChange={(e) => handleInputChange('idFiscalizador', e.target.value)}
-                    placeholder="Identificador alfanumérico"
-                  />
-                </div> */}
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -562,7 +472,6 @@ export default function UserForm({ user, isOpen, onClose, onSubmit }: UserFormPr
                   </label>
                   <Select
                     value={formData.codigoRegion}
-                    // onChange={(value) => handleRegionChange(value)}
                     onChange={(e) => handleInputChange('codigoRegion', e.target.value)}
                     className={errors.codigoRegion ? 'border-red-500' : ''}
                   >
@@ -595,63 +504,8 @@ export default function UserForm({ user, isOpen, onClose, onSubmit }: UserFormPr
                   {errors.oficinaUUID && <p className="text-red-500 text-sm mt-1">{errors.oficinaUUID}</p>}
                 </div>
 
-                {/* <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">
-                    Nro. Resolución
-                  </label>
-                  <Input
-                    value={formData.numeroResolucion}
-                    onChange={(e) => handleInputChange('numeroResolucion', e.target.value)}
-                    placeholder="Número de resolución"
-                  /> */}
                 </div>
 
-                {/* <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">
-                    Calidad Jurídica
-                  </label>
-                  <Select
-                    value={formData.calidadJuridica}
-                    onChange={(value) => handleInputChange('calidadJuridica', value)}
-                    options={CALIDAD_JURIDICA_OPTIONS}
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">
-                    Estamento
-                  </label>
-                  <Select
-                    value={formData.estamento}
-                    onChange={(value) => handleInputChange('estamento', value)}
-                    options={ESTAMENTO_OPTIONS}
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">
-                    Otras Funciones
-                  </label>
-                  <Select
-                    value={formData.otrosFunciones}
-                    onChange={(value) => handleInputChange('otrosFunciones', value)}
-                    options={OTRAS_FUNCIONES_OPTIONS}
-                  />
-                </div>
-              </div> */}
-
-              {/* <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
-                  Capacitaciones
-                </label>
-                <textarea
-                  value={formData.capacitaciones}
-                  onChange={(e) => handleInputChange('capacitaciones', e.target.value)}
-                  placeholder="Describir capacitaciones recibidas"
-                  rows={3}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
-                />
-              </div> */}
             </div>
 
             {/* Perfiles */}

@@ -7,7 +7,6 @@ import { Input } from "@/global/components/ui/Input";
 import { Select } from "@/global/components/ui/Select";
 import { DataTable, Column } from "@/global/components/ui/DataTables";
 import { Badge } from "@/global/components/ui/Badge";
-import { Checkbox } from "@/global/components/ui/Checkbox";
 import ConfirmationDialog from "@/global/components/ui/ConfirmationDialog";
 import {
   QueryParams,
@@ -17,15 +16,14 @@ import {
 import {
   Plus,
   Search,
-  Filter,
   Eye,
   Edit,
-  Trash2,
   Power,
   PowerOff,
   Users,
-  Download,
   AlertTriangle,
+  RefreshCcw,
+  Loader2,
 } from "lucide-react";
 
 import { Dialog, DialogContent } from "@/global/components/ui/Dialog";
@@ -35,7 +33,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { createUser, getFuncionariosSAG, getRegions, toggleUserActive } from "../actions/usuarios";
+import { createUser, getEstadoFuncionarioDB, getFuncionariosSAG, getRegions, toggleUserActive } from "../actions/usuarios";
 import FuncionarioForm from "./FuncionarioForm";
 import { getOficinas } from "../actions/oficinas";
 
@@ -43,19 +41,13 @@ export function FuncionariosSAGPageClient() {
   const router = useRouter();
   const [users, setUsers] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
-  const [searchNombre, setSearchNombre] = useState("");
-  const [searchApellido1, setSearchApellido1] = useState("");
-  const [searchApellido2, setSearchApellido2] = useState("");
-  const [searchRut, setSearchRut] = useState("");
-  const [searchEmail, setSearchEmail] = useState("");
-  const [searchOficinaUUID, setSearchOficinaUUID] = useState("");
   const [selectedUsers, setSelectedUsers] = useState<number[]>([]);
   const [showUserForm, setShowUserForm] = useState(false);
-  const [isSearching, setIsSearching] = useState(false);
   const [editingUser, setEditingUser] = useState<any | undefined>();
-  const [roles, setRoles] = useState<any[]>([]);
   const [regions, setRegions] = useState<any[]>([]);
-  const [codigoRegion, setCodigoRegion] = useState<number | undefined>();
+  const [cargandoOficinas, setCargandoOficinas] = useState(false);
+  const [cargandoRegiones, setCargandoRegiones] = useState(false);
+  const [loadingUsers, setLoadingUsers] = useState<Set<number>>(new Set());
   const [oficinas, setOficinas] = useState<any[]>([]);
   const [confirmDialog, setConfirmDialog] = useState<{
     isOpen: boolean;
@@ -73,18 +65,18 @@ export function FuncionariosSAGPageClient() {
 
   // Filtros
   const [filters, setFilters] = useState<QueryParams>({
+    email: "",
+    nombre: "",
+    apellido1: "",
+    apellido2: "",
+    rut: "",
+    oficinaUUID: undefined,
+    codigoRegion: undefined,
     deleted: false,
     page: 1,
     limit: 10,
     details: true,
-    email: searchEmail,
-    nombre: searchNombre,
-    apellido1: searchApellido1,
-    apellido2: searchApellido2,
-    rut: searchRut,
-    oficinaUUID: searchOficinaUUID,
     paginate: true,
-    codigoRegion: codigoRegion
   });
 
   // Paginación
@@ -148,82 +140,76 @@ export function FuncionariosSAGPageClient() {
 
   const loadOficinas = async () => {
     try {
-      const response = await getOficinas({ codigoRegion });
+      setCargandoOficinas(true)
+      const response = await getOficinas({ codigoRegion: filters.codigoRegion });
       if (response.success) {
         setOficinas(response.data);
       }
     } catch (error) {
       console.error("Error loading oficinas:", error);
+    } finally {
+      setCargandoOficinas(false)
     }
-};
-
-useEffect(() => {
-  loadOficinas();
-}, [codigoRegion])
-
-
-
-  const handleSearch = () => {
-    setIsSearching(true);
-    setFilters({
-      ...filters,
-      email: searchEmail.trim() || undefined,
-      nombre: searchNombre.trim() || undefined,
-      apellido1: searchApellido1.trim() || undefined,
-      apellido2: searchApellido2.trim() || undefined,
-      rut: searchRut.trim() || undefined,
-      page: 1,
-      oficinaUUID: searchOficinaUUID.trim() || undefined,
-      codigoRegion: codigoRegion ? codigoRegion : undefined,
-    })
-
-    loadUsers();
-    setIsSearching(false);
   };
 
   useEffect(() => {
-    console.log("codigoRegion", codigoRegion)
-  }, [codigoRegion])
+    if (filters.codigoRegion) {
+      setOficinas([])
+      loadOficinas();
+    }
+  }, [filters.codigoRegion])
 
   const handleFilterChange = (key: keyof QueryParams, value: any) => {
-    // Validar el valor de limit
-    let processedValue = value;
+    let processedValue = value
+
     if (key === "limit") {
-      const numValue = Number(value);
-      processedValue = !isNaN(numValue) && numValue > 0 ? numValue : 10;
+      const numValue = parseInt(value)
+      processedValue = !isNaN(numValue) && numValue > 0 ? numValue : 10
     }
 
-    if (key === "codigoRegion") {
-      setCodigoRegion(processedValue)
-      // setSearchOficinaUUID("")
-      setFilters((prev: any) => ({
+    setFilters((prev: QueryParams) => {
+      const newFilters = {
         ...prev,
-        oficinaUUID: "",
-      }))
-    }
+        [key]: processedValue,
+        page: 1,
+      };
 
-    setFilters((prev) => ({
-      ...prev,
-      [key]: processedValue,
+      if (key === "codigoRegion") {
+        newFilters.oficinaUUID = undefined;
+      }
+
+      return newFilters;
+    })
+  }
+
+  const handleResetFilters = () => {
+    setFilters({
+      email: "",
+      nombre: "",
+      apellido1: "",
+      apellido2: "",
+      rut: "",
+      oficinaUUID: undefined,
+      codigoRegion: undefined,
+      deleted: false,
       page: 1,
-    }))
-    setSelectedUsers([]);
+      limit: 10,
+      details: true,
+      paginate: true,
+    })
+  }
+
+
+  const handleSearch = () => {
+    loadUsers();
   };
+
 
   const handlePageChange = (page: number) => {
     setFilters((prev) => ({ ...prev, page }));
 
   };
 
-  const handleUserSelect = (userId: number) => {
-    setSelectedUsers((prev) =>
-      prev.includes(userId)
-        ? prev.filter((id) => id !== userId)
-        : [...prev, userId],
-    );
-  };
-
-  
   const handleCreateUser = (user: any) => {
     setConfirmDialog({
       isOpen: true,
@@ -257,16 +243,14 @@ useEffect(() => {
   };
 
   const handleToggleActive = (user: any) => {
-    console.log("USER to toggle:", user)
-    setConfirmDialog({
+      setConfirmDialog({
       isOpen: true,
       title: `${user.activo ? "Desactivar" : "Activar"} Usuario`,
-      message: `¿Está seguro que desea ${user.active ? "desactivar" : "activar"} al usuario ${user.nombre} ${user.primerApellido}?`,
+      message: `¿Está seguro que desea ${user.activo ? "desactivar" : "activar"} al usuario ${user?.persona?.nombres} ${user?.persona?.apellido1}?`,
       onConfirm: async () => {
+        setLoadingUsers((prev) => new Set(prev).add(user.localId));
         try {
           const result = await toggleUserActive(user.localId);
-          // Refresh the user list to reflect the change
-          await loadUsers();
           setSelectedUsers([]);
           setConfirmDialog((prev) => ({ ...prev, isOpen: false }));
         } catch (error) {
@@ -275,6 +259,13 @@ useEffect(() => {
             `Error al ${user.activo ? "desactivar" : "activar"} el usuario: ${error?.message || "Error desconocido"}`,
           );
           setConfirmDialog((prev) => ({ ...prev, isOpen: false }));
+        } finally {
+          setLoadingUsers((prev) => {
+            const newSet = new Set(prev);
+            newSet.delete(user.localId);
+            return newSet;
+          })
+          await loadUsers();
         }
       },
       variant: user.active ? "destructive" : "default",
@@ -294,7 +285,20 @@ useEffect(() => {
           <p className="font-medium">
             {user.persona?.nombres} {user.persona?.apellido1} {user.persona?.apellido2}
           </p>
-          <p className="text-sm text-gray-500">{user.email}</p>
+          <p className="text-sm text-gray-500">{user.persona?.email}</p>
+        </div>
+      ),
+    },
+    {
+      key: "email",
+      header: "Email",
+      alwaysShow: true,
+      sortable: true,
+      cell: (user: any) => (
+        <div>
+          <p className="font-medium">
+            {user.persona?.email}
+          </p>
         </div>
       ),
     },
@@ -308,7 +312,7 @@ useEffect(() => {
             <Badge variant="secondary" className="text-xs">
               Sin roles
             </Badge>
-          ) : ( user.roles?.slice(0, 2).map((role) => (
+          ) : ( user.roles?.slice(0, 2).map((role:any) => (
               <Badge key={role.id} variant="secondary" className="text-xs">
                 {role.nombre}
               </Badge>
@@ -367,11 +371,16 @@ useEffect(() => {
                   onClick={() => handleToggleActive(user)}
                   className="h-8 w-8 p-0"
                   title={user.activo ? "Desactivar usuario" : "Activar usuario"}
+                  disabled={loadingUsers.has(user.localId)}
                 >
-                  {user.activo ? (
-                    <PowerOff className="h-4 w-4" />
+                  {loadingUsers.has(user.localId) ? (
+                    <Loader2 className="h-4 w-4 animate-spin" />
                   ) : (
-                    <Power className="h-4 w-4" />
+                    user.activo ? (
+                      <PowerOff className="h-4 w-4" />
+                    ) : (
+                      <Power className="h-4 w-4" />
+                    )
                   )}
                 </Button>
               </>
@@ -414,43 +423,40 @@ useEffect(() => {
           <div className="flex flex-col md:flex-row gap-2">
             <Input
               placeholder="Buscar por nombre..."
-              value={searchNombre}
-              onChange={(e) => setSearchNombre(e.target.value)}
+              value={filters.nombre || ""}
+              onChange={(e) => handleFilterChange("nombre", e.target.value)}
               onKeyPress={(e) => e.key === "Enter" && handleSearch()}
               className="flex-1"
             />
             <Input
               placeholder="Buscar por primer apellido..."
-              value={searchApellido1}
-              onChange={(e) => setSearchApellido1(e.target.value)}
+              value={filters.apellido1 || ""}
+              onChange={(e) => handleFilterChange("apellido1", e.target.value)}
               onKeyPress={(e) => e.key === "Enter" && handleSearch()}
               className="flex-1"
             />
             <Input
               placeholder="Buscar por segundo apellido..."
-              value={searchApellido2}
-              onChange={(e) => setSearchApellido2(e.target.value)}
+              value={filters.apellido2 || ""}
+              onChange={(e) => handleFilterChange("apellido2", e.target.value)}
               onKeyPress={(e) => e.key === "Enter" && handleSearch()}
               className="flex-1"
             />            
-            <Button onClick={handleSearch} variant="outline" className="shrink-0">
-              <Search className="h-4 w-4" />
-            </Button>
           </div>
 
           {/* Other Filters Row */}
           <div className="flex flex-col sm:flex-row gap-2">
             <Input
               placeholder="Buscar por RUT..."
-              value={searchRut}
-              onChange={(e) => setSearchRut(e.target.value)}
+              value={filters.rut || ""}
+              onChange={(e) => handleFilterChange("rut", e.target.value)}
               onKeyPress={(e) => e.key === "Enter" && handleSearch()}
               className="flex-1"
             />
             <Input
               placeholder="Buscar por email..."
-              value={searchEmail}
-              onChange={(e) => setSearchEmail(e.target.value)}
+              value={filters.email || ""}
+              onChange={(e) => handleFilterChange("email", e.target.value)}
               onKeyPress={(e) => e.key === "Enter" && handleSearch()}
               className="flex-1"
             />
@@ -463,74 +469,48 @@ useEffect(() => {
               onChange={(e) =>
                 handleFilterChange("codigoRegion", e.target.value || undefined)
               }
-              options={[
-                { value: "", label: "Todas las regiones" },
-                ...regions.map((region) => ({
-                  value: region.codigoRegion,
-                  label: `${region.nombreRegion} (${region.abreviaturaRegion})`,
-                })),
-              ]}
-            />
+              disabled={cargandoRegiones}
+              >
+              {cargandoRegiones 
+                ? <option value="">Cargando regiones...</option> 
+                : <option value="">Todas las regiones</option>}
+                {regions.map((region) => (
+                  <option key={region.codigoRegion} value={region.codigoRegion}>
+                    {region.nombreRegion} ({region.abreviaturaRegion})
+                  </option>
+                ))}
+            </Select>
+
             <Select
               value={filters.oficinaUUID || ""}
               onChange={(e) =>
                 handleFilterChange("oficinaUUID", e.target.value || undefined)
               }
-              options={[
-                { value: "", label: "Todas las oficinas" },
-                ...oficinas.map((oficina) => ({
-                  value: oficina.uuid,
-                  label: oficina.nombre,
-                })),
-              ]}
-            />
+              disabled={cargandoOficinas}
+            >
+                {cargandoOficinas 
+                ? <option value="">Cargando oficinas...</option> 
+                : <option value="">Todas las oficinas</option>}
+                {oficinas.map((oficina) => (
+                  <option key={oficina.uuid} value={oficina.uuid}>
+                    {oficina.nombre}
+                  </option>
+                ))}
+            </Select>
+          </div>
+
+          <div className="flex items-end justify-end gap-2">
+            <Button onClick={handleResetFilters} variant="outline" className="shrink-0" disabled={cargandoRegiones || cargandoOficinas || loading}>
+              <span className="ml-1 mr-1">Limpiar</span><RefreshCcw className="h-4 w-4" />
+            </Button>
+            <Button onClick={handleSearch} variant="default" className="shrink-0" disabled={cargandoRegiones || cargandoOficinas || loading}>
+              {loading
+              ? <><Loader2 className="h-4 w-4 animate-spin" /><span className="ml-1 mr-1">Buscando...</span></>:<span className="ml-1 mr-1">Buscar</span>}
+              <Search className="h-4 w-4" />
+            </Button>
           </div>
         </div>
 
-        {/* Bulk Actions */}
-        {selectedUsers.length > 0 && (
-          <div className="flex items-center gap-2 p-3 bg-blue-50 rounded-lg border">
-            <Users className="h-4 w-4 text-blue-600" />
-            <span className="text-sm font-medium text-blue-900">
-              {selectedUsers.length} usuario(s) seleccionado(s)
-            </span>
-            <div className="flex gap-2 ml-auto">
-              <Button
-                size="sm"
-                variant="outline"
-                // onClick={() => handleBulkAction("activate")}
-              >
-                Activar
-              </Button>
-              <Button
-                size="sm"
-                variant="outline"
-                // onClick={() => handleBulkAction("deactivate")}
-              >
-                Desactivar
-              </Button>
-              <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                  <Button size="sm" variant="outline">
-                    Más acciones
-                  </Button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent>
-                  <DropdownMenuItem
-                    // onClick={() => handleBulkAction("updateRegion")}
-                  >
-                    Cambiar región
-                  </DropdownMenuItem>
-                  {/* <DropdownMenuItem
-                    // onClick={() => handleBulkAction("updateResolution")}
-                  >
-                    Actualizar resolución
-                  </DropdownMenuItem> */}
-                </DropdownMenuContent>
-              </DropdownMenu>
-            </div>
-          </div>
-        )}
       </div>
 
       {/* Table */}
@@ -561,7 +541,6 @@ useEffect(() => {
         isOpen={showUserForm}
         onClose={() => setShowUserForm(false)}
         onSubmit={handleUserSubmit}
-        // onSubmit={() => {}}
       />
 
       {/* Confirmation Dialog */}
@@ -576,7 +555,7 @@ useEffect(() => {
               {confirmDialog.message 
               ? confirmDialog.message
               : "¿Está seguro de que desea cambiar el estado del usuario?"}
-              <strong>{confirmDialog.userName}</strong>?
+              <strong>{confirmDialog.userName}</strong>
             </p>
             <p className="text-sm text-muted-foreground">
               Esta acción se puede deshacer.
@@ -587,92 +566,6 @@ useEffect(() => {
         icon={<AlertTriangle className="h-5 w-5 text-destructive" />}
       />
 
-      {/* Bulk Action Dialogs */}
-      {bulkActionData.action === "updateRegion" && (
-        <Dialog
-          open={true}
-          onClose={() => setBulkActionData({ action: "" })}
-          maxWidth="md"
-          height="auto"
-          centerVertically={true}
-        >
-          <DialogContent>
-            <div className="space-y-4">
-              <h3 className="text-lg font-medium">Actualizar Región</h3>
-              <p className="text-sm text-gray-600">
-                Se actualizará la región de {selectedUsers.length} usuario(s)
-                seleccionado(s)
-              </p>
-              <Select
-                value={bulkActionData.data?.codigoRegion || ""}
-                onChange={(e) => {
-                  const codigoRegion = e.target.value;
-                  console.log("codigoRegion", codigoRegion);
-
-
-                }}
-                
-              >
-                <option value="">Seleccionar nueva región</option>
-
-              </Select>
-              <div className="flex justify-end gap-2 pt-4">
-                <Button
-                  variant="outline"
-                  onClick={() => setBulkActionData({ action: "" })}
-                >
-                  Cancelar
-                </Button>
-                <Button
-
-                  disabled={!bulkActionData.data?.codigoRegion}
-                >
-                  Confirmar
-                </Button>
-              </div>
-            </div>
-          </DialogContent>
-        </Dialog>
-      )}
-
-      {bulkActionData.action === "updateResolution" && (
-        <Dialog
-          open={true}
-          onClose={() => setBulkActionData({ action: "" })}
-          maxWidth="md"
-          height="auto"
-          centerVertically={true}
-        >
-          <DialogContent>
-            <div className="space-y-4">
-              <h3 className="text-lg font-medium">Actualizar Resolución</h3>
-              <p className="text-sm text-gray-600">
-                Se actualizará la resolución de {selectedUsers.length}{" "}
-                usuario(s) seleccionado(s)
-              </p>
-              <Input
-                placeholder="Número de resolución"
-                value={bulkActionData.data?.numeroResolucion || ""}
-                onChange={(e) => {
-                  setBulkActionData({
-                    action: "updateResolution",
-                    data: { numeroResolucion: e.target.value },
-                  });
-                }}
-              />
-              <div className="flex justify-end gap-2 pt-4">
-                <Button
-                  variant="outline"
-                  onClick={() => setBulkActionData({ action: "" })}
-                >
-                  Cancelar
-                </Button>
-
-              </div>
-            </div>
-          </DialogContent>
-        </Dialog>
-      )}
     </div>
   );
 }

@@ -80,9 +80,7 @@ export async function getUsuariosSAG(filters: any): Promise<any> {
     try {
         const params = new URLSearchParams();
         const consul = await getEnvHeader("API_BASE_URL");
-        console.log("CONSUL: ", consul);
         const url = consul?.envToObtain ?? process.env.API_BASE_URL;
-        console.log(process.env.API_BASE_URL)
         const response = await fetch(`${url}/api/v1/usuarios-sag?${params.toString()}`, {
             method: "GET",
             headers: {
@@ -358,12 +356,6 @@ export async function fetchApi<T>(
     options: RequestInit = {},
   ): Promise<T> {
     try {
-      console.log(
-        "Making request to:",
-        `${url}${endpoint}`,
-      );
-      console.log("Headers:", options.headers);
-      console.log("Options:", options);
       const response = await fetch(`${url}${endpoint}`, {
         headers: {
           "Content-Type": "application/json",
@@ -377,7 +369,6 @@ export async function fetchApi<T>(
         
         try {
           const errorText = await response.text();
-          console.log("API Error Response:", errorText);
           
           try {
             const errorJson = JSON.parse(errorText);
@@ -415,9 +406,6 @@ export async function fetchApi<T>(
   export async function getUsers(params: QueryParams = {}): Promise<UsersResponse> {
       const searchParams = new URLSearchParams();
       
-      console.log("Fetching users with params:");
-      console.log(params);
-      
       // Asegurar valores por defecto
       const defaultParams = {
         page: 1,
@@ -443,7 +431,6 @@ export async function fetchApi<T>(
       });
   
       const query = searchParams.toString();
-      console.log("Final query string:", query);
       const consul = await getEnvHeader("API_BASE_URL");
       const url = consul?.envToObtain ?? process.env.API_BASE_URL ?? "";
       return fetchApi<UsersResponse>(url, `/api/v1/funcionarios/sag${query ? `?${query}` : ""}`);
@@ -470,7 +457,6 @@ export async function updateUser(
   ): Promise<User> {
     const consul = await getEnvHeader('API_BASE_URL')
     const url = consul?.envToObtain ?? process.env.API_BASE_URL ?? ""
-    console.log("Updating user with ID:", id);
     return fetchApi<User>(url, `/api/v1/funcionario/${id}`, {
       method: "PUT",
       body: JSON.stringify(data),

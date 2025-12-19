@@ -18,8 +18,6 @@ import {
   Region,
   UserSAG,
 } from "../types";
-// import userService from "../services/userService";
-// import { profileService } from "../../perfiles/services/profileService";
 import UserForm from "./UserForm";
 import {
   Plus,
@@ -100,15 +98,6 @@ export function UsuariosSAGPageClient() {
     data?: any;
   }>({ action: "" });
 
-  // useEffect(() => {
-  //   console.log("🔄 Filters changed, reloading users:", filters);
-  //   loadUsers();
-  //   // loadProfiles();
-  //   loadRoles();
-  //   loadRegions();
-  //   loadOficinas();
-  // }, [filters]);
-
   useEffect(() => {
     loadUsers();
     loadRoles();
@@ -158,16 +147,6 @@ export function UsuariosSAGPageClient() {
       }
   };
 
-  // const loadProfiles = async () => {
-  //   try {
-  //     console.log("Loading profiles..."); // Log added for debugging
-  //     const response = await profileService.getProfiles({ activo: true });
-  //     console.log("Profiles loaded successfully:", response.data); // Log added for debugging
-  //     setProfiles(response.data);
-  //   } catch (error) {
-  //     console.error("Error loading profiles:", error); // Log added for debugging
-  //   }
-  // };
 
   const loadRegions = async () => {
     try {
@@ -227,71 +206,6 @@ export function UsuariosSAGPageClient() {
     );
   };
 
-  // const handleExportToExcel = async () => {
-  //   try {
-  //     console.log("📊 Exporting users to Excel...");
-  //     const blob = await exportToExcel(filters);
-
-  //     // Crear URL del blob y descargar
-  //     const url = window.URL.createObjectURL(blob);
-  //     const link = document.createElement("a");
-  //     link.href = url;
-  //     link.download = `usuarios_${new Date().toISOString().split("T")[0]}.xlsx`;
-  //     document.body.appendChild(link);
-  //     link.click();
-  //     document.body.removeChild(link);
-  //     window.URL.revokeObjectURL(url);
-
-  //     console.log("✅ Excel exported successfully");
-  //   } catch (error) {
-  //     console.error("❌ Error exporting to Excel:", error);
-  //     alert("Error al exportar a Excel: " + error.message);
-  //   }
-  // };
-
-  // const handleExportToCSV = async () => {
-  //   try {
-  //     console.log("📊 Exporting users to CSV...");
-  //     const blob = await exportToCSV(filters);
-
-  //     // Crear URL del blob y descargar
-  //     const url = window.URL.createObjectURL(blob);
-  //     const link = document.createElement("a");
-  //     link.href = url;
-  //     link.download = `usuarios_${new Date().toISOString().split("T")[0]}.csv`;
-  //     document.body.appendChild(link);
-  //     link.click();
-  //     document.body.removeChild(link);
-  //     window.URL.revokeObjectURL(url);
-
-  //     console.log("✅ CSV exported successfully");
-  //   } catch (error) {
-  //     console.error("❌ Error exporting to CSV:", error);
-  //     alert("Error al exportar a CSV: " + error.message);
-  //   }
-  // };
-
-  // const handleExportToPDF = async () => {
-  //   try {
-  //     console.log("📊 Exporting users to PDF...");
-  //     const blob = await exportToPDF(filters); // Assuming this new service method exists
-
-  //     // Crear URL del blob y descargar
-  //     const url = window.URL.createObjectURL(blob);
-  //     const link = document.createElement("a");
-  //     link.href = url;
-  //     link.download = `usuarios_${new Date().toISOString().split("T")[0]}.pdf`;
-  //     document.body.appendChild(link);
-  //     link.click();
-  //     document.body.removeChild(link);
-  //     window.URL.revokeObjectURL(url);
-
-  //     console.log("✅ PDF exported successfully");
-  //   } catch (error) {
-  //     console.error("❌ Error exporting to PDF:", error);
-  //     alert("Error al exportar a PDF: " + error.message);
-  //   }
-  // };
 
   const handleSelectAll = () => {
     if (selectedUsers.length === users.length) {
@@ -316,13 +230,11 @@ export function UsuariosSAGPageClient() {
   };
 
   const handleUserSubmit = (user: User) => {
-    console.log("User submitted:", user); // Log added for debugging
     loadUsers();
     setSelectedUsers([]);
   };
 
   const handleToggleActive = (user: User) => {
-    console.log("USER to toggle:", user)
     setConfirmDialog({
       isOpen: true,
       title: `${user.active ? "Desactivar" : "Activar"} Usuario`,
@@ -354,7 +266,6 @@ export function UsuariosSAGPageClient() {
       onConfirm: async () => {
         try {
           await deleteUser(user.id);
-          console.log(`User ${user.id} deleted.`); // Log added for debugging
           loadUsers();
         } catch (error) {
           console.error("Error deleting user:", error); // Log added for debugging
@@ -393,17 +304,12 @@ export function UsuariosSAGPageClient() {
       case "updateRegion":
         setBulkActionData({ action: "updateRegion" });
         break;
-      // case "updateResolution":
-      //   setBulkActionData({ action: "updateResolution" });
-      //   break;
     }
   };
 
   const executeBulkAction = async (request: BulkUpdateRequest) => {
     try {
-      console.log("Executing bulk action:", request); // Log added for debugging
       await bulkUpdateUsers(request);
-      console.log("Bulk action executed successfully."); // Log added for debugging
       loadUsers();
       setSelectedUsers([]);
       setBulkActionData({ action: "" });
@@ -438,19 +344,6 @@ export function UsuariosSAGPageClient() {
         </div>
       ),
     },
-    // {
-    //   key: "region",
-    //   header: "Región",
-    //   hideOn: ["xs"],
-    //   cell: (user) => (
-    //     <div>
-    //       <p className="text-sm">{user.nombreRegion}</p>
-    //       {user.oficinaSectorial && (
-    //         <p className="text-xs text-gray-500">{user.oficinaSectorial}</p>
-    //       )}
-    //     </div>
-    //   ),
-    // },
     {
       key: "roles",
       header: "Roles",
@@ -523,15 +416,6 @@ export function UsuariosSAGPageClient() {
               <Power className="h-4 w-4" />
             )}
           </Button>
-          {/* <Button
-            variant="outline"
-            size="sm"
-            onClick={() => handleDeleteUser(user)}
-            className="h-8 w-8 p-0"
-            title="Eliminar usuario"
-          >
-            <Trash2 className="h-4 w-4" />
-          </Button> */}
         </div>
       ),
     },
@@ -586,22 +470,6 @@ export function UsuariosSAGPageClient() {
 
           {/* Other Filters Row */}
           <div className="flex flex-col sm:flex-row gap-2">
-            {/* <Select
-              value={filters.perfilId?.toString() || ""}
-              onChange={(value) =>
-                handleFilterChange(
-                  "perfilId",
-                  value ? parseInt(value) : undefined,
-                )
-              }
-              options={[
-                { value: "", label: "Todos los perfiles" },
-                ...profiles.map((profile) => ({
-                  value: profile.id.toString(),
-                  label: profile.nombre,
-                })),
-              ]}
-            /> */}
             <Select
               value={filters.rolId?.toString() || ""}
               onChange={(e) =>
@@ -700,11 +568,6 @@ export function UsuariosSAGPageClient() {
                   >
                     Cambiar región
                   </DropdownMenuItem>
-                  {/* <DropdownMenuItem
-                    // onClick={() => handleBulkAction("updateResolution")}
-                  >
-                    Actualizar resolución
-                  </DropdownMenuItem> */}
                 </DropdownMenuContent>
               </DropdownMenu>
             </div>
@@ -726,25 +589,6 @@ export function UsuariosSAGPageClient() {
               Seleccionar todos ({users.length})
             </span>
           </div>
-          {/* <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <Button variant="outline" size="sm">
-                <Download className="h-4 w-4 mr-2" />
-                Exportar
-              </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent>
-              <DropdownMenuItem onClick={handleExportToExcel}>
-                Exportar a Excel
-              </DropdownMenuItem>
-              <DropdownMenuItem onClick={handleExportToCSV}>
-                Exportar a CSV
-              </DropdownMenuItem>
-              <DropdownMenuItem onClick={handleExportToPDF}>
-                Exportar a PDF
-              </DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu> */}
         </div>
 
         <DataTable
@@ -809,7 +653,6 @@ export function UsuariosSAGPageClient() {
                 value={bulkActionData.data?.codigoRegion || ""}
                 onChange={(e) => {
                   const codigoRegion = e.target.value;
-                  console.log("codigoRegion", codigoRegion);
 
                   const region = regions.find((region) => region.codigoRegion === codigoRegion);
                   
@@ -893,23 +736,6 @@ export function UsuariosSAGPageClient() {
                 >
                   Cancelar
                 </Button>
-                {/* <Button
-                  onClick={() => {
-                    if (bulkActionData.data?.numeroResolucion?.trim()) {
-                      executeBulkAction({
-                        userIds: selectedUsers,
-                        action: "updateResolution",
-                        data: {
-                          numeroResolucion:
-                            bulkActionData.data.numeroResolucion.trim(),
-                        },
-                      });
-                    }
-                  }}
-                  disabled={!bulkActionData.data?.numeroResolucion?.trim()}
-                >
-                  Confirmar
-                </Button> */}
               </div>
             </div>
           </DialogContent>

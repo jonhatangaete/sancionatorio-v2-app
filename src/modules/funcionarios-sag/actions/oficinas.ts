@@ -115,10 +115,10 @@ export async function getOficinas(
     if (filters.codigoRegion)
       params.append("codigoRegion", filters.codigoRegion.toString());
     if (filters.slug) params.append("slug", filters.slug);
-    const consul = await getEnvHeader("OFICINAS_API_URL");
-    const url = consul?.envToObtain ?? process.env.OFICINAS_API_URL;
-    console.log("URL: ", url);
-    const urlAPI = `${url}?${params.toString()}`;
+    const consul = await getEnvHeader("API_BASE_URL");
+    const url = consul?.envToObtain ?? process.env.API_BASE_URL;
+    const urlAPI = `${url}/api/v1/oficinas?${params.toString()}`;
+
 
     const response = await fetch(urlAPI, {
       method: "GET",

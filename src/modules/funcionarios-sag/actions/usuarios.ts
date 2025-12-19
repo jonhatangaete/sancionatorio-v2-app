@@ -3,7 +3,30 @@ import { getEnvHeader } from "@/global/services/consulActions";
 
 
 
+export async function getFuncionarioIndex(filters: any): Promise<any> {
+  try {
+    const consul = await getEnvHeader("API_BASE_URL");
+    const url = consul?.envToObtain ?? process.env.API_BASE_URL ?? "";
+    const params = new URLSearchParams();
+    if (filters.email) params.set('email', filters.email)
+    if (filters.localId) params.set('localId', filters.localId)
 
+    const response = await fetch(`${url}/api/v1/funcionarios/sag/index?${params.toString()}`, {
+        method: "GET",
+        headers: {
+        "Content-Type": "application/json",
+        },
+    });
+    if (!response.ok) {
+        throw new Error(`HTTP error! status: ${response.status}`);
+    }
+
+    const data = await response.json();
+    return data;
+  } catch (error) {
+    throw error;
+  }
+}
 
 export async function getFuncionariosSAG(filters: any): Promise<any> {
     try {
@@ -17,8 +40,9 @@ export async function getFuncionariosSAG(filters: any): Promise<any> {
         if (filters.email) params.set('email', filters.email)
         if (filters.codigo_region) params.set('codigo_region', filters.codigo_region)
         if (filters.activo) params.set('activo', filters.activo.toString())
+        if (filters.rut) params.set('rut', filters.rut)
+        if (filters.oficinaUUID) params.set('oficina', filters.oficinaUUID)
         const consul = await getEnvHeader("API_BASE_URL");
-        console.log("CONSUL: ", consul);
         const url = consul?.envToObtain ?? process.env.API_BASE_URL;
         console.log(process.env.API_BASE_URL)
         const response = await fetch(`${url}/api/v1/funcionarios/sag-api?${params.toString()}`, {
@@ -62,6 +86,29 @@ export async function getRolesFuncionarioDB(personaId: number): Promise<any> {
     }
 
     const data = await response.json();
+    return data;
+  } catch (error) {
+    throw error;
+  }
+}
+
+export async function getEstadoFuncionarioDB(personaId: number): Promise<any> {
+  try {
+    const consul = await getEnvHeader("API_BASE_URL");
+    const url = consul?.envToObtain ?? process.env.API_BASE_URL ?? "";
+
+    const params = new URLSearchParams();
+    if (personaId) params.set('personaId', personaId.toString())
+
+    const response = await fetch(`${url}/api/v1/funcionarios/sag/estado?${params.toString()}`, {
+        method: "GET",
+        headers: {
+        "Content-Type": "application/json",
+        },
+    });
+
+    const data = await response.json();
+
     return data;
   } catch (error) {
     throw error;
