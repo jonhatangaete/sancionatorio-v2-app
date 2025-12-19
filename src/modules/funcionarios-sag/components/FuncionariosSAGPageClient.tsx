@@ -153,6 +153,10 @@ export function FuncionariosSAGPageClient() {
     }
 
     setFilters((prev: QueryParams) => {
+
+      if (key === "codigoRegion") {
+        processedValue = value ? parseInt(value) : undefined 
+      }
       const newFilters = {
         ...prev,
         [key]: processedValue,

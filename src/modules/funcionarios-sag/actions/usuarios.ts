@@ -38,7 +38,7 @@ export async function getFuncionariosSAG(filters: any): Promise<any> {
         if (filters.apellido1) params.set('apellido1', filters.apellido1)
         if (filters.apellido2) params.set('apellido2', filters.apellido2)
         if (filters.email) params.set('email', filters.email)
-        if (filters.codigo_region) params.set('codigo_region', filters.codigo_region)
+        if (filters.codigoRegion) params.set('codigo_region', filters.codigoRegion)
         if (filters.activo) params.set('activo', filters.activo.toString())
         if (filters.rut) params.set('rut', filters.rut)
         if (filters.oficinaUUID) params.set('oficina', filters.oficinaUUID)
