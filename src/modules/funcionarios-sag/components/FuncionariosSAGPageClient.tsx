@@ -20,20 +20,13 @@ import {
   Edit,
   Power,
   PowerOff,
-  Users,
   AlertTriangle,
   RefreshCcw,
   Loader2,
 } from "lucide-react";
 
-import { Dialog, DialogContent } from "@/global/components/ui/Dialog";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
-import { createUser, getEstadoFuncionarioDB, getFuncionariosSAG, getRegions, toggleUserActive } from "../actions/usuarios";
+
+import { createUser, getFuncionariosSAG, getRegions, toggleUserActive } from "../actions/usuarios";
 import FuncionarioForm from "./FuncionarioForm";
 import { getOficinas } from "../actions/oficinas";
 
@@ -92,14 +85,6 @@ export function FuncionariosSAGPageClient() {
     data?: any;
   }>({ action: "" });
 
-  // useEffect(() => {
-  //   console.log("🔄 Filters changed, reloading users:", filters);
-  //   loadUsers();
-  //   // loadProfiles();
-  //   loadRoles();
-  //   loadRegions();
-  //   loadOficinas();
-  // }, [filters]);
 
   useEffect(() => {
     loadUsers();

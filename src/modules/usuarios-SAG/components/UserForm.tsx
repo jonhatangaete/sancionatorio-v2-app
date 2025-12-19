@@ -7,13 +7,9 @@ import { Select } from "@/global/components/ui/Select";
 import { Dialog, DialogContent } from "@/global/components/ui/Dialog";
 import { Checkbox } from "@/global/components/ui/Checkbox";
 import { 
-  User, 
-  CreateUserRequest, 
+  User,
   Profile, 
   Region,
-  CALIDAD_JURIDICA_OPTIONS,
-  ESTAMENTO_OPTIONS,
-  OTRAS_FUNCIONES_OPTIONS,
   UserSAG,
   CreateUserSAGRequest,
   UserSAGByEmail
@@ -90,7 +86,6 @@ export default function UserForm({ user, isOpen, onClose, onSubmit }: UserFormPr
             rolesIds: user.roles?.map(p => p.id) || [],
             active: user.active,
           });
-          // if (userFormated) {}
         } else {
           resetForm();
         }
@@ -258,7 +253,6 @@ export default function UserForm({ user, isOpen, onClose, onSubmit }: UserFormPr
         const response = await getFuncionarioByEmail(value);
         
         if (response?.data) {
-          console.log("response", response)
           setFormData(prev => ({
             ...prev,
             fullName: response.data.persona?.nombres || '',
@@ -294,7 +288,6 @@ export default function UserForm({ user, isOpen, onClose, onSubmit }: UserFormPr
     if (!formData.firstSurname) newErrors.primerApellido = 'Primer apellido requerido';
     if (!formData.secondSurname) newErrors.segundoApellido = 'Segundo apellido requerido';
 
-    console.log(newErrors)
 
     // Validaciones específicas
     Object.keys(formData).forEach(key => {
@@ -311,9 +304,7 @@ export default function UserForm({ user, isOpen, onClose, onSubmit }: UserFormPr
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    console.log("FormData enviado", formData)
     if (!validateForm()) {
-      console.log(validateForm())
       return;
     }
 

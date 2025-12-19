@@ -92,7 +92,6 @@ export default function FuncionarioForm({
 
   const loadFuncionario = async () => {
     try {
-      console.log("WWWW");
       const response = await getFuncionarioIndex({ localId: user.localId });
       setFormData((prev: any) => ({
         ...prev,
@@ -291,7 +290,6 @@ export default function FuncionarioForm({
                       onChange={(e) =>
                         handleInputChange("email", e.target.value)
                       }
-                      // onBlur={(e) => handleFindEmail('email', e.target.value)}
                       placeholder="usuario@sag.gob.cl"
                       className={errors.email ? "border-red-500" : ""}
                       readOnly={true}
