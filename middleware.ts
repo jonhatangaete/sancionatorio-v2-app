@@ -1,4 +1,3 @@
-
 import { initializeConsulOnce } from "@/global/lib/consulInit";
 import { NextRequest, NextResponse } from "next/server";
 

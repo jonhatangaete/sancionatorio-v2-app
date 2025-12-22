@@ -161,6 +161,22 @@ export default function FuncionarioForm({
     setErrors((prev) => ({ ...prev, [name]: error }));
   };
 
+  const handleClose = () => {
+    setSelectedRoleIds([]);
+    setRolesFuncionario([]);
+    setFormData({
+      email: "",
+      fullName: "",
+      firstSurname: "",
+      secondSurname: "",
+      oficinaUUID: "",
+      codigoRegion: "",
+      rolesIds: [],
+      active: true,
+    });
+    onClose();
+  };
+
   const handleRoleToggle = (roleId: number) => {
     setSelectedRoleIds((prev) => {
       if (prev.includes(roleId)) {
@@ -225,7 +241,7 @@ export default function FuncionarioForm({
       }
 
       onSubmit(result);
-      onClose();
+      handleClose();
     } catch (error) {
       console.error("Error saving user:", error);
       setErrors({
@@ -238,7 +254,7 @@ export default function FuncionarioForm({
   };
 
   return (
-    <Dialog open={isOpen} onClose={onClose} maxWidth="4xl">
+    <Dialog open={isOpen} onClose={handleClose} maxWidth="4xl">
       <DialogContent className="p-0 overflow-hidden">
         <form onSubmit={handleSubmit} className="flex flex-col h-full">
           {/* Header */}
@@ -247,7 +263,11 @@ export default function FuncionarioForm({
               {user ? "Editar Usuario" : "Crear Nuevo Usuario"}
             </h2>
             <div className="flex gap-3">
-              <Button type="button" variant="outline" onClick={onClose}>
+              <Button 
+                type="button" 
+                variant="outline" 
+                onClick={handleClose}
+              >
                 Cancelar
               </Button>
               <Button type="submit" disabled={loading}>
