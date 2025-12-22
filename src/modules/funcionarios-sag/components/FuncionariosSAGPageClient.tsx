@@ -101,10 +101,11 @@ export function FuncionariosSAGPageClient() {
     loadOficinas();
   }, []);
 
-  const loadUsers = async () => {
+  const loadUsers = async (customFilters?: QueryParams) => {
     try {
       setLoading(true);
-      const response = await getFuncionariosSAG(filters);
+      const filtersToUse = customFilters || filters;
+      const response = await getFuncionariosSAG(filtersToUse);
       setUsers(response.data);
       setPagination({
         currentPage: response.meta.currentPage,
@@ -185,7 +186,7 @@ export function FuncionariosSAGPageClient() {
   }
 
   const handleResetFilters = () => {
-    setFilters({
+    const defaultFilters: QueryParams = {
       email: "",
       nombre: "",
       apellido1: "",
@@ -198,8 +199,10 @@ export function FuncionariosSAGPageClient() {
       limit: 10,
       details: true,
       paginate: true,
-    })
-    handleSearch()
+    };
+    setFilters(defaultFilters);
+    // Pasar los filtros limpios directamente para evitar problemas de sincronización del estado
+    loadUsers(defaultFilters);
   }
 
 
