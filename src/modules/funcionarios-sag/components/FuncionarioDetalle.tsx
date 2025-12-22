@@ -40,6 +40,7 @@ export default function FuncionarioDetalle({ email }: UserDetailProps) {
   const emailParametro = searchParams.get("email");
   const [documento, setDocumento] = useState<Documento>(documentoDefault);
   const [documentoEncontrado, setDocumentoEncontrado] = useState<boolean>(true);
+  const [isLoadingEstado, setIsLoadingEstado] = useState<boolean>(false);
   const [estado, setEstado] = useState<boolean>(false);
   useEffect(() => {
     loadUsuario();
@@ -137,12 +138,16 @@ export default function FuncionarioDetalle({ email }: UserDetailProps) {
             </p>
           </div>
         </div>
-        <Badge
-          variant={estado ? "default" : "destructive"}
-          className="text-base px-4 py-2"
-        >
-          {estado ? "Activo" : "Inactivo"}
-        </Badge>
+        {isLoadingEstado ? (
+          <div>Cargando estado...</div>
+        ) : (
+          <Badge
+            variant={estado ? "default" : "destructive"}
+            className="text-base px-4 py-2"
+          >
+            {estado ? "Activo" : "Inactivo"}
+          </Badge>          
+          )}
       </div>
 
       {/* Información Personal */}
