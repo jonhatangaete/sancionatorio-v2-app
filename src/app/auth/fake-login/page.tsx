@@ -65,7 +65,6 @@ export default function FakeLoginPage() {
         setEstaCargando(false);
       }
     } catch (error) {
-      console.error("Error al iniciar sesión:", error);
       addToast({
         title: "Error",
         description: "No se pudo conectar con el servidor",

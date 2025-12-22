@@ -13,6 +13,7 @@ import {
 } from "../actions/usuarios";
 import { validateRut } from "@/modules/usuarios-SAG/actions/usuarios";
 import { CreateUserSAGRequest } from "@/modules/usuarios-SAG/types";
+import { useToast } from "@/global/components/ui/Toast";
 
 interface UserFormProps {
   user?: any;
@@ -54,6 +55,8 @@ export default function FuncionarioForm({
   const [rolesFuncionario, setRolesFuncionario] = useState<any[]>([]);
   const [roles, setRoles] = useState<Role[]>([]);
   const [selectedRoleIds, setSelectedRoleIds] = useState<number[]>([]);
+  const [isLoadingRoles, setIsLoadingRoles] = useState(false);
+  const { addToast } = useToast();
 
 
   useEffect(() => {
@@ -61,6 +64,7 @@ export default function FuncionarioForm({
   }, []);
 
   useEffect(() => {
+    setIsLoadingRoles(true);
     if (isOpen) {
       setSelectedRoleIds([]);
       try {
@@ -81,9 +85,14 @@ export default function FuncionarioForm({
 
         }
       } catch (error) {
-        console.error("Error loading data:", error);
+        addToast({
+          title: "Error",
+          description: `Error al cargar los datos del usuario.`,
+          variant: "destructive",
+        })
       } finally {
         setLoading(false);
+        setIsLoadingRoles(false);
       }
     }
   }, [isOpen]);
@@ -99,7 +108,11 @@ export default function FuncionarioForm({
         secondSurname: response.secondSurname || "",
       }));
     } catch (error) {
-      console.error("Error loading funcionario:", error);
+      addToast({
+        title: "Error",
+        description: `Error al cargar la información del funcionario.`,
+        variant: "destructive",
+      })
     }
   };
 
@@ -108,7 +121,11 @@ export default function FuncionarioForm({
       const response = await getRoles();
       setRoles(response.data);
     } catch (error) {
-      console.error("Error loading roles:", error); // Log added for debugging
+      addToast({
+        title: "Error",
+        description: `Error al cargar los roles.`,
+        variant: "destructive",
+      })
     }
   };
 
@@ -119,7 +136,11 @@ export default function FuncionarioForm({
         setRolesFuncionario(response);
       }
     } catch (error) {
-      console.error("Error loading roles funcionario:", error); // Log added for debugging
+      addToast({
+        title: "Error",
+        description: `Error al cargar los roles del funcionario.`,
+        variant: "destructive",
+      })
     }
   };
 
@@ -243,7 +264,11 @@ export default function FuncionarioForm({
       onSubmit(result);
       handleClose();
     } catch (error) {
-      console.error("Error saving user:", error);
+      addToast({
+        title: "Error",
+        description: `Error al guardar el los cambios.`,
+        variant: "destructive",
+      })
       setErrors({
         submit:
           error instanceof Error ? error.message : "Error al guardar usuario",
@@ -333,7 +358,7 @@ export default function FuncionarioForm({
               </h3>
 
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 border border-gray-200 rounded-md p-3">
-                {loading ? (
+                {isLoadingRoles ? (
                   <div className="flex items-center ml-2">
                     <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-blue-600"></div>
                     <span className="ml-2 text-sm text-gray-600 dark:text-gray-400">
@@ -341,6 +366,7 @@ export default function FuncionarioForm({
                     </span>
                   </div>
                 ) : (
+                  // <>x</>
                   roles.map((rol) => {
                     const isChecked = selectedRoleIds.includes(rol.id);
                     return (
@@ -351,6 +377,7 @@ export default function FuncionarioForm({
                         <Checkbox
                           checked={isChecked}
                           onChange={() => handleRoleToggle(rol.id)}
+                          disabled={isLoadingRoles}
                         />
                         <div className="flex-1">
                           <p className="font-medium text-sm">{rol.nombre}</p>

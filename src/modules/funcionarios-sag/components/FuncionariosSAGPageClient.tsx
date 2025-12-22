@@ -114,7 +114,11 @@ export function FuncionariosSAGPageClient() {
         perPage: response.meta.perPage,
       });
     } catch (error) {
-      console.error("Error loading users:", error); // Log added for debugging
+      addToast({
+        title: "Error",
+        description: `Error al cargar los usuarios.`,
+        variant: "destructive",
+      })
     } finally {
       setLoading(false);
     }
@@ -129,7 +133,11 @@ export function FuncionariosSAGPageClient() {
       const response = await getRegions();
       setRegions(response.data);
     } catch (error) {
-      console.error("Error loading regions:", error); // Log added for debugging
+      addToast({
+        title: "Error",
+        description: `Error al cargar las regiones.`,
+        variant: "destructive",
+      })
     }
   };
 
@@ -141,7 +149,11 @@ export function FuncionariosSAGPageClient() {
         setOficinas(response.data);
       }
     } catch (error) {
-      console.error("Error loading oficinas:", error);
+      addToast({
+        title: "Error",
+        description: `Error al cargar las oficinas.`,
+        variant: "destructive",
+      })
     } finally {
       setCargandoOficinas(false)
     }
@@ -221,7 +233,7 @@ export function FuncionariosSAGPageClient() {
       isOpen: true,
       title: "Crear Usuario",
       message: `¿Está seguro que desea crear el usuario ${user?.persona?.nombres ?? ''}
-       ${user?.persona?.apellido1 ?? ''} ${user?.persona?.apellido2 ?? ''}, con el correo ${user.persona?.email ?? ''}`,
+       ${user?.persona?.apellido1 ?? ''} ${user?.persona?.apellido2 ?? ''}, con el correo ${user.persona?.email ?? ''}?`,
       onConfirm: () => handleCreateUserSubmit(user),
       variant: "default",
     });
@@ -260,10 +272,11 @@ export function FuncionariosSAGPageClient() {
           setSelectedUsers([]);
           setConfirmDialog((prev) => ({ ...prev, isOpen: false }));
         } catch (error) {
-          console.error("Error toggling user:", error);
-          alert(
-            `Error al ${user.activo ? "desactivar" : "activar"} el usuario: ${error?.message || "Error desconocido"}`,
-          );
+          addToast({
+            title: "Error",
+            description: `Error al ${user.activo ? "desactivar" : "activar"} el usuario.`,
+            variant: "destructive",
+          })
           setConfirmDialog((prev) => ({ ...prev, isOpen: false }));
         } finally {
           setLoadingUsers((prev) => {
