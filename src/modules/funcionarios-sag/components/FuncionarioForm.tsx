@@ -64,37 +64,41 @@ export default function FuncionarioForm({
   }, []);
 
   useEffect(() => {
-    setIsLoadingRoles(true);
-    if (isOpen) {
-      setSelectedRoleIds([]);
-      try {
+    const loadData = async () => {
+      if (isOpen) {
+        setSelectedRoleIds([]);
         setLoading(true);
-        if (user) {
-          loadRolesFuncionario(user.personaId);
+        setIsLoadingRoles(true);
+        
+        try {
+          if (user) {
+            await loadRolesFuncionario(user.personaId);
 
-          setFormData({
-            email: user.persona?.email,
-            fullName: user.persona?.nombres,
-            firstSurname: user.persona?.apellido1,
-            secondSurname: user.persona?.apellido2,
-            oficinaUUID: "",
-            codigoRegion: "",
-            rolesIds: user.roles?.map((p: any) => p.id) || [],
-            active: user.activo,
-          });
-
+            setFormData({
+              email: user.persona?.email,
+              fullName: user.persona?.nombres,
+              firstSurname: user.persona?.apellido1,
+              secondSurname: user.persona?.apellido2,
+              oficinaUUID: "",
+              codigoRegion: "",
+              rolesIds: user.roles?.map((p: any) => p.id) || [],
+              active: user.activo,
+            });
+          }
+        } catch (error) {
+          addToast({
+            title: "Error",
+            description: `Error al cargar los datos del usuario.`,
+            variant: "destructive",
+          })
+        } finally {
+          setLoading(false);
+          setIsLoadingRoles(false);
         }
-      } catch (error) {
-        addToast({
-          title: "Error",
-          description: `Error al cargar los datos del usuario.`,
-          variant: "destructive",
-        })
-      } finally {
-        setLoading(false);
-        setIsLoadingRoles(false);
       }
-    }
+    };
+
+    loadData();
   }, [isOpen]);
 
 
@@ -362,11 +366,10 @@ export default function FuncionarioForm({
                   <div className="flex items-center ml-2">
                     <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-blue-600"></div>
                     <span className="ml-2 text-sm text-gray-600 dark:text-gray-400">
-                      Buscando roles...
+                      Cargando roles...
                     </span>
                   </div>
                 ) : (
-                  // <>x</>
                   roles.map((rol) => {
                     const isChecked = selectedRoleIds.includes(rol.id);
                     return (
