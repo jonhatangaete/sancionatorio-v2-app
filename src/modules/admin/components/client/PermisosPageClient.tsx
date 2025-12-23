@@ -82,7 +82,11 @@ export function PermisosPageClient() {
       const response = await getModulosActivos();
       setModulos(response.data);
     } catch (err) {
-      console.error("❌ Error cargando módulos:", err);
+      addToast({
+        title: "Error",
+        description: "Error al cargar los módulos",
+        variant: "destructive",
+      });
       setError("Error al cargar los módulos");
     }
   };
@@ -92,7 +96,11 @@ export function PermisosPageClient() {
       const response = await getAccionesActivas();
       setAcciones(response.data);
     } catch (err) {
-      console.error("❌ Error cargando acciones:", err);
+      addToast({
+        title: "Error",
+        description: "Error al cargar las acciones",
+        variant: "destructive",
+      });
       setError("Error al cargar las acciones");
     }
   };
@@ -113,7 +121,11 @@ export function PermisosPageClient() {
       setPermisos(response.data.data);
       setTotalPermisos(response.data.meta.total);
     } catch (err) {
-      console.error("❌ Error loading permisos:", err);
+      addToast({
+        title: "Error",
+        description: "Error al cargar los permisos",
+        variant: "destructive",
+      });
       setError("Error al cargar los permisos");
       setPermisos([]);
       setTotalPermisos(0);
@@ -191,7 +203,6 @@ export function PermisosPageClient() {
       await loadPermisos();
     } catch (err) {
       setError("Error al eliminar el permiso");
-      console.error("Error deleting permiso:", err);
 
       addToast({
         title: "Error",
@@ -228,7 +239,6 @@ export function PermisosPageClient() {
       setIsFormOpen(false);
       await loadPermisos();
     } catch (err: any) {
-      console.error("Error saving permiso:", err);
 
       addToast({
         title: "Error al guardar",

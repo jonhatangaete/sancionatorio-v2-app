@@ -5,7 +5,6 @@ const INIT_STATE_KEY = "consul_initialized_state";
 
 // Variable para seguimiento de inicialización en memoria (para el servidor)
 let consulInitPromise: Promise<any> | null = null;
-// let isInitialized = false;
 
 /**
  * Verifica si las variables de entorno ya están inicializadas
@@ -48,18 +47,15 @@ export async function initializeConsulOnce() {
   // Verificar si ya está inicializado
   const isInitialized = await checkIfInitialized();
   if (isInitialized) {
-    console.log("📝 Variables de entorno ya inicializadas, omitiendo...");
     return;
   }
 
   // Si hay una inicialización en progreso, esperar a que termine
   if (consulInitPromise) {
-    console.log("⏳ Inicialización en progreso, esperando...");
     return consulInitPromise;
   }
 
   // Iniciar el proceso de inicialización
-  console.log("🚀 Inicializando variables de entorno desde Consul...");
 
   // eslint-disable-next-line no-async-promise-executor
   consulInitPromise = new Promise(async (resolve, reject) => {
@@ -68,19 +64,8 @@ export async function initializeConsulOnce() {
       // Marcar como inicializado
       await markAsInitialized();
 
-      console.log(
-        "✅ Variables de entorno inicializadas correctamente:",
-        Object.keys(process.env).filter(
-          (key) =>
-            key.startsWith("REDIS_") ||
-            key.startsWith("APP_") ||
-            key.startsWith("CONSUL_") ||
-            key.startsWith("API_"),
-        ).length + " variables cargadas",
-      );
       resolve(config);
     } catch (error) {
-      console.error("❌ Error al inicializar variables de entorno:", error);
       consulInitPromise = null; // Resetear para permitir futuros intentos
       reject(error);
     }

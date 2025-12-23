@@ -39,10 +39,7 @@ export function mapConsulToEnvVariables(
           acc.push({ key: mapping.key, value: String(value) });
         }
       } catch (error) {
-        console.error(
-          `Error al mapear la variable ${mapping.key} desde ${mapping.consulKey}:`,
-          error,
-        );
+        throw new Error (`Error al mapear la variable ${mapping.key} desde ${mapping.consulKey}`);
       }
       return acc;
     },

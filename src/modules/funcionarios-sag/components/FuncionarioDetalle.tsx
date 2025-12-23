@@ -18,6 +18,7 @@ import {
 } from "lucide-react";
 import { getEstadoFuncionarioDB, getFuncionariosSAG } from "../actions/usuarios";
 import { getFuncionarioByEmailUnformatted } from "@/modules/usuarios-SAG/actions/usuarios";
+import { useToast } from "@/global/components/ui/Toast";
 
 interface UserDetailProps {
   email: string;
@@ -42,6 +43,7 @@ export default function FuncionarioDetalle({ email }: UserDetailProps) {
   const [documentoEncontrado, setDocumentoEncontrado] = useState<boolean>(true);
   const [isLoadingEstado, setIsLoadingEstado] = useState<boolean>(false);
   const [estado, setEstado] = useState<boolean>(false);
+  const { addToast } = useToast();
   useEffect(() => {
     loadUsuario();
   }, [emailParametro]);
@@ -94,7 +96,11 @@ export default function FuncionarioDetalle({ email }: UserDetailProps) {
         setUser(null)
       }
     } catch (error) {
-      console.error("Error loading user:", error);
+      addToast({
+        title: "Error",
+        description: "Error al cargar el usuario",
+        variant: "destructive",
+      });
     } finally {
       setLoading(false);
     }

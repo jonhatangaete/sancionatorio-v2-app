@@ -16,9 +16,9 @@ export default function LoginPage() {
       setIsLoading(true);
 
       // Redirigir al endpoint de login
-      window.location.href = `${data?.envToObtain}/api/v1/auth/login`;
+      const url = data?.envToObtain || process.env.NEXT_PUBLIC_API_BASE_URL;
+      window.location.href = `${url}/api/v1/auth/login`;
     } catch (error) {
-      console.error("Error al iniciar sesión:", error);
       addToast({
         title: "Error",
         description: "No se pudo iniciar sesión. Por favor intente nuevamente.",

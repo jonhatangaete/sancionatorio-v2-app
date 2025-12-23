@@ -2,84 +2,19 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import Link from "next/link";
-import {
-  FileText,
-  Users,
-  Shield,
-  BarChart3,
-  TrendingUp,
-  AlertTriangle,
-  CheckCircle,
-} from "lucide-react";
-
 import { HomeScreenDisplay } from "@/modules/home/components/HomeScreen";
 import {
   getActiveHomeScreen,
-  getHomeScreens,
 } from "@/modules/admin/actions/home-screens";
-import { initializeConsulOnce } from "@/global/lib/consulInit";
-
-const stats = [
-  {
-    title: "Total Procesos",
-    value: "1,234",
-    icon: <FileText className="w-8 h-8 text-blue-600" />,
-    change: "+12%",
-    changeType: "positive" as const,
-  },
-  {
-    title: "Usuarios Activos",
-    value: "89",
-    icon: <Users className="w-8 h-8 text-green-600" />,
-    change: "+5%",
-    changeType: "positive" as const,
-  },
-  {
-    title: "Procesos Pendientes",
-    value: "23",
-    icon: <AlertTriangle className="w-8 h-8 text-yellow-600" />,
-    change: "-8%",
-    changeType: "negative" as const,
-  },
-  {
-    title: "Procesos Completados",
-    value: "156",
-    icon: <CheckCircle className="w-8 h-8 text-green-600" />,
-    change: "+18%",
-    changeType: "positive" as const,
-  },
-];
-
-const quickActions = [
-  {
-    title: "Ver Perfiles",
-    description: "Gestionar perfiles de usuario",
-    href: "/perfiles",
-    icon: <Shield className="w-6 h-6" />,
-    color: "bg-blue-600",
-  },
-  {
-    title: "Reportes",
-    description: "Generar reportes del sistema",
-    href: "/reportes/proceso-infraccional",
-    icon: <BarChart3 className="w-6 h-6" />,
-    color: "bg-green-600",
-  },
-  {
-    title: "Configuración",
-    description: "Configurar parámetros del sistema",
-    href: "/configuracion",
-    icon: <TrendingUp className="w-6 h-6" />,
-    color: "bg-purple-600",
-  },
-];
+import { useToast } from "@/global/components/ui/Toast";
+import { CookieMaxAge } from "@/constants/browser-variables";
 
 export default function Home() {
   const router = useRouter();
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
   const [screenData, setScreenData] = useState<any>(null);
+  const { addToast } = useToast();
 
   useEffect(() => {
     const checkAuthentication = async () => {
@@ -87,7 +22,7 @@ export default function Home() {
 
       if (!token) {
         // No hay token, limpiar cookie y redirigir al login
-        document.cookie = "auth_token=; path=/; max-age=0";
+        document.cookie = `auth_token=; path=/; max-age=${CookieMaxAge.DELETE}`;
         router.push("/auth/login");
         return;
       }
@@ -102,7 +37,11 @@ export default function Home() {
         const screenResponse = await getActiveHomeScreen();
         setScreenData(screenResponse.data);
       } catch (error) {
-        console.error("Error loading screen data:", error);
+        addToast({
+          title: "Error",
+          description: "No se pudo cargar la información de la pantalla principal.",
+          variant: "destructive",
+        })
       } finally {
         setIsLoading(false);
       }

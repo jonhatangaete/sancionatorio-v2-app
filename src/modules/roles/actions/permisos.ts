@@ -1,4 +1,9 @@
+"use server"
+
 import { getEnvHeader } from "@/global/services/consulActions";
+import { createRequire } from "node:module";
+const require = createRequire(import.meta.url)
+const { SagRegistroLog: sagLog } = require('@sag/registrologs')
 
 // Definición de tipos para Permiso
 export interface Permiso {
@@ -78,7 +83,8 @@ export async function getPermisos(
       params.append("activo", filters.activo.toString());
     if (filters.sort) params.append("sort", filters.sort);
     const consul = await getEnvHeader("API_BASE_URL");
-    const url = `${consul?.envToObtain}/api/v1/permisos${params.toString() ? `?${params.toString()}` : ""}`;
+    const urlBase = consul?.envToObtain || process.env.API_BASE_URL;
+    const url = `${urlBase}/api/v1/permisos${params.toString() ? `?${params.toString()}` : ""}`;
 
     const response = await fetch(url, {
       method: "GET",
@@ -94,7 +100,7 @@ export async function getPermisos(
     const data = await response.json();
     return data;
   } catch (error) {
-    console.error("Error fetching permisos:", error);
+    sagLog.logError("Error obteniendo los permisos:", error);
     throw error;
   }
 }
@@ -110,7 +116,8 @@ export async function createPermiso(permisoData: {
 }): Promise<{ data: Permiso; message: string; success: boolean }> {
   try {
     const consul = await getEnvHeader("API_BASE_URL");
-    const response = await fetch(`${consul}/api/v1/permisos`, {
+    const urlBase = consul?.envToObtain || process.env.API_BASE_URL;
+    const response = await fetch(`${urlBase}/api/v1/permisos`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
@@ -125,7 +132,7 @@ export async function createPermiso(permisoData: {
     const data = await response.json();
     return data;
   } catch (error) {
-    console.error("Error creating permiso:", error);
+    sagLog.logError("Error creando el permiso:", error);
     throw error;
   }
 }
@@ -144,8 +151,9 @@ export async function updatePermiso(
 ): Promise<{ data: Permiso; message: string; success: boolean }> {
   try {
     const consul = await getEnvHeader("API_BASE_URL");
+    const urlBase = consul?.envToObtain || process.env.API_BASE_URL;
     const response = await fetch(
-      `${consul?.envToObtain}/api/v1/permisos/${id}`,
+      `${urlBase}/api/v1/permisos/${id}`,
       {
         method: "PUT",
         headers: {
@@ -162,7 +170,7 @@ export async function updatePermiso(
     const data = await response.json();
     return data;
   } catch (error) {
-    console.error("Error updating permiso:", error);
+    sagLog.logError("Error actualizando permiso:", error);
     throw error;
   }
 }
@@ -173,8 +181,9 @@ export async function deactivatePermiso(
 ): Promise<{ data: Permiso; message: string; success: boolean }> {
   try {
     const consul = await getEnvHeader("API_BASE_URL");
+    const urlBase = consul?.envToObtain || process.env.API_BASE_URL;
     const response = await fetch(
-      `${consul?.envToObtain}/api/v1/permisos/${id}`,
+      `${urlBase}/api/v1/permisos/${id}`,
       {
         method: "DELETE",
         headers: {
@@ -190,7 +199,7 @@ export async function deactivatePermiso(
     const data = await response.json();
     return data;
   } catch (error) {
-    console.error("Error deactivating permiso:", error);
+    sagLog.logError("Error desactivando el permiso:", error);
     throw error;
   }
 }
@@ -201,8 +210,9 @@ export async function getPermiso(
 ): Promise<{ data: Permiso; message: string; success: boolean }> {
   try {
     const consul = await getEnvHeader("API_BASE_URL");
+    const urlBase = consul?.envToObtain || process.env.API_BASE_URL;
     const response = await fetch(
-      `${consul?.envToObtain}/api/v1/permisos/${id}`,
+      `${urlBase}/api/v1/permisos/${id}`,
       {
         method: "GET",
         headers: {
@@ -218,7 +228,7 @@ export async function getPermiso(
     const data = await response.json();
     return data;
   } catch (error) {
-    console.error("Error fetching permiso:", error);
+    sagLog.logError("Error fetching permiso:", error);
     throw error;
   }
 }
@@ -227,8 +237,9 @@ export async function getPermiso(
 export async function getPermisosPorModulo(): Promise<PermisosPorModuloResponse> {
   try {
     const consul = await getEnvHeader("API_BASE_URL");
+    const urlBase = consul?.envToObtain || process.env.API_BASE_URL;
     const response = await fetch(
-      `${consul?.envToObtain}/api/v1/permisos/modulos`,
+      `${urlBase}/api/v1/permisos/modulos`,
       {
         method: "GET",
         headers: {
@@ -244,7 +255,7 @@ export async function getPermisosPorModulo(): Promise<PermisosPorModuloResponse>
     const data = await response.json();
     return data;
   } catch (error) {
-    console.error("Error fetching permisos por modulo:", error);
+    sagLog.logError("Error fetching permisos por modulo:", error);
     throw error;
   }
 }
@@ -255,8 +266,9 @@ export async function getPermisosDeRol(
 ): Promise<PermisosRolResponse> {
   try {
     const consul = await getEnvHeader("API_BASE_URL");
+    const urlBase = consul?.envToObtain || process.env.API_BASE_URL;
     const response = await fetch(
-      `${consul?.envToObtain}/api/v1/roles/${rolId}/permisos`,
+      `${urlBase}/api/v1/roles/${rolId}/permisos`,
       {
         method: "GET",
         headers: {
@@ -272,7 +284,7 @@ export async function getPermisosDeRol(
     const data = await response.json();
     return data;
   } catch (error) {
-    console.error("Error fetching permisos de rol:", error);
+    sagLog.logError("Error fetching permisos de rol:", error);
     throw error;
   }
 }
@@ -284,8 +296,9 @@ export async function asignarPermisosARol(
 ): Promise<PermisosRolResponse> {
   try {
     const consul = await getEnvHeader("API_BASE_URL");
+    const urlBase = consul?.envToObtain || process.env.API_BASE_URL;
     const response = await fetch(
-      `${consul?.envToObtain}/api/v1/roles/${rolId}/permisos`,
+      `${urlBase}/api/v1/roles/${rolId}/permisos`,
       {
         method: "POST",
         headers: {
@@ -302,7 +315,7 @@ export async function asignarPermisosARol(
     const data = await response.json();
     return data;
   } catch (error) {
-    console.error("Error asignando permisos a rol:", error);
+    sagLog.logError("Error asignando permisos a rol:", error);
     throw error;
   }
 }

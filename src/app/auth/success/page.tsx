@@ -4,6 +4,7 @@ import { Suspense, useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useToast } from "@/global/components/ui/Toast";
 import { getUserContext } from "@/global/context/UserContext";
+import { CookieMaxAge } from "@/constants/browser-variables";
 
 export const dynamic = "force-dynamic";
 
@@ -27,7 +28,7 @@ function AuthSuccessInner() {
       recargarUsuario();
       // Guardar token en cookie (para middleware)
       const isProduction = window.location.protocol === "https:";
-      document.cookie = `auth_token=${token}; path=/; max-age=7200; SameSite=Strict${
+      document.cookie = `auth_token=${token}; path=/; max-age=${CookieMaxAge.AUTH_TOKEN}; SameSite=Strict${
         isProduction ? "; Secure" : ""
       }`;
 

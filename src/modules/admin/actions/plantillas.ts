@@ -1,8 +1,9 @@
+"use server";
+
 import { getEnvHeader } from "@/global/services/consulActions";
-
-const consul = await getEnvHeader("API_BASE_URL");
-const API_BASE_URL = consul?.envToObtain;
-
+import { createRequire } from "node:module";
+const require = createRequire(import.meta.url)
+const { SagRegistroLog: sagLog } = require('@sag/registrologs')
 export interface Plantilla {
   id: number;
   nombre: string;
@@ -52,6 +53,9 @@ export async function getPlantillas(
   filters?: PlantillasFilters,
 ): Promise<PlantillasResponse> {
   try {
+    const consul = await getEnvHeader("API_BASE_URL");
+    const urlBase = consul?.envToObtain || process.env.API_BASE_URL;
+
     const params = new URLSearchParams();
 
     if (filters?.nombre) {
@@ -76,7 +80,7 @@ export async function getPlantillas(
       params.append("sort", filters.sort);
     }
 
-    const url = `${API_BASE_URL}/api/v1/plantillas${params.toString() ? `?${params.toString()}` : ""}`;
+    const url = `${urlBase}/api/v1/plantillas${params.toString() ? `?${params.toString()}` : ""}`;
 
     const response = await fetch(url, {
       method: "GET",
@@ -95,7 +99,7 @@ export async function getPlantillas(
     const data = await response.json();
     return data;
   } catch (error) {
-    console.error("Error en getPlantillas:", error);
+    sagLog.logError("Error en getPlantillas:", error);
     throw error;
   }
 }
@@ -107,7 +111,9 @@ export async function getPlantillasActivas(): Promise<{
   success: boolean;
 }> {
   try {
-    const response = await fetch(`${API_BASE_URL}/api/v1/plantillas-activas`, {
+    const consul = await getEnvHeader("API_BASE_URL");
+    const urlBase = consul?.envToObtain || process.env.API_BASE_URL;
+    const response = await fetch(`${urlBase}/api/v1/plantillas-activas`, {
       method: "GET",
       headers: {
         "Content-Type": "application/json",
@@ -124,7 +130,7 @@ export async function getPlantillasActivas(): Promise<{
     const data = await response.json();
     return data;
   } catch (error) {
-    console.error("Error en getPlantillasActivas:", error);
+    sagLog.logError("Error en getPlantillasActivas:", error);
     throw error;
   }
 }
@@ -133,7 +139,7 @@ export async function getPlantillasActivas(): Promise<{
  * Normaliza el nombre de la plantilla reemplazando espacios en blanco con guiones bajos
  * manteniendo las letras con tildes y caracteres especiales del español
  */
-export function normalizarNombrePlantilla(nombre: string): string {
+export async function normalizarNombrePlantilla(nombre: string): Promise<string> {
   return nombre
     .trim() // Eliminar espacios al inicio y final
     .replace(/\s+/g, "_") // Reemplazar uno o más espacios con guión bajo
@@ -148,7 +154,9 @@ export async function downloadPlantilla(
   formato: "pdf" | "docx",
 ): Promise<void> {
   try {
-    const url = `${API_BASE_URL}/api/v1/plantillas/${plantillaId}/generate?formato=${formato}`;
+    const consul = await getEnvHeader("API_BASE_URL");
+    const urlBase = consul?.envToObtain || process.env.API_BASE_URL;
+    const url = `${urlBase}/api/v1/plantillas/${plantillaId}/generate?formato=${formato}`;
 
     const response = await fetch(url, {
       method: "GET",
@@ -175,13 +183,14 @@ export async function downloadPlantilla(
     let filename = `${nombreNormalizado}_${Date.now()}.${formato}`;
 
     if (contentDisposition) {
-      const matches = /filename[^;=\n]*=((['"]).*?\2|[^;\n]*)/.exec(
-        contentDisposition,
-      );
-      if (matches != null && matches[1]) {
-        filename = matches[1].replace(/['"]/g, "");
-      }
+    const match = contentDisposition?.match(
+      /filename[^;=\n]*=((['"]).*?\2|[^;\n]*)/i
+    );
+
+    if (match?.[1]) {
+     filename = match[1].replace(/['"]/g, "");
     }
+}
 
     // Crear un enlace temporal y hacer clic para descargar
     const downloadUrl = window.URL.createObjectURL(blob);
@@ -193,7 +202,7 @@ export async function downloadPlantilla(
     document.body.removeChild(link);
     window.URL.revokeObjectURL(downloadUrl);
   } catch (error) {
-    console.error(`Error al descargar plantilla ${plantillaId}:`, error);
+    sagLog.logError(`Error al descargar plantilla ${plantillaId}:`, error);
     throw error;
   }
 }

@@ -154,7 +154,7 @@ export function ProcesoInfraccionalProvider({
           // La carga de datos desde el backend se hará bajo demanda, no aquí
           // Esto evita problemas con Server Actions en componentes cliente
         } catch (error) {
-          console.error("Error loading proceso from session:", error);
+          throw new Error("Error al cargar el estado del proceso desde sesión");
         }
       }
     }

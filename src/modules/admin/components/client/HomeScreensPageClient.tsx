@@ -39,6 +39,7 @@ import {
   ChevronLeft,
   ChevronRight,
 } from "lucide-react";
+import { HttpStatus } from "@/constants/http-status";
 
 export function HomeScreensPageClient() {
   const { addToast } = useToast();
@@ -90,7 +91,11 @@ export function HomeScreensPageClient() {
         setTotalItems(response.meta.total);
       }
     } catch (err) {
-      console.error("❌ Error loading home screens:", err);
+      addToast({
+        title: "Error",
+        description: "Error al cargar las pantallas",
+        variant: "destructive",
+      });
       setError("Error al cargar las pantallas");
       setHomeScreens([]);
       setTotalPages(1);
@@ -179,14 +184,18 @@ export function HomeScreensPageClient() {
       setShowFormDialog(false);
       loadHomeScreens();
     } catch (error: any) {
-      console.error("Error en handleSubmit:", error);
+      addToast({
+        variant: "destructive",
+        title: "Error al guardar",
+        description: "Error al guardar la pantalla",
+      });
 
       let errorMessage = selectedHomeScreen
         ? "Error al actualizar la pantalla"
         : "Error al crear la pantalla";
 
       // Si es un error de validación, mostrar errores específicos
-      if (error.status === 422) {
+      if (error.status === HttpStatus.UNPROCESSABLE_ENTITY) {
         const errorMessages: string[] = [];
 
         // Procesar errores de validación
@@ -270,7 +279,6 @@ export function HomeScreensPageClient() {
       setShowDeleteDialog(false);
       loadHomeScreens();
     } catch (error: any) {
-      console.error("Error deleting home screen:", error);
       const errorMessage = error?.message || "Error al eliminar la pantalla";
       addToast({
         variant: "destructive",
@@ -297,7 +305,6 @@ export function HomeScreensPageClient() {
       setShowActivateDialog(false);
       loadHomeScreens();
     } catch (error) {
-      console.error("Error activating home screen:", error);
       addToast({
         variant: "destructive",
         title: "Error",

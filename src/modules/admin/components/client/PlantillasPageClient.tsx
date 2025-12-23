@@ -28,6 +28,7 @@ import {
   Plantilla,
   PlantillasFilters,
 } from "../../actions/plantillas";
+import { useToast } from "@/global/components/ui/Toast";
 
 export function PlantillasPageClient() {
   const [plantillas, setPlantillas] = useState<Plantilla[]>([]);
@@ -38,6 +39,7 @@ export function PlantillasPageClient() {
   const [downloadFormat, setDownloadFormat] = useState<"pdf" | "docx" | null>(
     null,
   );
+  const { addToast } = useToast();
 
   // Paginación
   const [currentPage, setCurrentPage] = useState(1);
@@ -63,7 +65,11 @@ export function PlantillasPageClient() {
       setTotalPlantillas(response.data.meta.total);
       setTotalPages(response.data.meta.totalPages);
     } catch (err: any) {
-      console.error("Error al cargar plantillas:", err);
+      addToast({
+        title: "Error",
+        description: "Error al cargar las plantillas",
+        variant: "destructive",
+      });
       setError(err.message || "Error al cargar las plantillas");
       setPlantillas([]);
     } finally {
@@ -92,7 +98,11 @@ export function PlantillasPageClient() {
       setDownloadFormat(formato);
       await downloadPlantilla(plantillaId, plantillaNombre, formato);
     } catch (err: any) {
-      console.error("Error al descargar plantilla:", err);
+      addToast({
+        title: "Error",
+        description: `Error al descargar la plantilla en ${formato.toUpperCase()}`,
+        variant: "destructive",
+      });
       setError(
         err.message ||
           `Error al descargar la plantilla en ${formato.toUpperCase()}`,

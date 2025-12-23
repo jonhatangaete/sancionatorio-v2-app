@@ -1,6 +1,8 @@
 "use server"
 import { getEnvHeader } from "@/global/services/consulActions";
-
+import { createRequire } from "node:module";
+const require = createRequire(import.meta.url)
+const { SagRegistroLog: sagLog } = require('@sag/registrologs')
 
 
 export async function getFuncionarioIndex(filters: any): Promise<any> {
@@ -75,8 +77,6 @@ export async function getRolesFuncionarioDB(personaId: number): Promise<any> {
         "Content-Type": "application/json",
         },
     });
-
-    console.log("Response: ", response)
 
     if (!response.ok) {
         throw new Error(`HTTP error! status: ${response.status}`);
@@ -182,7 +182,7 @@ export async function getRegions(): Promise<any> {
       const data = await response.json();
       return data;
     } catch (error) {
-      console.error("Error fetching regions:", error);
+      sagLog.logError("❌ Error al cargar las regiones:", error);
       throw new Error("No se pudieron cargar las regiones");
     }
   }
@@ -201,7 +201,7 @@ try {
     );
     return response.json();
 } catch (error: any) {
-    console.error("Error toggling user active status:", error);
+    sagLog.logError("❌ Error al cambiar estado del usuario:", error);
     // Re-throw with a more specific error message
     if (error.message.includes("fetch")) {
     throw new Error(

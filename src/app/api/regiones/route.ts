@@ -1,6 +1,11 @@
 import { getEnvHeader } from "@/global/services/consulActions";
 import { NextRequest, NextResponse } from "next/server";
 
+import { createRequire } from 'node:module'
+const require = createRequire(import.meta.url)
+const SAGConsulConnector = require('@sag/consulconn')
+const { SagRegistroLog: sagLog } = require('@sag/registrologs')
+
 const consul = await getEnvHeader("API_BASE_REGIONES_URL");
 const API_BASE_REGIONES_URL = consul?.envToObtain;
 
@@ -27,7 +32,7 @@ export async function GET(request: NextRequest) {
     });
 
     if (!response.ok) {
-      console.error(
+      sagLog.logError(
         "❌ Error en respuesta:",
         response.status,
         response.statusText,
@@ -48,7 +53,7 @@ export async function GET(request: NextRequest) {
       },
     });
   } catch (error) {
-    console.error("❌ Error en proxy de regiones:", error);
+    sagLog.logError("❌ Error en proxy de regiones:", error);
     return NextResponse.json(
       { error: "Error interno del servidor" },
       { status: 500 },

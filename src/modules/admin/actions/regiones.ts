@@ -1,9 +1,8 @@
 import { getEnvHeader } from "@/global/services/consulActions";
-import { NextRequest, NextResponse } from "next/server";
 
 // URL base para la API de regiones - petición directa a la API externa
-const consul = await getEnvHeader("API_REGIONES");
-const API_BASE_REGIONES_URL = consul?.envToObtain;
+const consul = await getEnvHeader("NEXT_PUBLIC_API_BASE_REGIONES_URL");
+const API_BASE_REGIONES_URL = consul?.envToObtain || process.env.NEXT_PUBLIC_API_BASE_REGIONES_URL;
 
 // Definición de tipos para Comuna
 export interface Comuna {
@@ -126,7 +125,7 @@ export async function getRegiones(
       params.includeProvinciasWithComunas =
         filters.includeProvinciasWithComunas;
 
-    const consul = await getEnvHeader("API_REGIONES");
+    const consul = await getEnvHeader("NEXT_PUBLIC_API_BASE_REGIONES_URL") || process.env.NEXT_PUBLIC_API_BASE_REGIONES_URL;
     const url = buildApiUrl("/api/v2/regiones", params, consul?.envToObtain);
 
     const response = await fetch(url, {
@@ -177,7 +176,6 @@ export async function getComunasByRegion(filters: any = {}): Promise<any> {
     const result = await handleApiResponse<RegionesResponse>(response);
     return result;
   } catch (error) {
-    console.error("❌ Error al cargar comunas:", error);
     throw error;
   }
 }

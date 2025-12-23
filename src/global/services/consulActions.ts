@@ -3,6 +3,8 @@
 import { validateEnvironmentVariables as validateEnvVars } from "@/global/services/envValidator";
 import { mapConsulToEnvVariables } from "@/global/services/envMapping";
 
+import { EnvironmentTypes } from "@/constants/environment-types";
+
 // Declaración de tipo global para RequestInit
 declare global {
     interface RequestInit {
@@ -56,10 +58,8 @@ function validateConsulEnvironmentVariables() {
 
     if (missingVars.length > 0) {
         // Solo log en desarrollo
-        if (process.env.NODE_ENV === "development") {
-            console.warn(
-                `⚠️ Variables de entorno faltantes: ${missingVars.join(", ")}`,
-            );
+        if (process.env.NODE_ENV === EnvironmentTypes.DEVELOPMENT) {
+            // TODO: Integrar logger
         }
         return false;
     }
@@ -96,18 +96,16 @@ async function consulRequest(endpoint: string, options: any = {}) {
         });
 
         if (!response.ok) {
-            if (process.env.NODE_ENV === "development") {
-                console.warn(
-                    `⚠️ Error en petición a Consul: ${response.status} ${response.statusText}`,
-                );
+            if (process.env.NODE_ENV === EnvironmentTypes.DEVELOPMENT) {
+                // TODO: Integrar logger de logger error
             }
             return null;
         }
 
         return await response.json();
     } catch (error) {
-        if (process.env.NODE_ENV === "development") {
-            console.warn(`⚠️ Error en petición a Consul:`, error);
+        if (process.env.NODE_ENV === EnvironmentTypes.DEVELOPMENT) {
+            // TODO: Integrar logger de logger error
         }
         return null;
     }
@@ -136,7 +134,7 @@ export async function determineEnvironmentFromUrl(): Promise<string> {
     // Si APP_URL está definido, validar por la URL
     if (process.env.APP_URL) {
         const url = process.env.APP_URL.toLowerCase();
-        console.log(`🔍 Obteniendo entorno de la URL: ${url}`);
+        // TODO: Integrar logger para url
 
         // Si la URL contiene indicadores de desarrollo o testing
         if (
@@ -183,7 +181,7 @@ export async function getEnvValue(key: string) {
     if (!config) {
         // Si no hay configuración y estamos en build, usar configuración de prueba
         if (
-            process.env.NODE_ENV === "production" &&
+            process.env.NODE_ENV === EnvironmentTypes.PRODUCTION &&
             !validateConsulEnvironmentVariables()
         ) {
             return BUILD_CONFIG[key as keyof typeof BUILD_CONFIG];
@@ -199,7 +197,7 @@ export async function getEnvValue(key: string) {
 export async function getConsulConfig(env: string) {
     // Si estamos en build y no hay variables de entorno, usar configuración de prueba
     if (
-        process.env.NODE_ENV === "production" &&
+        process.env.NODE_ENV === EnvironmentTypes.PRODUCTION &&
         !validateConsulEnvironmentVariables()
     ) {
         const envValues = Object.entries(BUILD_CONFIG).map(([key, value]) => ({
@@ -292,30 +290,30 @@ export async function getConfig() {
         const config = await getConsulConfig(env);
         return config;
     } catch (error) {
-        console.error("❌ Error getting config:", error);
+        // TODO: Integrar logger de logger error
         throw error;
     }
 }
 
 export async function getConfigValue(key: string) {
     try {
-        console.log(`🔄 Obtaining config value from Consul for key: ${key}`);
+        // TODO: Integrar logger obteniendo valor para key
 
         const valueStr = await getKVValue(key);
 
         if (!valueStr) {
-            console.warn(`⚠️ No value found for key: ${key}`);
+            // TODO: Integrar logger no se encontró valor para la clave
             return null;
         }
 
         try {
             return JSON.parse(valueStr);
         } catch (error) {
-            console.error(`❌ Error parsing JSON for key ${key}:`, error);
+            // TODO: Integrar logger error parseando JSON
             return null;
         }
     } catch (error) {
-        console.error(`❌ Error getting value for key ${key}:`, error);
+        // TODO: Integrar logger error al obtener valor para la clave
         return null;
     }
 }
@@ -325,21 +323,19 @@ async function getRedisConfig() {
     const env = process.env.CONSUL_ENV || "dev";
     const fullKey = `${env}/${redisConfigKey}`;
 
-    console.log(
-        `🔍 Buscando configuración de Redis en Consul con clave: ${fullKey}`,
-    );
+    // TODO: Integrar logger buscando configuración de Redis    
 
     const valueStr = await getKVValue(fullKey);
 
     if (!valueStr) {
-        console.error(`❌ No Redis config found for key: ${fullKey}`);
-        throw new Error(`No Redis config found for key: ${fullKey}`);
+        // TODO: Integrar logger no se encontró configuración de Redis para la clave
+        throw new Error(`No se encontró configuración de Redis para la clave: ${fullKey}`);
     }
 
     try {
         return JSON.parse(valueStr);
     } catch (error) {
-        console.error("❌ Error parsing Redis config JSON:", error);
+        // TODO: Integrar logger error al parsear JSON de configuración de Redis
         throw error;
     }
 }
@@ -357,7 +353,7 @@ export async function loadRedisConfigIfNeeded() {
 
         const valueStr = await getKVValue(fullKey);
         if (!valueStr) {
-            throw new Error(`No Redis config found for key: ${fullKey}`);
+            throw new Error(`No se encontró configuración de Redis para la clave: ${fullKey}`);
         }
 
         const redisConfig = JSON.parse(valueStr);
@@ -382,9 +378,7 @@ export async function loadRedisConfigIfNeeded() {
         ) {
             // Si estamos usando CONSUL_ENV, usar puerto 6379 sin TLS
             if (process.env.CONSUL_ENV) {
-                console.log(
-                    "🔍 Detectado entorno de producción (consul), usando puerto para desarrollo local",
-                );
+                // TODO: Integrar logger detectado entorno de producción (consul), usando puerto para desarrollo local
                 process.env.REDIS_PORT = "6379";
                 process.env.REDIS_TLS = "false";
             } else if (
@@ -392,16 +386,12 @@ export async function loadRedisConfigIfNeeded() {
                 process.env.APP_URL.toLowerCase().includes("desa")
             ) {
                 // Si la URL contiene 'desa', usar puerto 6369
-                console.log(
-                    "🔍 Detectado entorno de desarrollo (desa), usando puerto sin TLS",
-                );
+                // TODO: Integrar logger detectado entorno de desarrollo (desa), usando puerto sin TLS
                 process.env.REDIS_PORT = "6379";
                 process.env.REDIS_TLS = "false";
             } else {
                 // Si no hay CONSUL_ENV, usar puerto 6380 con TLS para Azure Redis Cache
-                console.log(
-                    "🔍 Detectado entorno de producción, usando puerto 6380 con TLS",
-                );
+                // TODO: Integrar logger detectado entorno de producción, usando puerto 6380 con TLS
                 process.env.REDIS_PORT = "6380";
                 process.env.REDIS_TLS = "true";
             }
@@ -409,8 +399,8 @@ export async function loadRedisConfigIfNeeded() {
 
         redisConfigLoaded = true;
     } catch (error) {
-        if (process.env.NODE_ENV === "development") {
-            console.warn("⚠️ Error cargando configuración de Redis:", error);
+        if (process.env.NODE_ENV === EnvironmentTypes.DEVELOPMENT) {
+            // TODO: Integrar logger error cargando configuración de Redis
         }
     }
 }
@@ -422,27 +412,22 @@ export async function setEnvironmentVariables() {
 
         // Verificar si tenemos la configuración
         if (!config) {
-            console.error(
-                "❌ No configuration available to set environment variables",
-            );
+            // TODO: Integrar logger no hay configuración disponible para establecer variables de entorno
             throw new Error(
-                "No configuration available to set environment variables",
+                "No hay configuración disponible para establecer variables de entorno",
             );
         }
 
         // Establecer las variables de entorno utilizando el mapeo definido
-        console.log("📋 Setting environment variables using mapping");
+        // TODO: Integrar logger estableciendo variables de entorno usando el mapeo
 
         // Establecer las variables mapeadas
         config.forEach(({ key, value }: { key: string; value: string }) => {
             if (key === "REDIS_CONFIG_VALUE") {
-                console.log(
-                    `🔍 Redis key found: ${value}, skipping for dedicated function`,
-                );
+                // TODO: Integrar logger clave Redis encontrada, omitiendo para función dedicada
             } else {
-                console.log(
-                    `🔧 Setting environment variable: ${key} = ${value.includes("password") ? "********" : value}`,
-                );
+                // TODO: Integrar logger estableciendo variable de entorno
+
                 process.env[key] = value;
             }
         });
@@ -451,9 +436,7 @@ export async function setEnvironmentVariables() {
         try {
             // Verificar si existe la clave redisConfigValue
             if (config.find((item: any) => item.key === "REDIS_CONFIG_VALUE")) {
-                console.log(
-                    `🔍 Encontrada clave redisConfigValue: ${config.find((item: any) => item.key === "REDIS_CONFIG_VALUE")?.value}`,
-                );
+                // TODO: Integrar logger cargando configuración de Redis desde la clave especificada
                 // Cargar la configuración de Redis desde la clave especificada
                 await loadRedisConfigFromKey(
                     env,
@@ -462,14 +445,10 @@ export async function setEnvironmentVariables() {
                     )?.value || "",
                 );
             } else {
-                console.warn(
-                    "⚠️ Redis config key (redisConfigValue) not found in configuration",
-                );
+                // TODO: Integrar logger clave de configuración de Redis no encontrada
 
                 // Intentar cargar la configuración de Redis directamente desde db/redis
-                console.log(
-                    "🔍 Intentando cargar configuración de Redis desde db/redis",
-                );
+                // TODO: Integrar logger clave de configuración de Redis no encontrada, intentando db/redis
                 await loadRedisConfigFromKey(env, "db/redis");
             }
 
@@ -478,29 +457,19 @@ export async function setEnvironmentVariables() {
 
             // Verificar que las variables de Redis estén correctamente configuradas
             if (process.env.REDIS_HOST && process.env.REDIS_PORT) {
-                console.log("✅ Variables de Redis encontradas:");
-                console.log(`   - REDIS_HOST: ${process.env.REDIS_HOST}`);
-                console.log(`   - REDIS_PORT: ${process.env.REDIS_PORT}`);
-                console.log(
-                    `   - REDIS_PASSWORD: ${process.env.REDIS_PASSWORD ? "********" : "No configurado"}`,
-                );
+                // TODO: Integrar logger variables de Redis cargadas correctamente
             } else {
-                console.warn(
-                    "⚠️ Variables críticas de Redis no encontradas después de la inicialización",
-                );
+                // TODO: Integrar logger variables críticas de Redis no encontradas después de la inicialización
             }
         } catch (redisError) {
-            console.error(
-                "❌ Error cargando configuración de Redis:",
-                redisError,
-            );
+            // TODO: Integrar logger error cargando configuración de Redis
             // Continuar a pesar del error
         }
 
-        console.log("✅ Environment variables initialized successfully");
+        // TODO: Integrar logger variables de entorno establecidas correctamente
         return config;
     } catch (error) {
-        console.error("❌ Error setting environment variables:", error);
+        // TODO: Integrar logger error estableciendo variables de entorno
         throw error;
     }
 }
@@ -509,24 +478,22 @@ export async function setEnvironmentVariables() {
 async function loadRedisConfigFromKey(env: string, redisConfigKey: string) {
     const fullKey = `${env}/${redisConfigKey}`;
 
-    console.log(
-        `🔍 Buscando configuración de Redis en Consul con clave: ${fullKey}`,
-    );
+    // TODO: Integrar logger buscando configuración de Redis en Consul con clave: ${fullKey}
 
     try {
         const valueStr = await getKVValue(fullKey);
 
         if (!valueStr) {
-            console.error(`❌ No Redis config found for key: ${fullKey}`);
-            throw new Error(`No Redis config found for key: ${fullKey}`);
+            // TODO: Integrar logger no se encontró configuración de Redis para la clave: ${fullKey}
+            throw new Error(`No se encontró configuración de Redis para la clave: ${fullKey}`);
         }
 
         const redisConfig = JSON.parse(valueStr);
 
         // Verificar que tengamos los campos requeridos
         if (!redisConfig.host || redisConfig.port === undefined) {
-            console.error("❌ Redis config missing required fields");
-            throw new Error("Redis config missing required fields");
+            // TODO: Integrar logger configuración de Redis faltan campos requeridos
+            throw new Error("Configuración de Redis faltan campos requeridos");
         }
 
         // Establecer las variables de entorno para Redis
@@ -547,13 +514,11 @@ async function loadRedisConfigFromKey(env: string, redisConfigKey: string) {
             redisConfig.host &&
             redisConfig.host.includes(".redis.cache.windows.net")
         ) {
-            console.log("🔍 Detectado Azure Redis Cache");
+            // TODO: Integrar logger detectado Azure Redis Cache
 
             // Si estamos usando CONSUL_ENV, asegurarnos de usar el puerto 6379 sin TLS
             if (process.env.CONSUL_ENV) {
-                console.log(
-                    `🔍 CONSUL_ENV detectado: ${process.env.CONSUL_ENV}, usando puerto 6379 sin TLS`,
-                );
+                // TODO: Integrar logger CONSUL_ENV detectado: ${process.env.CONSUL_ENV}, usando puerto 6379 sin TLS
                 process.env.REDIS_PORT = "6379";
                 process.env.REDIS_TLS = "false";
             } else if (
@@ -565,9 +530,7 @@ async function loadRedisConfigFromKey(env: string, redisConfigKey: string) {
                 process.env.REDIS_TLS = "false";
             } else {
                 // Si no hay CONSUL_ENV, usar puerto 6380 con TLS para Azure Redis Cache
-                console.log(
-                    "🔍 No se detectó CONSUL_ENV, usando puerto 6380 con TLS para Azure Redis Cache",
-                );
+                // TODO: Integrar logger No se detectó CONSUL_ENV, usando puerto 6380 con TLS para Azure Redis Cache
                 process.env.REDIS_PORT = "6380";
                 process.env.REDIS_TLS = "true";
             }
@@ -601,23 +564,15 @@ async function loadRedisConfigFromKey(env: string, redisConfigKey: string) {
             });
         }
 
-        console.log("📊 Redis configuration summary:");
-        console.log(`   - Host: ${process.env.REDIS_HOST}`);
-        console.log(`   - Port: ${process.env.REDIS_PORT}`);
-        console.log(
-            `   - Password: ${process.env.REDIS_PASSWORD ? "********" : "No configurado"}`,
-        );
-        console.log(
-            `   - Expire Seconds: ${process.env.REDIS_EXPIRE_SECONDS || "No configurado"}`,
-        );
-        console.log(
-            `   - Azure Redis Cache: ${process.env.REDIS_HOST?.includes(".redis.cache.windows.net") ? "Yes" : "No"}`,
-        );
+        // TODO: Integrar logger resumen de configuración de Redis:
+        // TODO: Integrar logger    - Host: ${process.env.REDIS_HOST}
+        // TODO: Integrar logger    - Port: ${process.env.REDIS_PORT}
+        // TODO: Integrar logger    - Password: ${process.env.REDIS_PASSWORD ? "********" : "No configurado"}
+        // TODO: Integrar logger    - Expire Seconds: ${process.env.REDIS_EXPIRE_SECONDS || "No configurado"}
+        // TODO: Integrar logger    - Azure Redis Cache: ${process.env.REDIS_HOST?.includes(".redis.cache.windows.net") ? "Yes" : "No"}
 
         if (process.env.REDIS_HOST?.includes(".redis.cache.windows.net")) {
-            console.log(
-                `   - CONSUL_ENV: ${process.env.CONSUL_ENV || "No configurado"} (using port ${process.env.REDIS_PORT} ${process.env.REDIS_TLS === "true" ? "with" : "without"} TLS)`,
-            );
+            // TODO: Integrar logger    - CONSUL_ENV: ${process.env.CONSUL_ENV || "No configurado"} (using port ${process.env.REDIS_PORT} ${process.env.REDIS_TLS === "true" ? "with" : "without"} TLS)
 
             // Verificar que la configuración del puerto sea correcta
             if (
@@ -625,30 +580,22 @@ async function loadRedisConfigFromKey(env: string, redisConfigKey: string) {
                 process.env.REDIS_PORT === "6379" &&
                 process.env.REDIS_TLS !== "true"
             ) {
-                console.log(
-                    "   - ✅ Port configuration is correct for CONSUL_ENV (6379 without TLS)",
-                );
+                // TODO: Integrar logger    - ✅ Configuración Puerto correcta para CONSUL_ENV (6379 sin TLS)
             } else if (
                 process.env.APP_URL &&
                 process.env.APP_URL.toLowerCase().includes("desa") &&
                 process.env.REDIS_PORT === "6369" &&
                 process.env.REDIS_TLS !== "true"
             ) {
-                console.log(
-                    "   - ✅ Port configuration is correct for DESA environment (6369 without TLS)",
-                );
+                // TODO: Integrar logger    - ✅ Configuración Puerto correcta para entorno DESA (6369 sin TLS)
             } else if (
                 !process.env.CONSUL_ENV &&
                 process.env.REDIS_PORT === "6380" &&
                 process.env.REDIS_TLS === "true"
             ) {
-                console.log(
-                    "   - ✅ Port configuration is correct for Azure Redis Cache without CONSUL_ENV (6380 with TLS)",
-                );
+                // TODO: Integrar logger    - ✅ Configuración Puerto correcta para Azure Redis Cache sin CONSUL_ENV (6380 con TLS)
             } else {
-                console.warn(
-                    "   - ⚠️ Port configuration might not be optimal for this environment",
-                );
+                // TODO: Integrar logger    - ⚠️ La configuración del puerto podría no ser óptima para este entorno
             }
         }
 
@@ -657,10 +604,7 @@ async function loadRedisConfigFromKey(env: string, redisConfigKey: string) {
 
         return redisConfig;
     } catch (error) {
-        console.error(
-            `❌ Error loading Redis config from key ${fullKey}:`,
-            error,
-        );
+        // TODO: Integrar logger    - ❌ Error cargando configuración de Redis desde la clave ${fullKey}:
         throw error;
     }
 }
@@ -686,9 +630,9 @@ export async function registerService(serviceDetails: {
             body: JSON.stringify(serviceDetails),
         });
 
-        console.log(` 📣 Service registered with ID: ${serviceDetails.id}`);
+        // TODO: Integrar logger    - 📣 Servicio registrado con ID: ${serviceDetails.id}
     } catch (error) {
-        console.error("❌ Error registering service:", error);
+        // TODO: Integrar logger    - ❌ Error registrando servicio:
         throw error;
     }
 }
@@ -699,9 +643,9 @@ export async function deregisterService(serviceId: string) {
             method: "PUT",
         });
 
-        console.log(` 🚫 Service deregistered with ID: ${serviceId}`);
+        // TODO: Integrar logger    - 🚫 Servicio dado de baja con ID: ${serviceId}
     } catch (error) {
-        console.error("❌ Error deregistering service:", error);
+        // TODO: Integrar logger    - ❌ Error dando de baja el servicio:
         throw error;
     }
 }
@@ -725,7 +669,7 @@ export async function getEnvHeader(env: string | null): Promise<EnvHeader> {
             envToObtain,
         };
     } catch (error) {
-        console.error("Error getting env header:", error);
+        // TODO: Integrar logger    - ❌ Error obteniendo encabezado de entorno:
         return {
             envToObtain: null,
         };

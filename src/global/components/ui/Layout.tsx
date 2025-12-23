@@ -36,6 +36,8 @@ import {
 import { useTheme } from "@/global/context/ThemeContext";
 import { getUserProfile } from "@/modules/auth/actions/auth";
 import { useEnvHeader } from "@/global/hooks/useEnvHeader";
+import { useToast } from "./Toast";
+import { BreakPoint } from "@/constants/breakpoints";
 
 interface SidebarItem {
   id: string;
@@ -180,6 +182,7 @@ export function Layout({ children }: LayoutProps) {
   const router = useRouter();
   const { theme, toggleTheme } = useTheme();
   const { data } = useEnvHeader("API_BASE_URL");
+  const { addToast } = useToast();
 
   // Actualizar currentPath cuando cambie la ruta
   useEffect(() => {
@@ -242,7 +245,7 @@ export function Layout({ children }: LayoutProps) {
         // Actualizar currentPath inmediatamente al hacer clic
         setCurrentPath(item.href);
         // Cerrar sidebar en móviles al hacer clic en un ítem
-        if (window.innerWidth < 1024) {
+        if (window.innerWidth < BreakPoint.DESKTOP) {
           setSidebarOpen(false);
         }
       }
@@ -306,7 +309,11 @@ export function Layout({ children }: LayoutProps) {
               className="h-20 w-auto object-contain"
               style={{ maxWidth: "100%" }}
               onError={(e) => {
-                console.error("Error loading logo from /sag-logo.png");
+                addToast({
+                  title: "Error",
+                  description: "No se pudo cargar el logo del SAG.",
+                  variant: "destructive",
+                })
               }}
             />
           </div>

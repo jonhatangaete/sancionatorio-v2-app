@@ -1,3 +1,8 @@
+"use server"
+import { createRequire } from "node:module";
+const require = createRequire(import.meta.url)
+const { SagRegistroLog: sagLog } = require('@sag/registrologs')
+
 export const REQUIRED_ENV_VARIABLES = [
     "CONSUL_HOST",
     "CONSUL_PORT",
@@ -13,7 +18,7 @@ export function validateEnvironmentVariables(): void {
     );
 
     if (missingVariables.length > 0) {
-        console.error(
+        sagLog.logError(
             "❌ Missing required environment variables:",
             missingVariables.join(", "),
         );

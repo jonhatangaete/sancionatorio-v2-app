@@ -16,6 +16,7 @@ import {
 } from "../types";
 import { createUser, formatRut, getFuncionarioByEmail, getRegions, getRoles, getRolesFuncionario, getRolesFuncionarioDB, updateUser, validateRut } from "../actions/usuarios";
 import { getOficinas } from "../actions/oficinas";
+import { useToast } from "@/global/components/ui/Toast";
 interface UserFormProps {
   user?: UserSAG;
   isOpen: boolean;
@@ -60,6 +61,7 @@ export default function UserForm({ user, isOpen, onClose, onSubmit }: UserFormPr
   const [selectedRoleIds, setSelectedRoleIds] = useState<number[]>([]);
   const [loadingFindFuncionario, setLoadingFindFuncionario] = useState(false);
   const [isFindedFuncionario, setIsFindedFuncionario] = useState(false);
+  const { addToast } = useToast();
 
   useEffect(() => {
     if (isOpen) {
@@ -73,9 +75,6 @@ export default function UserForm({ user, isOpen, onClose, onSubmit }: UserFormPr
         if (user) {
           getUserByEmail(user.email);
           loadRolesFuncionario(user.personaId ?? 0);
-          
-          console.log(user.roles)
-          
           setFormData({
             email: user.email ,
             fullName: user.fullName,
@@ -90,7 +89,11 @@ export default function UserForm({ user, isOpen, onClose, onSubmit }: UserFormPr
           resetForm();
         }
       }  catch (error) {
-        console.error("Error loading data:", error);
+        addToast({
+          title: "Error",
+          description: "Error cargando datos del formulario",
+          variant: "destructive",
+        });
       } finally {
         setLoading(false);
       }
@@ -105,7 +108,11 @@ export default function UserForm({ user, isOpen, onClose, onSubmit }: UserFormPr
         setOficinasFuncionario(response?.data?.rolesFuncionario);
       }
     } catch (error) {
-      console.error("Error loading user:", error);
+      addToast({
+        title: "Error",
+        description: "Error cargando usuario",
+        variant: "destructive",
+      });
     }
   };
 
@@ -132,7 +139,11 @@ export default function UserForm({ user, isOpen, onClose, onSubmit }: UserFormPr
       const response = await getRegions();
       setRegions(response.data);
     } catch (error) {
-      console.error("Error loading regions:", error);
+      addToast({
+        title: "Error",
+        description: "Error cargando regiones",
+        variant: "destructive",
+      });
     }
   };
 
@@ -143,7 +154,11 @@ export default function UserForm({ user, isOpen, onClose, onSubmit }: UserFormPr
         setOficinas(response.data);
       }
     } catch (error) {
-      console.error("Error loading oficinas:", error);
+      addToast({
+        title: "Error",
+        description: "Error cargando oficinas",
+        variant: "destructive",
+      });
     }
   };
 
@@ -152,7 +167,11 @@ export default function UserForm({ user, isOpen, onClose, onSubmit }: UserFormPr
       const response = await getRoles();
       setRoles(response.data);
     } catch (error) {
-      console.error("Error loading roles:", error); // Log added for debugging
+      addToast({
+        title: "Error",
+        description: "Error cargando roles",
+        variant: "destructive",
+      });
     }
   }
 
@@ -169,7 +188,11 @@ export default function UserForm({ user, isOpen, onClose, onSubmit }: UserFormPr
         })
       }
     } catch (error) {
-      console.error("Error loading roles funcionario:", error); // Log added for debugging
+      addToast({
+        title: "Error",
+        description: "Error cargando roles del funcionario",
+        variant: "destructive",
+      });
     }
   }
 
@@ -270,7 +293,11 @@ export default function UserForm({ user, isOpen, onClose, onSubmit }: UserFormPr
           setErrors(prev => ({ ...prev, email: 'No se encontró un funcionario con este correo' }));
         }
       } catch (error) {
-        console.error("Error al buscar funcionario:", error);
+        addToast({
+          title: "Error",
+          description: "Error al buscar el funcionario",
+          variant: "destructive",
+        });
         setIsFindedFuncionario(false);
         setErrors(prev => ({ ...prev, email: 'Error al buscar el funcionario' }));
       } finally {
@@ -329,7 +356,11 @@ export default function UserForm({ user, isOpen, onClose, onSubmit }: UserFormPr
       onSubmit(result);
       onClose();
     } catch (error) {
-      console.error("Error saving user:", error);
+      addToast({
+        title: "Error",
+        description: "Error al guardar usuario",
+        variant: "destructive",
+      });
       setErrors({ submit: error instanceof Error ? error.message : 'Error al guardar usuario' });
     } finally {
       setLoading(false);

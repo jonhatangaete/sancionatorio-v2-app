@@ -8,7 +8,7 @@ export async function middleware(request: NextRequest) {
   try {
     await initializeConsulOnce();
   } catch (error) {
-    console.error("Error inicializando Consul:", error);
+    throw new Error("Error inicializando Consul: " + error);
   }
 }
 export const config = {

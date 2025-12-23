@@ -18,7 +18,7 @@ export async function middleware(request: NextRequest) {
   try {
     await initializeConsulOnce();
   } catch (error) {
-    console.error("Error inicializando Consul:", error);
+    //TODO: Integrar logger   - ❌ Error al inicializar Consul en el middleware:
   }
 
   const { pathname } = request.nextUrl;
@@ -47,7 +47,6 @@ export async function middleware(request: NextRequest) {
 
   if (!authToken?.value) {
     // No hay token, redirigir al login
-    console.log(`[Middleware] ⛔ Redirigiendo ${pathname} a /auth/login - No hay token`);
     const url = request.nextUrl.clone();
     url.pathname = "/auth/login";
     return NextResponse.redirect(url);
@@ -55,13 +54,11 @@ export async function middleware(request: NextRequest) {
 
   // Verificar que el token no esté vacío
   if (authToken.value.trim() === "") {
-    console.log(`[Middleware] ⛔ Redirigiendo ${pathname} a /auth/login - Token vacío`);
     const url = request.nextUrl.clone();
     url.pathname = "/auth/login";
     return NextResponse.redirect(url);
   }
 
   // Si hay token válido, permitir el acceso
-  console.log(`[Middleware] ✅ Permitiendo acceso a ${pathname} - Token presente`);
   return NextResponse.next();
 }

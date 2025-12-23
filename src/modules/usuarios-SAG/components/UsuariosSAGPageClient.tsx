@@ -42,6 +42,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { bulkUpdateUsers, deleteUser, exportToCSV, exportToExcel, exportToPDF, getRegions, getRoles, getUsers, toggleUserActive } from "../actions/usuarios";
 import { getOficinas, Oficina, OficinasResponse } from "../actions/oficinas";
+import { useToast } from "@/global/components/ui/Toast";
 
 export function UsuariosSAGPageClient() {
   const router = useRouter();
@@ -58,6 +59,7 @@ export function UsuariosSAGPageClient() {
   const [roles, setRoles] = useState<any[]>([]);
   const [regions, setRegions] = useState<Region[]>([]);
   const [oficinas, setOficinas] = useState<Oficina[]>([]);
+  const { addToast } = useToast();
   const [confirmDialog, setConfirmDialog] = useState<{
     isOpen: boolean;
     title: string;
@@ -108,9 +110,7 @@ export function UsuariosSAGPageClient() {
   const loadUsers = async () => {
     try {
       setLoading(true);
-      console.log(filters)
       const response = await getUsers(filters);
-      console.log("Users loaded successfully:", response); // Log added for debugging
       setUsers(response.data);
       setPagination({
         currentPage: response.meta.currentPage,
@@ -119,7 +119,11 @@ export function UsuariosSAGPageClient() {
         perPage: response.meta.perPage,
       });
     } catch (error) {
-      console.error("Error loading users:", error); // Log added for debugging
+      addToast({
+        title: "Error",
+        description: "Error cargando usuarios",
+        variant: "destructive",
+      })
     } finally {
       setLoading(false);
     }
@@ -127,12 +131,14 @@ export function UsuariosSAGPageClient() {
 
   const loadRoles = async () => {
     try {
-      console.log("Loading roles..."); // Log added for debugging
       const response = await getRoles();
-      console.log("Roles loaded successfully:", response.data); // Log added for debugging
       setRoles(response.data);
     } catch (error) {
-      console.error("Error loading roles:", error); // Log added for debugging
+      addToast({
+        title: "Error",
+        description: "Error cargando roles",
+        variant: "destructive",
+      });
     }
   }
 
@@ -143,19 +149,25 @@ export function UsuariosSAGPageClient() {
           setOficinas(response.data);
         }
       } catch (error) {
-        console.error("Error loading oficinas:", error);
+        addToast({
+          title: "Error",
+          description: "Error cargando oficinas",
+          variant: "destructive",
+        });
       }
   };
 
 
   const loadRegions = async () => {
     try {
-      console.log("Loading regions..."); // Log added for debugging
       const response = await getRegions();
-      console.log("Regions loaded successfully:", response.data); // Log added for debugging
       setRegions(response.data);
     } catch (error) {
-      console.error("Error loading regions:", error); // Log added for debugging
+      addToast({
+        title: "Error",
+        description: "Error cargando regiones",
+        variant: "destructive",
+      });
     }
   };
 
@@ -173,14 +185,12 @@ export function UsuariosSAGPageClient() {
   };
 
   const handleFilterChange = (key: keyof QueryParams, value: any) => {
-    console.log(`🔄 Filter change: ${key} = ${value}`);
 
     // Validar el valor de limit
     let processedValue = value;
     if (key === "limit") {
       const numValue = Number(value);
       processedValue = !isNaN(numValue) && numValue > 0 ? numValue : 10;
-      console.log(`🔄 Processed limit value: ${processedValue}`);
     }
 
     const newFilters = {
@@ -188,7 +198,6 @@ export function UsuariosSAGPageClient() {
       [key]: processedValue,
       page: 1,
     };
-    console.log("🔄 New filters state:", newFilters);
     setFilters(newFilters);
     // Clear selected users when filters change
     setSelectedUsers([]);
@@ -247,10 +256,11 @@ export function UsuariosSAGPageClient() {
           setSelectedUsers([]);
           setConfirmDialog((prev) => ({ ...prev, isOpen: false }));
         } catch (error) {
-          console.error("Error toggling user:", error);
-          alert(
-            `Error al ${user.active ? "desactivar" : "activar"} el usuario: ${error?.message || "Error desconocido"}`,
-          );
+          addToast({
+            title: "Error",
+            description: `Error al ${user.active ? "desactivar" : "activar"} el usuario: ${error?.message || "Error desconocido"}`,
+            variant: "destructive",
+          });
           setConfirmDialog((prev) => ({ ...prev, isOpen: false }));
         }
       },
@@ -268,7 +278,11 @@ export function UsuariosSAGPageClient() {
           await deleteUser(user.id);
           loadUsers();
         } catch (error) {
-          console.error("Error deleting user:", error); // Log added for debugging
+          addToast({
+            title: "Error",
+            description: `Error eliminando el usuario: ${error?.message || "Error desconocido"}`,
+            variant: "destructive",
+          });
         }
       },
       variant: "destructive",
@@ -314,7 +328,11 @@ export function UsuariosSAGPageClient() {
       setSelectedUsers([]);
       setBulkActionData({ action: "" });
     } catch (error) {
-      console.error("Error executing bulk action:", error); // Log added for debugging
+      addToast({
+        title: "Error",
+        description: `Error ejecutando la acción masiva: ${error?.message || "Error desconocido"}`,
+        variant: "destructive",
+      });
     }
   };
 

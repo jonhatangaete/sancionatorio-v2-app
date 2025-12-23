@@ -1,6 +1,7 @@
 
 "use client";
 
+import { WindowHeight, WindowWidth } from '@/constants/breakpoints';
 import { useState, useEffect } from 'react';
 
 interface WindowSize {
@@ -10,8 +11,8 @@ interface WindowSize {
 
 export function useWindowSize(): WindowSize {
   const [windowSize, setWindowSize] = useState<WindowSize>({
-    width: typeof window !== 'undefined' ? window.innerWidth : 1024,
-    height: typeof window !== 'undefined' ? window.innerHeight : 768,
+    width: typeof window !== 'undefined' ? window.innerWidth : WindowWidth.DESKTOP,
+    height: typeof window !== 'undefined' ? window.innerHeight : WindowHeight.DESKTOP,
   });
 
   useEffect(() => {

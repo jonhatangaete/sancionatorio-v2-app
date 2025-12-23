@@ -1,8 +1,9 @@
-import { getEnvHeader } from "@/global/services/consulActions";
+"use server";
 
-// Constante para la URL base de la API
-const consul = await getEnvHeader("API_BASE_URL");
-const API_BASE_URL = consul?.envToObtain;
+import { getEnvHeader } from "@/global/services/consulActions";
+import { createRequire } from "node:module";
+const require = createRequire(import.meta.url)
+const { SagRegistroLog: sagLog } = require('@sag/registrologs')
 // Definición de tipos para Permiso
 export interface Permiso {
   id: number;
@@ -134,6 +135,8 @@ export async function getPermisos(
   filtros: PermisosFilters = {},
 ): Promise<PermisosResponse> {
   try {
+    const consul = await getEnvHeader("API_BASE_URL");
+    const urlBase = consul?.envToObtain || process.env.API_BASE_URL;
     const searchParams = new URLSearchParams();
 
     if (filtros.page) searchParams.set("page", filtros.page.toString());
@@ -147,7 +150,7 @@ export async function getPermisos(
       searchParams.set("activo", filtros.activo.toString());
     if (filtros.sort) searchParams.set("sort", filtros.sort);
 
-    const url = `${API_BASE_URL}/api/v1/permisos${searchParams.toString() ? `?${searchParams.toString()}` : ""}`;
+    const url = `${urlBase}/api/v1/permisos${searchParams.toString() ? `?${searchParams.toString()}` : ""}`;
 
     const response = await fetch(url, {
       method: "GET",
@@ -159,19 +162,19 @@ export async function getPermisos(
 
     if (!response.ok) {
       const errorText = await response.text();
-      console.error(
+      sagLog.logError(
         "❌ Error en API permisos:",
         response.status,
         response.statusText,
       );
-      console.error("❌ Texto del error:", errorText);
+      sagLog.logError("❌ Texto del error:", errorText);
       throw new Error(`API Error: ${response.status} - ${errorText}`);
     }
 
     const data = await response.json();
     return data;
   } catch (error) {
-    console.error("❌ Error fetching permisos:", error);
+    sagLog.logError("❌ Error fetching permisos:", error);
     throw error;
   }
 }
@@ -184,7 +187,9 @@ export async function createPermiso(permisoData: PermisoCreateData): Promise<{
   errors?: any;
 }> {
   try {
-    const response = await fetch(`${API_BASE_URL}/api/v1/permisos`, {
+    const consul = await getEnvHeader("API_BASE_URL");
+    const urlBase = consul?.envToObtain || process.env.API_BASE_URL || "";
+    const response = await fetch(`${urlBase}/api/v1/permisos`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
@@ -206,7 +211,7 @@ export async function createPermiso(permisoData: PermisoCreateData): Promise<{
 
     return data;
   } catch (error) {
-    console.error("Error creating permiso:", error);
+    sagLog.logError("Error creating permiso:", error);
     throw error;
   }
 }
@@ -222,7 +227,9 @@ export async function updatePermiso(
   errors?: any;
 }> {
   try {
-    const response = await fetch(`${API_BASE_URL}/api/v1/permisos/${id}`, {
+    const consul = await getEnvHeader("API_BASE_URL");
+    const urlBase = consul?.envToObtain || process.env.API_BASE_URL || "";
+    const response = await fetch(`${urlBase}/api/v1/permisos/${id}`, {
       method: "PUT",
       headers: {
         "Content-Type": "application/json",
@@ -244,7 +251,7 @@ export async function updatePermiso(
 
     return data;
   } catch (error) {
-    console.error("Error updating permiso:", error);
+    sagLog.logError("Error updating permiso:", error);
     throw error;
   }
 }
@@ -254,7 +261,9 @@ export async function deactivatePermiso(
   id: number,
 ): Promise<{ data: Permiso; message: string; success: boolean }> {
   try {
-    const response = await fetch(`${API_BASE_URL}/api/v1/permisos/${id}`, {
+    const consul = await getEnvHeader("API_BASE_URL");
+    const urlBase = consul?.envToObtain || process.env.API_BASE_URL || "";
+    const response = await fetch(`${urlBase}/api/v1/permisos/${id}`, {
       method: "DELETE",
       headers: {
         "Content-Type": "application/json",
@@ -268,7 +277,7 @@ export async function deactivatePermiso(
     const data = await response.json();
     return data;
   } catch (error) {
-    console.error("Error deactivating permiso:", error);
+    sagLog.logError("Error deactivating permiso:", error);
     throw error;
   }
 }
@@ -278,7 +287,9 @@ export async function getPermiso(
   id: number,
 ): Promise<{ data: Permiso; message: string; success: boolean }> {
   try {
-    const response = await fetch(`${API_BASE_URL}/api/v1/permisos/${id}`, {
+    const consul = await getEnvHeader("API_BASE_URL");
+    const urlBase = consul?.envToObtain || process.env.API_BASE_URL || "";
+    const response = await fetch(`${urlBase}/api/v1/permisos/${id}`, {
       method: "GET",
       headers: {
         "Content-Type": "application/json",
@@ -292,7 +303,7 @@ export async function getPermiso(
     const data = await response.json();
     return data;
   } catch (error) {
-    console.error("Error fetching permiso:", error);
+    sagLog.logError("Error fetching permiso:", error);
     throw error;
   }
 }
@@ -302,6 +313,8 @@ export async function getModulos(
   filters: ModulosFilters = {},
 ): Promise<ModulosResponse> {
   try {
+    const consul = await getEnvHeader("API_BASE_URL");
+    const urlBase = consul?.envToObtain || process.env.API_BASE_URL || "";
     const params = new URLSearchParams();
 
     if (filters.page) params.append("page", filters.page.toString());
@@ -312,7 +325,7 @@ export async function getModulos(
       params.append("activo", filters.activo.toString());
     if (filters.sort) params.append("sort", filters.sort);
 
-    const url = `${API_BASE_URL}/api/v1/modulos${params.toString() ? `?${params.toString()}` : ""}`;
+    const url = `${urlBase}/api/v1/modulos${params.toString() ? `?${params.toString()}` : ""}`;
 
     const response = await fetch(url, {
       method: "GET",
@@ -328,7 +341,7 @@ export async function getModulos(
     const data = await response.json();
     return data;
   } catch (error) {
-    console.error("Error fetching modulos:", error);
+    sagLog.logError("Error fetching modulos:", error);
     throw error;
   }
 }
@@ -338,7 +351,9 @@ export async function createModulo(
   moduloData: ModuloCreateData,
 ): Promise<{ data: Modulo; message: string; success: boolean }> {
   try {
-    const response = await fetch(`${API_BASE_URL}/api/v1/modulos`, {
+    const consul = await getEnvHeader("API_BASE_URL");
+    const urlBase = consul?.envToObtain || process.env.API_BASE_URL || "";
+    const response = await fetch(`${urlBase}/api/v1/modulos`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
@@ -353,7 +368,7 @@ export async function createModulo(
     const data = await response.json();
     return data;
   } catch (error) {
-    console.error("Error creating modulo:", error);
+    sagLog.logError("Error creating modulo:", error);
     throw error;
   }
 }
@@ -364,7 +379,9 @@ export async function updateModulo(
   moduloData: ModuloUpdateData,
 ): Promise<{ data: Modulo; message: string; success: boolean }> {
   try {
-    const response = await fetch(`${API_BASE_URL}/api/v1/modulos/${id}`, {
+    const consul = await getEnvHeader("API_BASE_URL");
+    const urlBase = consul?.envToObtain || process.env.API_BASE_URL || "";
+    const response = await fetch(`${urlBase}/api/v1/modulos/${id}`, {
       method: "PUT",
       headers: {
         "Content-Type": "application/json",
@@ -379,7 +396,7 @@ export async function updateModulo(
     const data = await response.json();
     return data;
   } catch (error) {
-    console.error("Error updating modulo:", error);
+    sagLog.logError("Error updating modulo:", error);
     throw error;
   }
 }
@@ -389,7 +406,9 @@ export async function deactivateModulo(
   id: number,
 ): Promise<{ data: Modulo; message: string; success: boolean }> {
   try {
-    const response = await fetch(`${API_BASE_URL}/api/v1/modulos/${id}`, {
+    const consul = await getEnvHeader("API_BASE_URL");
+    const urlBase = consul?.envToObtain || process.env.API_BASE_URL || "";
+    const response = await fetch(`${urlBase}/api/v1/modulos/${id}`, {
       method: "DELETE",
       headers: {
         "Content-Type": "application/json",
@@ -403,7 +422,7 @@ export async function deactivateModulo(
     const data = await response.json();
     return data;
   } catch (error) {
-    console.error("Error deactivating modulo:", error);
+    sagLog.logError("Error deactivating modulo:", error);
     throw error;
   }
 }
@@ -413,7 +432,9 @@ export async function getModulo(
   id: number,
 ): Promise<{ data: Modulo; message: string; success: boolean }> {
   try {
-    const response = await fetch(`${API_BASE_URL}/api/v1/modulos/${id}`, {
+    const consul = await getEnvHeader("API_BASE_URL");
+    const urlBase = consul?.envToObtain || process.env.API_BASE_URL || "";
+    const response = await fetch(`${urlBase}/api/v1/modulos/${id}`, {
       method: "GET",
       headers: {
         "Content-Type": "application/json",
@@ -427,7 +448,7 @@ export async function getModulo(
     const data = await response.json();
     return data;
   } catch (error) {
-    console.error("Error fetching modulo:", error);
+    sagLog.logError("Error fetching modulo:", error);
     throw error;
   }
 }
@@ -439,8 +460,10 @@ export async function getModulosActivos(): Promise<{
   success: boolean;
 }> {
   try {
+    const consul = await getEnvHeader("API_BASE_URL");
+    const urlBase = consul?.envToObtain || process.env.API_BASE_URL || "";
     const response = await fetch(
-      `${API_BASE_URL}/api/v1/modulos?activo=true&limit=100`,
+      `${urlBase}/api/v1/modulos?activo=true&limit=100`,
       {
         method: "GET",
         headers: {
@@ -460,7 +483,7 @@ export async function getModulosActivos(): Promise<{
       success: result.success,
     };
   } catch (error) {
-    console.error("Error fetching modulos activos:", error);
+    sagLog.logError("Error fetching modulos activos:", error);
     throw error;
   }
 }

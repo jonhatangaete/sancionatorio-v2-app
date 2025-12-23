@@ -13,6 +13,7 @@ import {
   CreateHomeScreenData,
   UpdateHomeScreenData,
 } from "../../actions/home-screens";
+import { useToast } from "@/global/components/ui/Toast";
 
 interface HomeScreenFormDialogProps {
   open: boolean;
@@ -52,6 +53,7 @@ export function HomeScreenFormDialog({
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
+  const { addToast } = useToast();
 
   useEffect(() => {
     if (open) {
@@ -293,7 +295,11 @@ export function HomeScreenFormDialog({
 
       await onSubmit(cleanData);
     } catch (err: any) {
-      console.error("Error al enviar formulario:", err);
+      addToast({
+        title: "Error",
+        description: "Error al enviar formulario",
+        variant: "destructive",
+      });
 
       if (err.message.includes("unique") || err.message.includes("duplicado")) {
         setFieldErrors({ nombrePantalla: "Este nombre ya está en uso" });

@@ -21,9 +21,9 @@ export async function getRegionesServerAction(
         filters.includeProvinciasWithComunas.toString(),
       );
     const consul = await getEnvHeader("API_BASE_REGIONES_URL");
-    const baseUrl = consul?.envToObtain;
+    const urlBase = consul?.envToObtain || process.env.API_BASE_REGIONES_URL;
 
-    const url = `${baseUrl}/api/regiones?${params.toString()}`;
+    const url = `${urlBase}/api/regiones?${params.toString()}`;
 
     const response = await fetch(url, {
       method: "GET",

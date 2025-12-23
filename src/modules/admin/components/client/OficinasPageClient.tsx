@@ -22,6 +22,7 @@ import {
   ChevronLeft,
   ChevronRight,
 } from "lucide-react";
+import { useToast } from "@/global/components/ui/Toast";
 
 export function OficinasPageClient() {
   const [oficinas, setOficinas] = useState<Oficina[]>([]);
@@ -35,6 +36,7 @@ export function OficinasPageClient() {
   const [pageSize] = useState(10);
   const [totalPages, setTotalPages] = useState(1);
   const [totalOficinas, setTotalOficinas] = useState(0);
+  const { addToast } = useToast();
 
   const [filters, setFilters] = useState<OficinasFilters>({
     codigoRegion: undefined,
@@ -72,7 +74,11 @@ export function OficinasPageClient() {
       });
       setRegiones(response.data);
     } catch (err: any) {
-      console.error("Error al cargar regiones:", err);
+      addToast({
+        title: "Error",
+        description: "Error al cargar regiones",
+        variant: "destructive",
+      });
     } finally {
       setLoadingRegiones(false);
     }
@@ -89,7 +95,11 @@ export function OficinasPageClient() {
         setOficinasParaFiltro(response.data.data);
       }
     } catch (err: any) {
-      console.error("Error al cargar oficinas para filtro:", err);
+      addToast({
+        title: "Error",
+        description: "Error al cargar oficinas para el filtro",
+        variant: "destructive",
+      })
       setOficinasParaFiltro([]);
     }
   };

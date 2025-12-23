@@ -1,7 +1,11 @@
+"use server";
+
 // URL base para la API de oficinas (API externa que requiere VPN)
 
 import { getEnvHeader } from "@/global/services/consulActions";
-
+import { createRequire } from "node:module";
+const require = createRequire(import.meta.url)
+const { SagRegistroLog: sagLog } = require('@sag/registrologs')
 export interface ZonaCobertura {
   codigoRegion: number;
   codigoComuna: number;
@@ -115,7 +119,8 @@ export async function getOficinas(
       params.append("codigoRegion", filters.codigoRegion.toString());
     if (filters.slug) params.append("slug", filters.slug);
     const consul = await getEnvHeader("OFICINAS_API_URL");
-    const url = `${consul?.envToObtain}/api/v1/organizacion/oficinas?${params.toString()}`;
+    const urlBase = consul?.envToObtain || process.env.OFICINAS_API_URL || "";
+    const url = `${urlBase}?${params.toString()}`;
 
     const response = await fetch(url, {
       method: "GET",
@@ -139,7 +144,7 @@ export async function getOficinas(
       message: responseData.message,
     };
   } catch (error) {
-    console.error("❌ Error al cargar oficinas:", error);
+    sagLog.logError("❌ Error al cargar oficinas:", error);
     throw error;
   }
 }
@@ -149,7 +154,8 @@ async function buildApiUrl(
   params?: Record<string, any>,
 ): Promise<string> {
   const consul = await getEnvHeader("API_BASE_URL");
-  const url = new URL(`${consul?.envToObtain}${endpoint}`);
+  const urlBase = consul?.envToObtain || process.env.API_BASE_URL || "";
+  const url = new URL(`${urlBase}${endpoint}`);
 
   if (params) {
     Object.entries(params).forEach(([key, value]) => {
@@ -167,7 +173,7 @@ async function handleApiResponse<T>(response: Response): Promise<T> {
 
   if (!contentType || !contentType.includes("application/json")) {
     const text = await response.text();
-    console.error("Respuesta no JSON:", text);
+    sagLog.logError("Respuesta no JSON:", text);
     throw new Error(
       `Error del servidor: ${response.status} - ${response.statusText}`,
     );
@@ -176,7 +182,7 @@ async function handleApiResponse<T>(response: Response): Promise<T> {
   const data = await response.json();
 
   if (!response.ok) {
-    console.error("Error de API:", data);
+    sagLog.logError("Error de API:", data);
 
     if (data.errors && Array.isArray(data.errors)) {
       const errorMessages = data.errors

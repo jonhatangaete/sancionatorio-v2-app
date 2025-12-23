@@ -1,17 +1,19 @@
 "use server"
 import { getEnvHeader } from "@/global/services/consulActions";
 import {
-    User,
-    UsersResponse,
-    CreateUserRequest,
-    QueryParams,
-    BulkUpdateRequest,
-    RegionsResponse,
-    CreateUserSAGRequest,
-    UserSAGByEmailResponse,
-  } from "../types";
+  User,
+  UsersResponse,
+  CreateUserRequest,
+  QueryParams,
+  BulkUpdateRequest,
+  RegionsResponse,
+  CreateUserSAGRequest,
+  UserSAGByEmailResponse,
+} from "../types";
 
-
+import { createRequire } from "node:module";
+const require = createRequire(import.meta.url)
+const { SagRegistroLog: sagLog } = require('@sag/registrologs')
 
 // Definición de tipos para Permiso
 export interface Permiso {
@@ -115,7 +117,8 @@ export async function getPermisos(
       params.append("activo", filters.activo.toString());
     if (filters.sort) params.append("sort", filters.sort);
     const consul = await getEnvHeader("API_BASE_URL");
-    const url = `${consul?.envToObtain}/api/v1/permisos${params.toString() ? `?${params.toString()}` : ""}`;
+    const urlBase = consul?.envToObtain || process.env.API_BASE_URL;
+    const url = `${urlBase}/api/v1/permisos${params.toString() ? `?${params.toString()}` : ""}`;
 
     const response = await fetch(url, {
       method: "GET",
@@ -131,7 +134,7 @@ export async function getPermisos(
     const data = await response.json();
     return data;
   } catch (error) {
-    console.error("Error fetching permisos:", error);
+    sagLog.logError("Error fetching permisos:", error);
     throw error;
   }
 }
@@ -147,7 +150,8 @@ export async function createPermiso(permisoData: {
 }): Promise<{ data: Permiso; message: string; success: boolean }> {
   try {
     const consul = await getEnvHeader("API_BASE_URL");
-    const response = await fetch(`${consul}/api/v1/permisos`, {
+    const urlBase = consul?.envToObtain || process.env.API_BASE_URL;
+    const response = await fetch(`${urlBase}/api/v1/permisos`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
@@ -162,7 +166,7 @@ export async function createPermiso(permisoData: {
     const data = await response.json();
     return data;
   } catch (error) {
-    console.error("Error creating permiso:", error);
+    sagLog.logError("Error creating permiso:", error);
     throw error;
   }
 }
@@ -181,8 +185,9 @@ export async function updatePermiso(
 ): Promise<{ data: Permiso; message: string; success: boolean }> {
   try {
     const consul = await getEnvHeader("API_BASE_URL");
+    const urlBase = consul?.envToObtain || process.env.API_BASE_URL;
     const response = await fetch(
-      `${consul?.envToObtain}/api/v1/permisos/${id}`,
+      `${urlBase}/api/v1/permisos/${id}`,
       {
         method: "PUT",
         headers: {
@@ -199,7 +204,7 @@ export async function updatePermiso(
     const data = await response.json();
     return data;
   } catch (error) {
-    console.error("Error updating permiso:", error);
+    sagLog.logError("Error updating permiso:", error);
     throw error;
   }
 }
@@ -228,7 +233,7 @@ export async function deactivatePermiso(
     const data = await response.json();
     return data;
   } catch (error) {
-    console.error("Error deactivating permiso:", error);
+    sagLog.logError("Error deactivating permiso:", error);
     throw error;
   }
 }
@@ -257,7 +262,7 @@ export async function getPermiso(
     const data = await response.json();
     return data;
   } catch (error) {
-    console.error("Error fetching permiso:", error);
+    sagLog.logError("Error fetching permiso:", error);
     throw error;
   }
 }
@@ -284,7 +289,7 @@ export async function getPermisosPorModulo(): Promise<PermisosPorModuloResponse>
     const data = await response.json();
     return data;
   } catch (error) {
-    console.error("Error fetching permisos por modulo:", error);
+    sagLog.logError("Error fetching permisos por modulo:", error);
     throw error;
   }
 }
@@ -313,7 +318,7 @@ export async function getPermisosDeRol(
     const data = await response.json();
     return data;
   } catch (error) {
-    console.error("Error fetching permisos de rol:", error);
+    sagLog.logError("Error fetching permisos de rol:", error);
     throw error;
   }
 }
@@ -344,7 +349,7 @@ export async function asignarPermisosARol(
     const data = await response.json();
     return data;
   } catch (error) {
-    console.error("Error asignando permisos a rol:", error);
+    sagLog.logError("Error asignando permisos a rol:", error);
     throw error;
   }
 }
@@ -380,7 +385,7 @@ export async function fetchApi<T>(
           // Si no podemos leer el error, usar el mensaje genérico
         }
         
-        console.error("API returned error:", errorMessage);
+        sagLog.logError("API returned error:", errorMessage);
         throw new Error(errorMessage);
       }
       
@@ -389,7 +394,7 @@ export async function fetchApi<T>(
         const responseText = await response.text();
         return responseText ? JSON.parse(responseText) : null;
       } catch (parseError) {
-        console.error("JSON parse error:", parseError);
+        sagLog.logError("JSON parse error:", parseError);
         throw new Error("Invalid JSON response from server");
       }
     } catch (error) {
@@ -398,7 +403,7 @@ export async function fetchApi<T>(
           "No se pudo conectar con el servidor. Verifica que la API esté funcionando.",
         );
       }
-      console.error("Fetch error:", error);
+      sagLog.logError("Fetch error:", error);
       throw error;
     }
   }
@@ -419,10 +424,10 @@ export async function fetchApi<T>(
           if (key === 'page' || key === 'limit' || key === 'perfilId') {
             const numValue = Number(value);
             if (!isNaN(numValue) && numValue > 0) {
-              console.log(`Adding param ${key}=${numValue}`);
+              sagLog.log(`Adding param ${key}=${numValue}`);
               searchParams.append(key, String(numValue));
             } else {
-              console.warn(`Invalid numeric value for ${key}:`, value);
+              sagLog.log(`Invalid numeric value for ${key}:`, value);
             }
           } else {
             searchParams.append(key, String(value));
@@ -487,7 +492,7 @@ export async function toggleUserActive(id: number): Promise<{ message: string; u
     );
     return result;
   } catch (error: any) {
-    console.error("Error toggling user active status:", error);
+    sagLog.logError("Error toggling user active status:", error);
     // Re-throw with a more specific error message
     if (error.message.includes("fetch")) {
       throw new Error(
@@ -529,7 +534,7 @@ export async function getRegions(): Promise<RegionsResponse> {
       const data = await response.json();
       return data;
     } catch (error) {
-      console.error("Error fetching regions:", error);
+      sagLog.logError("Error obteniendo regiones:", error);
       throw new Error("No se pudieron cargar las regiones");
     }
   }
@@ -608,7 +613,7 @@ export async function formatRut(rut: string): string {
 
       return await response.blob();
     } catch (error) {
-      console.error("Error exporting to Excel:", error);
+      sagLog.logError("Error exportando a Excel:", error);
       throw new Error("No se pudo exportar la información a Excel");
     }
   }
@@ -643,7 +648,7 @@ export async function formatRut(rut: string): string {
 
       return await response.blob();
     } catch (error) {
-      console.error("Error exporting to CSV:", error);
+      sagLog.logError("Error exportando a CSV:", error);
       throw new Error("No se pudo exportar la información a CSV");
     }
   }
@@ -678,7 +683,7 @@ export async function formatRut(rut: string): string {
 
       return await response.blob();
     } catch (error) {
-      console.error("Error exporting to PDF:", error);
+      sagLog.logError("Error exportando a PDF:", error);
       throw new Error("No se pudo exportar la información a PDF");
     }
   }
@@ -704,7 +709,6 @@ export async function getFuncionarioByEmailUnformatted(email: string): Promise<a
 export async function getRolesFuncionario(personaId: number): Promise<UserSAGByEmailResponse> {
   const consul = await getEnvHeader("API_BASE_URL");
   const url = consul?.envToObtain ?? process.env.API_BASE_URL ?? "";
-  console.log(url)
   return fetchApi<UserSAGByEmailResponse>(url, `/api/v1/funcionarios?personaId=${personaId}`)
 }
 

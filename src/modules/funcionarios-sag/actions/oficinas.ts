@@ -1,6 +1,9 @@
 "use server"
 
 import { getEnvHeader } from "@/global/services/consulActions";
+import { createRequire } from "node:module";
+const require = createRequire(import.meta.url)
+const { SagRegistroLog: sagLog } = require('@sag/registrologs')
 
 
 export interface ZonaCobertura {
@@ -142,7 +145,7 @@ export async function getOficinas(
       message: responseData.message,
     };
   } catch (error) {
-    console.error("❌ Error al cargar oficinas:", error);
+    sagLog.logError("❌ Error al cargar oficinas:", error);
     throw error;
   }
 }

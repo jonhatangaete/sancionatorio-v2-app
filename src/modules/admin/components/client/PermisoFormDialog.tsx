@@ -12,6 +12,8 @@ import { Modulo } from "../../actions/modulos";
 import { Accion, getAccionesActivas } from "../../actions/acciones";
 import { Shield } from "lucide-react";
 import ErrorMessage from "@/global/components/ui/ErrorMessage";
+import { useToast } from "@/global/components/ui/Toast";
+import { HttpStatus } from "@/constants/http-status";
 
 interface PermisoFormDialogProps {
   open: boolean;
@@ -52,6 +54,7 @@ export function PermisoFormDialog({
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [acciones, setAcciones] = useState<Accion[]>([]);
+  const { addToast } = useToast();
 
   const validateForm = () => {
     if (!formData.nombre) {
@@ -138,11 +141,13 @@ export function PermisoFormDialog({
 
       resetForm();
     } catch (error: any) {
-      console.error("🚨 Error en formulario:", error);
-      console.error("🚨 Tipo de error:", typeof error);
-      console.error("🚨 Propiedades del error:", Object.keys(error));
+      addToast({
+        title: "Error",
+        description: "Error al procesar el formulario",
+        variant: "destructive",
+      });
 
-      if (error.status === 422 && error.errores) {
+      if (error.status === HttpStatus.UNPROCESSABLE_ENTITY && error.errores) {
         const parsedErrors = parseValidationErrors(error);
         setErrors(parsedErrors);
 
@@ -250,7 +255,11 @@ export function PermisoFormDialog({
         const response = await getAccionesActivas();
         setAcciones(response.data);
       } catch (err) {
-        console.error("❌ Error cargando acciones:", err);
+        addToast({
+          title: "Error",
+          description: "Error al cargar las acciones",
+          variant: "destructive",
+        });
         setError("Error al cargar las acciones");
       }
     };

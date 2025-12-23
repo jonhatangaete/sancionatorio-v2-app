@@ -8,6 +8,7 @@ import { Input } from "@/global/components/ui/Input";
 import { Alert, AlertDescription } from "@/global/components/ui/Alert";
 import { Package, Save, X } from "lucide-react";
 import { Modulo, CreateModuloData, UpdateModuloData } from "../../actions/modulos";
+import { useToast } from "@/global/components/ui/Toast";
 
 interface ModuloFormDialogProps {
   open: boolean;
@@ -26,6 +27,7 @@ export function ModuloFormDialog({ open, onClose, modulo, onSubmit }: ModuloForm
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
+  const { addToast } = useToast();
 
   useEffect(() => {
     if (open) {
@@ -68,7 +70,11 @@ export function ModuloFormDialog({ open, onClose, modulo, onSubmit }: ModuloForm
 
       await onSubmit(formData);
     } catch (err: any) {
-      console.error("Error al enviar formulario:", err);
+      addToast({
+        variant: "destructive",
+        title: "Error al guardar",
+        description: "Error al guardar el módulo",
+      });
       
       if (err.message.includes("unique") || err.message.includes("duplicado")) {
         setFieldErrors({ codigo: "Este código ya está en uso" });

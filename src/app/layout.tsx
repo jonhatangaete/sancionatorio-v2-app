@@ -14,6 +14,7 @@ import { UserProvider } from "@/global/context/UserContext";
 import { initializeConsulOnce } from "@/global/lib/consulInit";
 import { useEnvHeader } from "@/global/hooks/useEnvHeader";
 import { getEnvHeader } from "@/global/services/consulActions";
+import { CookieMaxAge } from "@/constants/browser-variables";
 
 export const dynamic = "force-dynamic";
 
@@ -50,7 +51,7 @@ function InactivityHandler({
     localStorage.removeItem("auth_token");
 
     // Limpiar cookie
-    document.cookie = "auth_token=; path=/; max-age=0";
+    document.cookie = `auth_token=; path=/; max-age=${CookieMaxAge.DELETE}`;
 
     // // Redirigir al login
     // router.push("/auth/login");
@@ -119,7 +120,7 @@ function InactivityHandler({
         localStorage.removeItem("auth_token");
 
         // Limpiar cookie
-        document.cookie = "auth_token=; path=/; max-age=0";
+        document.cookie = `auth_token=; path=/; max-age=${CookieMaxAge.DELETE}`;
       }
     };
 
@@ -155,9 +156,7 @@ export default function RootLayout({
         const baseUrl = data?.envToObtain ? data?.envToObtain : "";
         setApiBaseUrl(baseUrl);
         setArcgis(consul?.envToObtain);
-      } catch (error) {
-        console.error("Error cargando configuración:", error);
-      }
+      } catch (error) {}
     };
     loadConfig();
   }, []); // Array de dependencias vacío para ejecutar solo una vez
@@ -199,7 +198,7 @@ export default function RootLayout({
     localStorage.removeItem("auth_token");
 
     // Limpiar cookie
-    document.cookie = "auth_token=; path=/; max-age=0";
+    document.cookie = `auth_token=; path=/; max-age=${CookieMaxAge.DELETE}`;
 
     // // Redirigir al login
     const apiUrl = data?.envToObtain;

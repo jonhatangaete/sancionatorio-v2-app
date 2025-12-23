@@ -34,6 +34,7 @@ import {
   ChevronRight,
 } from "lucide-react";
 import { ModuloFormDialog } from "./ModuloFormDialog";
+import { useToast } from "@/global/components/ui/Toast";
 
 export function ModulosPageClient() {
   const [modulos, setModulos] = useState<Modulo[]>([]);
@@ -44,6 +45,7 @@ export function ModulosPageClient() {
   const [isConfirmOpen, setIsConfirmOpen] = useState(false);
   const [moduloToDelete, setModuloToDelete] = useState<Modulo | null>(null);
   const [actionLoading, setActionLoading] = useState<number | null>(null);
+  const { addToast } = useToast();
 
   // Estados para paginación
   const [currentPage, setCurrentPage] = useState(1);
@@ -88,7 +90,11 @@ export function ModulosPageClient() {
       setTotalPages(response.data.meta.lastPage);
     } catch (err) {
       setError("Error al cargar los módulos");
-      console.error("Error loading modulos:", err);
+      addToast({
+        title: "Error",
+        description: "Error al cargar los módulos",
+        variant: "destructive",
+      });
     } finally {
       setLoading(false);
     }
@@ -157,7 +163,11 @@ export function ModulosPageClient() {
       await loadModulos();
     } catch (err) {
       setError("Error al desactivar el módulo");
-      console.error("Error deleting modulo:", err);
+      addToast({
+        title: "Error",
+        description: "Error al desactivar el módulo",
+        variant: "destructive",
+      });
     } finally {
       setActionLoading(null);
     }

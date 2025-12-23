@@ -3,8 +3,9 @@
 
 import { getEnvHeader } from "@/global/services/consulActions";
 import { revalidatePath } from "next/cache";
-
-const API_BASE_URL = "";
+import { createRequire } from "node:module";
+const require = createRequire(import.meta.url)
+const { SagRegistroLog: sagLog } = require('@sag/registrologs')
 
 export interface HomeScreen {
   id: number;
@@ -98,9 +99,10 @@ export async function getHomeScreens(
       params.append("sort", filters.sort);
     }
 
-    const url = `${consul?.envToObtain}}/api/v1/home-screens${params.toString() ? `?${params.toString()}` : ""}`;
+    const url = consul?.envToObtain ?? process.env.API_BASE_URL;
+    const urlAPI = `${url}/api/v1/home-screens${params.toString() ? `?${params.toString()}` : ""}`;
 
-    const response = await fetch(url, {
+    const response = await fetch(urlAPI, {
       method: "GET",
       headers: {
         "Content-Type": "application/json",
@@ -109,7 +111,8 @@ export async function getHomeScreens(
 
     if (!response.ok) {
       const errorData = await response.json();
-      console.error("Error en respuesta HTTP:", {
+      sagLog.logError("=== ERROR EN getHomeScreens FRONTEND ===");
+      sagLog.logError("Error en respuesta HTTP:", {
         status: response.status,
         statusText: response.statusText,
         errorData,
@@ -123,10 +126,10 @@ export async function getHomeScreens(
 
     return data;
   } catch (error) {
-    console.error("=== ERROR EN getHomeScreens FRONTEND ===");
-    console.error("Error message:", error.message);
-    console.error("Error stack:", error.stack);
-    console.error("Error completo:", error);
+    sagLog.logError("=== ERROR EN getHomeScreens FRONTEND ===");
+    sagLog.logError("Error message:", error.message);
+    sagLog.logError("Error stack:", error.stack);
+    sagLog.logError("Error completo:", error);
     throw error;
   }
 }
@@ -152,7 +155,7 @@ export async function getActiveHomeScreen(): Promise<{
 
     if (!response.ok) {
       const errorData = await response.json();
-      console.error("Error en respuesta HTTP:", {
+      sagLog.logError("Error en respuesta HTTP:", {
         status: response.status,
         statusText: response.statusText,
         errorData,
@@ -166,10 +169,10 @@ export async function getActiveHomeScreen(): Promise<{
 
     return data;
   } catch (error) {
-    console.error("=== ERROR EN getActiveHomeScreen FRONTEND ===");
-    console.error("Error message:", error.message);
-    console.error("Error stack:", error.stack);
-    console.error("Error completo:", error);
+    sagLog.logError("=== ERROR EN getActiveHomeScreen FRONTEND ===");
+    sagLog.logError("Error message:", error.message);
+    sagLog.logError("Error stack:", error.stack);
+    sagLog.logError("Error completo:", error);
     throw error;
   }
 }
@@ -179,7 +182,9 @@ export async function createHomeScreen(
   data: CreateHomeScreenData,
 ): Promise<{ data: HomeScreen; message: string; success: boolean }> {
   try {
-    const response = await fetch(`${API_BASE_URL}/api/v1/home-screens`, {
+    const consul = await getEnvHeader("API_BASE_URL");
+    const url = consul?.envToObtain ?? process.env.API_BASE_URL;
+    const response = await fetch(`${url}/api/v1/home-screens`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
@@ -189,7 +194,7 @@ export async function createHomeScreen(
 
     if (!response.ok) {
       const errorData = await response.json();
-      console.error("Error en respuesta HTTP:", {
+      sagLog.logError("Error en respuesta HTTP:", {
         status: response.status,
         statusText: response.statusText,
         errorData,
@@ -221,10 +226,10 @@ export async function createHomeScreen(
 
     return result;
   } catch (error) {
-    console.error("=== ERROR EN createHomeScreen FRONTEND ===");
-    console.error("Error message:", error.message);
-    console.error("Error stack:", error.stack);
-    console.error("Error completo:", error);
+    sagLog.logError("=== ERROR EN createHomeScreen FRONTEND ===");
+    sagLog.logError("Error message:", error.message);
+    sagLog.logError("Error stack:", error.stack);
+    sagLog.logError("Error completo:", error);
     throw error;
   }
 }
@@ -235,7 +240,9 @@ export async function updateHomeScreen(
   data: UpdateHomeScreenData,
 ): Promise<{ data: HomeScreen; message: string; success: boolean }> {
   try {
-    const response = await fetch(`${API_BASE_URL}/api/v1/home-screens/${id}`, {
+    const consul = await getEnvHeader("API_BASE_URL");
+    const url = consul?.envToObtain ?? process.env.API_BASE_URL;
+    const response = await fetch(`${url}/api/v1/home-screens/${id}`, {
       method: "PUT",
       headers: {
         "Content-Type": "application/json",
@@ -245,7 +252,7 @@ export async function updateHomeScreen(
 
     if (!response.ok) {
       const errorData = await response.json();
-      console.error("Error en respuesta HTTP:", {
+      sagLog.logError("Error en respuesta HTTP:", {
         status: response.status,
         statusText: response.statusText,
         errorData,
@@ -277,7 +284,7 @@ export async function updateHomeScreen(
 
     return result;
   } catch (error) {
-    console.error("❌ Error al actualizar home screen:", error);
+    sagLog.logError("❌ Error al actualizar home screen:", error);
 
     // Si es un error de validación (422), lanzar el error con la estructura correcta
     if (error.status === 422 && error.errors) {
@@ -298,7 +305,9 @@ export async function deleteHomeScreen(
   id: number,
 ): Promise<{ data: HomeScreen; message: string; success: boolean }> {
   try {
-    const response = await fetch(`${API_BASE_URL}/api/v1/home-screens/${id}`, {
+    const consul = await getEnvHeader("API_BASE_URL");
+    const url = consul?.envToObtain ?? process.env.API_BASE_URL;
+    const response = await fetch(`${url}/api/v1/home-screens/${id}`, {
       method: "DELETE",
       headers: {
         "Content-Type": "application/json",
@@ -307,7 +316,7 @@ export async function deleteHomeScreen(
 
     if (!response.ok) {
       const errorData = await response.json();
-      console.error("Error en respuesta HTTP:", {
+      sagLog.logError("Error en respuesta HTTP:", {
         status: response.status,
         statusText: response.statusText,
         errorData,
@@ -321,10 +330,10 @@ export async function deleteHomeScreen(
 
     return data;
   } catch (error) {
-    console.error(`=== ERROR EN deleteHomeScreen FRONTEND (ID: ${id}) ===`);
-    console.error("Error message:", error.message);
-    console.error("Error stack:", error.stack);
-    console.error("Error completo:", error);
+    sagLog.logError(`=== ERROR EN deleteHomeScreen FRONTEND (ID: ${id}) ===`);
+    sagLog.logError("Error message:", error.message);
+    sagLog.logError("Error stack:", error.stack);
+    sagLog.logError("Error completo:", error);
     throw error;
   }
 }
@@ -334,8 +343,10 @@ export async function activateHomeScreen(
   id: number,
 ): Promise<{ data: HomeScreen; message: string; success: boolean }> {
   try {
+    const consul = await getEnvHeader("API_BASE_URL");
+    const url = consul?.envToObtain ?? process.env.API_BASE_URL;
     const response = await fetch(
-      `${API_BASE_URL}/api/v1/home-screens/${id}/activate`,
+      `${url}/api/v1/home-screens/${id}/activate`,
       {
         method: "PATCH",
         headers: {
@@ -346,7 +357,7 @@ export async function activateHomeScreen(
 
     if (!response.ok) {
       const errorData = await response.json();
-      console.error("Error en respuesta HTTP:", {
+      sagLog.logError("Error en respuesta HTTP:", {
         status: response.status,
         statusText: response.statusText,
         errorData,
@@ -360,10 +371,10 @@ export async function activateHomeScreen(
 
     return data;
   } catch (error) {
-    console.error(`=== ERROR EN activateHomeScreen FRONTEND (ID: ${id}) ===`);
-    console.error("Error message:", error.message);
-    console.error("Error stack:", error.stack);
-    console.error("Error completo:", error);
+    sagLog.logError(`=== ERROR EN activateHomeScreen FRONTEND (ID: ${id}) ===`);
+    sagLog.logError("Error message:", error.message);
+    sagLog.logError("Error stack:", error.stack);
+    sagLog.logError("Error completo:", error);
     throw error;
   }
 }
@@ -373,7 +384,9 @@ export async function getHomeScreen(
   id: number,
 ): Promise<{ data: HomeScreen; message: string; success: boolean }> {
   try {
-    const response = await fetch(`${API_BASE_URL}/api/v1/home-screens/${id}`, {
+    const consul = await getEnvHeader("API_BASE_URL");
+    const url = consul?.envToObtain ?? process.env.API_BASE_URL;
+    const response = await fetch(`${url}/api/v1/home-screens/${id}`, {
       method: "GET",
       headers: {
         "Content-Type": "application/json",
@@ -382,7 +395,7 @@ export async function getHomeScreen(
 
     if (!response.ok) {
       const errorData = await response.json();
-      console.error("Error en respuesta HTTP:", {
+      sagLog.logError("Error en respuesta HTTP:", {
         status: response.status,
         statusText: response.statusText,
         errorData,
@@ -396,10 +409,10 @@ export async function getHomeScreen(
 
     return data;
   } catch (error) {
-    console.error(`=== ERROR EN getHomeScreen FRONTEND (ID: ${id}) ===`);
-    console.error("Error message:", error.message);
-    console.error("Error stack:", error.stack);
-    console.error("Error completo:", error);
+    sagLog.logError(`=== ERROR EN getHomeScreen FRONTEND (ID: ${id}) ===`);
+    sagLog.logError("Error message:", error.message);
+    sagLog.logError("Error stack:", error.stack);
+    sagLog.logError("Error completo:", error);
     throw error;
   }
 }
@@ -410,7 +423,7 @@ async function handleApiResponse<T>(response: Response): Promise<T> {
 
   if (!contentType || !contentType.includes("application/json")) {
     const text = await response.text();
-    console.error("Respuesta no JSON:", text);
+    sagLog.logError("Respuesta no JSON:", text);
     throw new Error(
       `Error del servidor: ${response.status} - ${response.statusText}`,
     );
@@ -419,7 +432,7 @@ async function handleApiResponse<T>(response: Response): Promise<T> {
   const data = await response.json();
 
   if (!response.ok) {
-    console.error("Error de API:", data);
+    sagLog.logError("Error de API:", data);
 
     // Si es un error de validación (422), procesar correctamente la estructura
     if (response.status === 422) {

@@ -4,10 +4,12 @@ import { useCallback, useEffect, useState } from "react";
 import { getUserProfile } from "@/modules/auth/actions/auth";
 import { UserProfile } from "../interfaces/usuarios";
 
+import { ToastProvider, useToast } from "@/global/components/ui/Toast";
+
 export function useUserInfo() {
   const [usuario, setUsuario] = useState<UserProfile | null>(null);
   const [loading, setLoading] = useState(true);
-
+  const { addToast } = useToast();
   const getTokenLocalStorage = () => {
     const llaveAuthTokenLocalStorage = "auth_token";
     return localStorage.getItem(llaveAuthTokenLocalStorage) ?? "";
@@ -34,7 +36,11 @@ export function useUserInfo() {
 
       setUsuario(respuesta);
     } catch (err) {
-      console.error("Error al obtener información del usuario:", err);
+      addToast({
+        title: "Error",
+        description: "Error al obtener la información del usuario.",
+        variant: "destructive"
+      });
       setUsuario(null);
     } finally {
       setLoading(false);

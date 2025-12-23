@@ -1,8 +1,9 @@
-import { getEnvHeader } from "@/global/services/consulActions";
+"use server";
 
-// Constante para la URL base de la API
-const consul = await getEnvHeader("API_BASE_URL");
-const API_BASE_URL = consul?.envToObtain;
+import { getEnvHeader } from "@/global/services/consulActions";
+import { createRequire } from "node:module";
+const require = createRequire(import.meta.url)
+const { SagRegistroLog: sagLog } = require('@sag/registrologs')
 
 // Definición de tipos para Modulo
 export interface Modulo {
@@ -65,8 +66,10 @@ export interface ModulosResponse {
 }
 
 // Función para construir URL con parámetros
-function buildApiUrl(endpoint: string, params?: Record<string, any>): string {
-  const url = new URL(`${API_BASE_URL}/api/v1${endpoint}`);
+async function buildApiUrl(endpoint: string, params?: Record<string, any>): Promise<string> {
+  const consul = await getEnvHeader("API_BASE_URL");
+  const urlAPI = consul?.envToObtain || process.env.API_BASE_URL || "";
+  const url = new URL(`${urlAPI}/api/v1${endpoint}`);
 
   if (params) {
     Object.entries(params).forEach(([key, value]) => {
@@ -85,7 +88,7 @@ async function handleApiResponse<T>(response: Response): Promise<T> {
 
   if (!contentType || !contentType.includes("application/json")) {
     const text = await response.text();
-    console.error("Respuesta no JSON:", text);
+    sagLog.logError("Respuesta no JSON:", text);
     throw new Error(
       `Error del servidor: ${response.status} - ${response.statusText}`,
     );
@@ -94,7 +97,7 @@ async function handleApiResponse<T>(response: Response): Promise<T> {
   const data = await response.json();
 
   if (!response.ok) {
-    console.error("Error de API:", data);
+    sagLog.logError("Error de API:", data);
 
     if (data.errors && Array.isArray(data.errors)) {
       const errorMessages = data.errors
@@ -125,7 +128,7 @@ export async function getModulos(
     if (filters.page) params.page = filters.page;
     if (filters.limit) params.limit = filters.limit;
 
-    const url = buildApiUrl("/modulos", params);
+    const url = await buildApiUrl("/modulos", params);
 
     const response = await fetch(url, {
       method: "GET",
@@ -140,7 +143,7 @@ export async function getModulos(
 
     return result;
   } catch (error) {
-    console.error("❌ Error al cargar módulos:", error);
+    sagLog.logError("❌ Error al cargar módulos:", error);
     throw error;
   }
 }
@@ -152,7 +155,7 @@ export async function getModulosActivos(): Promise<{
   message: string;
 }> {
   try {
-    const url = buildApiUrl("/modulos", { activo: true, limit: 100 });
+    const url = await buildApiUrl("/modulos", { activo: true, limit: 100 });
 
     const response = await fetch(url, {
       method: "GET",
@@ -170,7 +173,7 @@ export async function getModulosActivos(): Promise<{
       message: "Módulos activos cargados exitosamente",
     };
   } catch (error) {
-    console.error("❌ Error al cargar módulos activos:", error);
+    sagLog.logError("❌ Error al cargar módulos activos:", error);
     throw error;
   }
 }
@@ -180,7 +183,7 @@ export async function createModulo(
   moduloData: CreateModuloData,
 ): Promise<{ data: Modulo; success: boolean; message: string }> {
   try {
-    const url = buildApiUrl("/modulos");
+    const url = await buildApiUrl("/modulos");
 
     const response = await fetch(url, {
       method: "POST",
@@ -199,7 +202,7 @@ export async function createModulo(
 
     return result;
   } catch (error) {
-    console.error("❌ Error al crear módulo:", error);
+    sagLog.logError("❌ Error al crear módulo:", error);
     throw error;
   }
 }
@@ -210,7 +213,7 @@ export async function updateModulo(
   moduloData: UpdateModuloData,
 ): Promise<{ data: Modulo; success: boolean; message: string }> {
   try {
-    const url = buildApiUrl(`/modulos/${id}`);
+    const url = await buildApiUrl(`/modulos/${id}`);
 
     const response = await fetch(url, {
       method: "PUT",
@@ -229,7 +232,7 @@ export async function updateModulo(
 
     return result;
   } catch (error) {
-    console.error("❌ Error al actualizar módulo:", error);
+    sagLog.logError("❌ Error al actualizar módulo:", error);
     throw error;
   }
 }
@@ -239,7 +242,7 @@ export async function deactivateModulo(
   id: number,
 ): Promise<{ data: Modulo; success: boolean; message: string }> {
   try {
-    const url = buildApiUrl(`/modulos/${id}`);
+    const url = await buildApiUrl(`/modulos/${id}`);
 
     const response = await fetch(url, {
       method: "DELETE",
@@ -257,7 +260,7 @@ export async function deactivateModulo(
 
     return result;
   } catch (error) {
-    console.error("❌ Error al desactivar módulo:", error);
+    sagLog.logError("❌ Error al desactivar módulo:", error);
     throw error;
   }
 }

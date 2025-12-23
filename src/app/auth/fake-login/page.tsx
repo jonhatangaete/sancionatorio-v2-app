@@ -8,6 +8,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { getUserContext } from "@/global/context/UserContext";
 import { useEnvHeader } from "@/global/hooks/useEnvHeader";
+import { CookieMaxAge } from "@/constants/browser-variables";
 
 export default function FakeLoginPage() {
   const { data, loading, error, refetch } = useEnvHeader("API_BASE_URL");
@@ -52,7 +53,7 @@ export default function FakeLoginPage() {
         // Nota: HttpOnly no se puede establecer desde JavaScript del cliente
         // pero SameSite y Secure sí mejoran la seguridad
         const isProduction = window.location.protocol === "https:";
-        document.cookie = `auth_token=${token}; path=/; max-age=7200; SameSite=Strict${isProduction ? "; Secure" : ""}`;
+        document.cookie = `auth_token=${token}; path=/; max-age=${CookieMaxAge.AUTH_TOKEN}; SameSite=Strict${isProduction ? "; Secure" : ""}`;
 
         // Redirigir a la página principal
         router.push("/");

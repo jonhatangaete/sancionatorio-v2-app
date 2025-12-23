@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { use, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/global/components/ui/Button";
 import { Badge } from "@/global/components/ui/Badge";
@@ -18,6 +18,7 @@ import {
   Building,
 } from "lucide-react";
 import { getFuncionarioByEmailUnformatted, getFuncionarioById } from "../actions/usuarios";
+import { useToast } from "@/global/components/ui/Toast";
 
 interface UserDetailProps {
   userId: number;
@@ -27,6 +28,7 @@ export default function UserDetail({ userId }: UserDetailProps) {
   const router = useRouter();
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
+  const { addToast } = useToast();
 
   useEffect(() => {
     loadUser();
@@ -42,7 +44,11 @@ export default function UserDetail({ userId }: UserDetailProps) {
         userData ? setUser(userData.data) : setUser(null);
       }
     } catch (error) {
-      console.error("Error loading user:", error);
+      addToast({
+        title: "Error",
+        description: "Error cargando usuario",
+        variant: "destructive",
+      });
     } finally {
       setLoading(false);
     }

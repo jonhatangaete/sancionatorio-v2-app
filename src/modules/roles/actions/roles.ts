@@ -1,3 +1,4 @@
+"use server"
 import { getEnvHeader } from "@/global/services/consulActions";
 
 // Definición de tipos para Rol
@@ -50,7 +51,8 @@ export async function getRoles(
       params.append("sort", filters.sort);
 
     const consul = await getEnvHeader("API_BASE_URL");
-    const url = `${consul?.envToObtain}/api/v1/roles${params.toString() ? `?${params.toString()}` : ""}`;
+    const urlBase = consul?.envToObtain || process.env.API_BASE_URL;
+    const url = `${urlBase}/api/v1/roles${params.toString() ? `?${params.toString()}` : ""}`;
 
     const response = await fetch(url, {
       method: "GET",
@@ -89,7 +91,8 @@ export async function createRol(rolData: {
       throw new Error("El nombre del rol no puede exceder los 150 caracteres.");
     }
     const consul = await getEnvHeader("API_BASE_URL");
-    const response = await fetch(`${consul?.envToObtain}/api/v1/roles`, {
+    const urlBase = consul?.envToObtain || process.env.API_BASE_URL;
+    const response = await fetch(`${urlBase}/api/v1/roles`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
@@ -122,7 +125,8 @@ export async function updateRol(
       throw new Error("El nombre del rol no puede exceder los 150 caracteres.");
     }
     const consul = await getEnvHeader("API_BASE_URL");
-    const response = await fetch(`${consul?.envToObtain}/api/v1/roles/${id}`, {
+    const urlBase = consul?.envToObtain || process.env.API_BASE_URL;
+    const response = await fetch(`${urlBase}/api/v1/roles/${id}`, {
       method: "PUT",
       headers: {
         "Content-Type": "application/json",
@@ -150,7 +154,8 @@ export async function deleteRol(
 ): Promise<{ data: Rol; message: string; success: boolean }> {
   try {
     const consul = await getEnvHeader("API_BASE_URL");
-    const response = await fetch(`${consul?.envToObtain}/api/v1/roles/${id}`, {
+    const urlBase = consul?.envToObtain || process.env.API_BASE_URL;
+    const response = await fetch(`${urlBase}/api/v1/roles/${id}`, {
       method: "DELETE",
       headers: {
         "Content-Type": "application/json",
@@ -175,7 +180,8 @@ export async function getRol(
 ): Promise<{ data: Rol; message: string; success: boolean }> {
   try {
     const consul = await getEnvHeader("API_BASE_URL");
-    const response = await fetch(`${consul?.envToObtain}/api/v1/roles/${id}`, {
+    const urlBase = consul?.envToObtain || process.env.API_BASE_URL;
+    const response = await fetch(`${urlBase}/api/v1/roles/${id}`, {
       method: "GET",
       headers: {
         "Content-Type": "application/json",
@@ -195,61 +201,3 @@ export async function getRol(
     throw error;
   }
 }
-
-// **Nota**: Las siguientes funciones (asignar/quitar permisos y la vista de permisos) no están en el código original proporcionado,
-// por lo que las modificaciones solicitadas para ellas (limitar caracteres, no permitir gestión en roles inactivos,
-// mensaje de confirmación, eliminar botón actualizar) no se pueden implementar directamente en este archivo.
-// Se asume que estas funcionalidades se encuentran en otros archivos del proyecto.
-
-/*
-Ejemplo de cómo se podrían implementar las validaciones y mensajes en el frontend:
-
-// --- En la vista de creación/edición de roles ---
-// Al crear o actualizar un rol:
-const handleSaveRol = async () => {
-  try {
-    if (nombreRol.length > 150) {
-      alert('El nombre del rol no puede exceder los 150 caracteres.');
-      return;
-    }
-    if (isEditing) {
-      await updateRol(rolId, { nombre: nombreRol, descripcion: descripcionRol, activo: estadoRol });
-      alert('Rol actualizado exitosamente.');
-    } else {
-      await createRol({ nombre: nombreRol, descripcion: descripcionRol, activo: estadoRol });
-      alert('Rol creado exitosamente.');
-    }
-    // ... recargar lista de roles o redirigir
-  } catch (error) {
-    alert(`Error: ${error.message}`);
-  }
-};
-
-// --- En la vista de gestión de permisos de un rol ---
-// Antes de permitir asignar/quitar permisos, verificar si el rol está activo
-const handlePermissionManagement = async (rolId: number, permissionId: number, action: 'assign' | 'remove') => {
-  try {
-    const rol = await getRol(rolId); // Suponiendo que getRol trae la información completa del rol
-    if (!rol.data.activo) {
-      alert('No se pueden gestionar permisos de un rol inactivo.');
-      return;
-    }
-    if (action === 'assign') {
-      // Lógica para asignar permiso, y mostrar mensaje de éxito
-      await assignPermission(rolId, permissionId);
-      alert('Permiso asignado exitosamente.');
-    } else {
-      // Lógica para quitar permiso, y mostrar mensaje de éxito
-      await removePermission(rolId, permissionId);
-      alert('Permiso quitado exitosamente.');
-    }
-  } catch (error) {
-    alert(`Error: ${error.message}`);
-  }
-};
-
-// --- En la vista de permisos, eliminar el botón "Actualizar" ---
-// Simplemente no incluir el botón de actualizar en el JSX de la vista de permisos.
-// Si la intención era que la acción de "guardar" en la gestión de permisos
-// se confirmara con un mensaje, esa lógica estaría dentro del handler de guardado.
-*/
